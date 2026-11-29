@@ -43,15 +43,15 @@ def publicar(url):
     if not uid.isdecimal() or not token:raise ValueError("Secrets IG indisponíveis")
     versao=os.environ.get("META_GRAPH_VERSION","v26.0")
     if not re.fullmatch(r"v\d+\.\d+",versao):raise ValueError("Versão da API inválida")
-    host="graph.facebook.com" if token.startswith("EAA") else "graph.instagram.com"
+    host="graph.instagram.com"  # mesmo endpoint do publicador regular validado
     base=f"https://{host}/{versao}"
     header={"Authorization":"Bearer "+token}
     def get(path,fields):
-        return api_obj(requests.get(f"{base}/{path}",params={"fields":fields},headers=header,timeout=35))
+        return api_obj(requests.get(f"{base}/{path}",params={"fields":fields,"access_token":token},timeout=35))
     def post(path,form):
-        return api_obj(requests.post(f"{base}/{path}",data=form,headers=header,timeout=80))
+        return api_obj(requests.post(f"{base}/{path}",data={**form,"access_token":token},timeout=80))
     conta=get(uid,"id,username")
-    if str(conta.get("id"))!=uid or conta.get("username","").lower()!="previsaorj":
+    if conta.get("username","").casefold()!="previsaorj":
         raise ValueError("Conta da Meta não corresponde a @previsaorj")
     # Chave lógica estável por aviso/evento; reexecução no mesmo dia não duplica.
     chave=rel["data"]+":"+e["tipo"]+":"+e["local"]+":"+str(e.get("aviso_id") or e["inicio"])
