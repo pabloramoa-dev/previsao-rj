@@ -2365,10 +2365,94 @@
         "comments": 0,
         "shares_per_1000_reached": 14.86
       }
+    },
+    {
+      "media_id": "18044987999844781",
+      "window": "24h",
+      "age_hours": 25.15,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 956,
+        "shares": 5,
+        "saved": 1,
+        "likes": 45,
+        "comments": 2,
+        "shares_per_1000_reached": 5.23
+      }
+    },
+    {
+      "media_id": "17999148912022260",
+      "window": "24h",
+      "age_hours": 37.15,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 1560,
+        "shares": 8,
+        "saved": 2,
+        "likes": 67,
+        "comments": 0,
+        "shares_per_1000_reached": 5.13
+      }
+    },
+    {
+      "media_id": "18067004117526021",
+      "window": "24h",
+      "age_hours": 44.68,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 1031,
+        "shares": 13,
+        "saved": 0,
+        "likes": 45,
+        "comments": 0,
+        "shares_per_1000_reached": 12.61
+      }
+    },
+    {
+      "media_id": "18102831350437812",
+      "window": "24h",
+      "age_hours": 45.42,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 534,
+        "shares": 0,
+        "saved": 1,
+        "likes": 20,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0
+      }
+    },
+    {
+      "media_id": "18053502743609974",
+      "window": "72h",
+      "age_hours": 73.15,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 993,
+        "shares": 10,
+        "saved": 1,
+        "likes": 51,
+        "comments": 0,
+        "shares_per_1000_reached": 10.07
+      }
+    },
+    {
+      "media_id": "18373944763246294",
+      "window": "72h",
+      "age_hours": 85.15,
+      "collected_at": "2026-11-29T22:09:36.012073+00:00",
+      "metrics": {
+        "reach": 2823,
+        "shares": 8,
+        "saved": 3,
+        "likes": 103,
+        "comments": 0,
+        "shares_per_1000_reached": 2.83
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-11-28T22:08:20.816767+00:00",
+  "updated_at": "2026-11-29T22:09:36.012073+00:00",
   "account": "previsaorj"
 }
