@@ -42,7 +42,9 @@ def roteiro(rel,e):
     tipo=e["tipo"];local=e["local"]; titulo=TITULOS[tipo]
     base=f"de {ini:%d/%m às %H:%M} até {fim:%d/%m às %H:%M}"
     if e.get("fonte")=="INMET":
-        abertura=f"Atenção, Rio de Janeiro! O INMET divulgou aviso de {e['evento'].lower()} para {local}."
+        cidades = e.get("cidades") or [local]
+        nomes = ", ".join(cidades[:4])
+        abertura=f"Atenção, Rio de Janeiro! O INMET divulgou aviso de {e['evento'].lower()} para {nomes}" + (", entre outros municípios." if len(cidades)>4 else ".")
         detalhe=f"O aviso é válido {base}. É um risco previsto, não uma ocorrência confirmada em todos os bairros."
         fonte="AVISO OFICIAL INMET"
         url=e["url"]
@@ -59,6 +61,9 @@ def roteiro(rel,e):
     legenda=("PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n\n"+
              "\n\n".join(linhas)+f"\n\nFonte: {fonte} — {url}"+
              f"\nConsulta: {rel['emitido_em']}\n@previsaorj #AlertaMeteorologico")
+    if e.get("fonte") == "INMET":
+        bloco = "\n\nLocalidades sob aviso: " + ", ".join(cidades)
+        legenda += bloco if len(legenda + bloco) <= 2200 else "\nConsulte todos os municípios no link oficial acima."
     return linhas,legenda,fonte
 
 def reduzir(d,texto,largura,max_font=88,min_font=35):
