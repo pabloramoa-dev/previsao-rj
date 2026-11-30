@@ -85,15 +85,15 @@ def roteiro(rel, e):
                 "dados":{"titulo":titulo_card,"detalhe":detalhe}}
     abertura = f"{titulo.capitalize()} no Rio de Janeiro! " + (
         f"Aviso {nivel.split(' · ')[0].lower()} de {fonte}. " if oficial else "Risco previsto por dois modelos. ")
-    abertura += f"Locais sob atenção: {', '.join(cidades[:3])}."
-    bia = [beat(abertura, titulo, " · ".join(cidades[:3]))]
-    # Cada página contém até quatro municípios oficiais. Não inventar bairros,
-    # nem classificar uma cidade como mais exposta sem evidência específica.
-    for i in range(3, len(cidades), 4):
-        grupo = cidades[i:i+4]
-        bia.append(beat("Também estão no aviso: " + ", ".join(grupo) + "." if oficial else
-                        "Outras localidades: " + ", ".join(grupo) + ".",
-                        "LOCAIS EM ALERTA", " · ".join(grupo)))
+    if len(cidades)>10:
+        abertura += f"{len(cidades)} municípios sob atenção."
+        bia = [beat(abertura,titulo,f"{len(cidades)} municípios")]
+    else:
+        abertura += f"Locais sob atenção: {', '.join(cidades[:3])}."
+        bia = [beat(abertura,titulo," · ".join(cidades[:3]))]
+        for i in range(3,len(cidades),4):
+            grupo=cidades[i:i+4]
+            bia.append(beat("Também em "+", ".join(grupo)+".", "LOCAIS EM ALERTA"," · ".join(grupo)))
     bira = [beat(f"Válido até {horario(e['fim'])}.",
                  "VALIDADE", periodo)]
     if oficial:
@@ -145,8 +145,9 @@ def roteiro_consolidado(rel,e):
     def beat(fala,titulo,detalhe):
         return {"tipo":"alerta","fala":fala,"legenda":fala,
                 "dados":{"titulo":titulo,"detalhe":detalhe}}
-    bia=[beat(f"Atenção! Avisos meteorológicos oficiais para {resumo} no estado do Rio de Janeiro. Fonte: {fonte.replace(' + ',' e ')}.",
-              "ALERTA METEOROLÓGICO",f"{resumo}")]
+    abertura=(f"Atenção! Avisos meteorológicos oficiais para {resumo} no estado do Rio de Janeiro." if total>10 else "Atenção! Avisos meteorológicos oficiais no estado do Rio de Janeiro.")
+    bia=[beat(abertura+" Fonte: "+fonte.replace(" + "," e ")+".",
+              "ALERTA METEOROLÓGICO",resumo if total>10 else "AVISOS OFICIAIS")]
     bira=[]
     grupos={}
     for a in e["avisos"]:
@@ -161,23 +162,27 @@ def roteiro_consolidado(rel,e):
         fontes=" e ".join(sorted({a["fonte"] for a in avisos}))
         fim=min(a["fim"] for a in avisos)
         ultimo=max(a["fim"] for a in avisos)
-        fala=f"{evento.capitalize()}, nível {grau.lower()}, em {contagem}. "
-        fala+=f"Fonte: {fontes}. "
-        fala+=(f"Válido até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
+        validade=(f"Válido até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
+        complemento=f" Fonte: {fontes}. "+validade
         destino=bia if len(bia)<=len(bira)+1 else bira
-        cartao=f"{grau} · {contagem}"
-        destino.append(beat(fala,evento,cartao))
         if quantidade<=10:
             for i in range(0,quantidade,4):
                 parte=nomes[i:i+4]
-                destino.append(beat(f"{evento.capitalize()}, nível {grau.lower()}: "+", ".join(parte)+".", "MUNICÍPIOS EM ALERTA", " · ".join(parte)))
-        detalhes.append(f"{evento} | {grau} | {contagem}"+(": "+", ".join(nomes) if quantidade<=10 else "")+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
+                lista=", ".join(parte[:-1])+" e "+parte[-1] if len(parte)>1 else parte[0]
+                prefixo=f"{evento.capitalize()}, nível {grau.lower()}: " if i==0 else "Também em "
+                fala=prefixo+lista+"."
+                if i+4>=quantidade:
+                    fala+=complemento
+                destino.append(beat(fala,evento,f"{grau} · "+" · ".join(parte)))
+        else:
+            destino.append(beat(f"{evento.capitalize()}, nível {grau.lower()}, em {contagem}."+complemento,evento,f"{grau} · {contagem}"))
+        detalhes.append(f"{evento} | {grau} | "+(", ".join(nomes) if quantidade<=10 else contagem)+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
     # Se o grupo contém muitas cidades, todas permanecem no manifesto e na legenda.
 
     bira.append(beat("São avisos de risco, não confirmação de ocorrência. Evite vias alagadas e acompanhe as orientações da Defesa Civil. Em emergência, ligue um nove nove ou um nove três.","ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193"))
-    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo if total>10 else 'Avisos oficiais'}.\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
     if len(legenda)>2200:
-        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo if total>10 else 'Avisos oficiais'}.\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
     if len(legenda)>2200: raise ValueError("Legenda excede limite")
     texto=normal(json.dumps([bia,bira,legenda],ensure_ascii=False))
     for nome in SULFLU:

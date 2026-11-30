@@ -32,7 +32,7 @@ class Recorte(unittest.TestCase):
         x,y,l,_,_=roteiro({},e)
         self.assertIn("Cabo Frio",str([x,y,l]))
         self.assertIn("Duque de Caxias",str([x,y,l]))
-        self.assertIn("2 municípios",str(x))
+        self.assertNotIn("2 municípios",str([x,y,l]))
         self.assertNotIn("por cento",str([x,y]))
         self.assertNotIn("%",l)
 
@@ -46,8 +46,8 @@ class Recorte(unittest.TestCase):
         falas=[q["fala"] for q in x+y]
         inundacoes=[q for q in falas if "inundações" in q.lower()]
         self.assertTrue(any("nível vermelho" in q.lower() for q in inundacoes))
-        self.assertTrue(any("Niterói" in q and "Cabo Frio" in q for q in inundacoes))
-        self.assertTrue(all("por cento" not in q for q in inundacoes))
+        self.assertTrue(any("Cabo Frio e Niterói" in q for q in inundacoes))
+        self.assertTrue(all("por cento" not in q and "2 municípios" not in q for q in inundacoes))
         chuva=[q for q in falas if "chuvas intensas" in q.lower()]
         self.assertTrue(all("por cento" not in q for q in chuva))
         self.assertTrue(any("11 municípios" in q for q in chuva))
