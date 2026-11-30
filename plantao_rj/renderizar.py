@@ -60,6 +60,15 @@ def horario(iso):
     d = datetime.fromisoformat(iso).astimezone(TZ)
     return f"dia {d.day} do {d.month}"
 
+def validade_fala(avisos):
+    """Resume datas locais iguais sem repetir início e fim."""
+    inicios={datetime.fromisoformat(a["inicio"]).astimezone(TZ).date() for a in avisos}
+    fins=sorted({datetime.fromisoformat(a["fim"]).astimezone(TZ).date() for a in avisos})
+    dia=lambda d:f"dia {d.day} do {d.month}"
+    if len(inicios)==len(fins)==1 and next(iter(inicios))==fins[0]:
+        return "Válido para o "+dia(fins[0])
+    return "Até "+dia(fins[0]) if len(fins)==1 else "Validades entre "+dia(fins[0])+" e "+dia(fins[-1])
+
 def validade_precisa(iso):
     return datetime.fromisoformat(iso).astimezone(TZ).strftime("%d/%m %H:%M")
 
@@ -93,8 +102,8 @@ def roteiro(rel, e):
         bia = [beat(abertura,titulo," · ".join(cidades[:3]))]
         for i in range(3,len(cidades),4):
             grupo=cidades[i:i+4]
-            bia.append(beat("Também em "+", ".join(grupo)+".", "LOCAIS EM ALERTA"," · ".join(grupo)))
-    bira = [beat(f"Válido até {horario(e['fim'])}.",
+            bia.append(beat("Em "+", ".join(grupo)+".", "LOCAIS EM ALERTA"," · ".join(grupo)))
+    bira = [beat(validade_fala([e])+".",
                  "VALIDADE", periodo)]
     if oficial:
         descricao = re.sub(r"<[^>]+>", " ", e.get("descricao", ""))
@@ -147,7 +156,7 @@ def roteiro_consolidado(rel,e):
     grupos=sorted(grupos.items(),key=lambda item:-ordem.get(item[0][1],0))
     fontes_grupos=[tuple(sorted({a["fonte"] for a in v})) for _,v in grupos]
     fonte_comum=len(set(fontes_grupos))==1
-    datas={horario(a["fim"]) for a in e["avisos"]}
+    datas={validade_fala(v) for _,v in grupos}
     validade_comum=len(datas)==1
     bia,bira=[],[]
     sequencia=0
@@ -168,7 +177,7 @@ def roteiro_consolidado(rel,e):
         fontes=" e ".join(fontes_grupos[idx])
         fim=min(a["fim"] for a in avisos)
         ultimo=max(a["fim"] for a in avisos)
-        validade=f"Até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Validades entre {horario(fim)} e {horario(ultimo)}."
+        validade=validade_fala(avisos)+"."
         complemento=("" if fonte_comum else " Fonte: "+fontes+".")+("" if validade_comum else " "+validade)
         destino=bia if idx%2==0 else bira
         prefixo=("Atenção, Rio de Janeiro! " if idx==0 else "")+f"{evento.capitalize()}, {rotulo}"
@@ -177,7 +186,7 @@ def roteiro_consolidado(rel,e):
             for i in range(0,quantidade,4):
                 parte=nomes[i:i+4]
                 lista=", ".join(parte[:-1])+" e "+parte[-1] if len(parte)>1 else parte[0]
-                fala=(prefixo+": " if i==0 else "Também em ")+lista+"."
+                fala=(prefixo+": " if i==0 else "Em ")+lista+"."
                 if i+4>=quantidade: fala+=complemento
                 add(destino,fala,evento," · ".join(parte),grau,tema)
         else:
@@ -187,7 +196,7 @@ def roteiro_consolidado(rel,e):
     # grupo mantém sua identificação. Não eliminar nenhum risco para cortar tempo.
     destino=bira if len(grupos)%2 else bia
     fechamento=("Fonte: "+fonte.replace(" + "," e ")+". " if fonte_comum else "")
-    if validade_comum: fechamento+="Válidos até "+next(iter(datas))+". "
+    if validade_comum: fechamento+=next(iter(datas))+". "
     tipos={a["tipo"] for a in e["avisos"]}
     orientacoes=[]
     if tipos & {"inundacao","alagamento","enxurrada","chuva","temporal"}: orientacoes.append("Não atravesse áreas alagadas.")
@@ -295,7 +304,7 @@ def roteiro_painel(rel,e):
         grupo=[a for a in e["avisos"] if normal(a["evento"])==normal(d["titulo"]) and NIVEIS[a["severidade"]].split(" · ")[0]==d.get("grau_alerta")]
         if grupo:
             datas=sorted({datetime.fromisoformat(a["fim"]).astimezone(TZ).date() for a in grupo})
-            validade=f"Até dia {datas[0].day} do {datas[0].month}" if len(datas)==1 else f"De {datas[0]:%d/%m} a {datas[-1]:%d/%m}"
+            validade=validade_fala(grupo)
             d.update(fonte_painel=" e ".join(sorted({a["fonte"] for a in grupo})),
                      validade_painel=validade,extras_painel=extras_oficiais(grupo))
     ultimo=max(bia+bira,key=lambda b:b["ordem_alerta"])
