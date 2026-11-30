@@ -1,6 +1,7 @@
 import unittest
 from plantao_rj.coletar import SULFLU, filtrar_cidades, filtrar_evento, validar_recorte
-from plantao_rj.renderizar import roteiro
+from plantao_rj.renderizar import roteiro, consolidar
+from datetime import datetime
 
 class Recorte(unittest.TestCase):
     def test_exclusao(self):
@@ -20,5 +21,17 @@ class Recorte(unittest.TestCase):
         self.assertIn("Cabo Frio",texto)
         self.assertNotIn("Resende",texto)
         self.assertNotIn("Volta Redonda",texto)
+
+    def test_consolidacao(self):
+        base={"fonte":"Defesa Civil","evento":"Chuvas Intensas","tipo":"chuva","severidade":"Moderate","url":"https://idap.mdr.gov.br/","inicio":"2026-11-29T09:00:00-03:00","fim":"2026-11-30T09:00:00-03:00"}
+        a=dict(base,local="Duque de Caxias",cidades=["Duque de Caxias"],aviso_id="a")
+        b=dict(base,local="Cabo Frio",cidades=["Cabo Frio","Duque de Caxias"],aviso_id="b",fonte="INMET")
+        e=consolidar([a,b],datetime.fromisoformat("2026-11-29T23:00:00-03:00"))
+        self.assertEqual(e["cidades"],["Cabo Frio","Duque de Caxias"])
+        self.assertEqual(len(e["avisos"]),2)
+        x,y,l,_,_=roteiro({},e)
+        self.assertIn("Cabo Frio",str([x,y,l]))
+        self.assertIn("Duque de Caxias",str([x,y,l]))
+        self.assertIn("2 de 78",str(x))
 
 if __name__=="__main__": unittest.main()

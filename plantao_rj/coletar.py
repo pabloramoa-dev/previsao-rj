@@ -77,10 +77,9 @@ def avisos_inmet(agora):
     if not isinstance(j.get("hoje"),list) or not isinstance(j.get("futuro"),list):
         raise ValueError("Lista INMET incompleta")
     ids=set()
-    nomes=[normal(c[0]) for c in REGIOES]
     for item in j["hoje"]+j["futuro"]:
         municipios=normal(item.get("municipios",""))
-        if re.search(r"\s-\sRJ\s+\(\d{7}\)",municipios) and any(n in municipios for n in nomes):
+        if re.search(r"\s-\sRJ\s+\(33\d{5}\)",municipios):
             ids.add(str(item["id"]))
     out=[]
     for ident in sorted(ids):
@@ -105,10 +104,7 @@ def avisos_inmet(agora):
                     for p in info.findall("c:parameter",NS)}
             municipios_rj=re.findall(
                 r"(?:^|,)\s*([^,]+?)\s+-\s+RJ\s+\(\d{7}\)",params.get("Municipios",""))
-            presentes={normal(x) for x in municipios_rj}
-            locais_canal=[c[0] for c in REGIOES if normal(c[0]) in presentes]
-            if not locais_canal: continue
-            cidades=filtrar_cidades(locais_canal + [x.strip() for x in municipios_rj])
+            cidades=filtrar_cidades([x.strip() for x in municipios_rj])
             url=field("web")
             if not cidades or not url.startswith("https://avisos.inmet.gov.br/"):
                 continue
@@ -116,7 +112,13 @@ def avisos_inmet(agora):
                         "local":cidades[0],"cidades":cidades,"aviso_id":top("identifier"),
                         "severidade":field("severity"),"evento":field("event"),
                         "url":url,"fonte":"INMET","descricao":field("description")})
-    return list({(x["aviso_id"],x["tipo"],x["inicio"]):x for x in out}.values())
+    unicos={}
+    for x in out:
+        k=(x["aviso_id"],x["tipo"],x["inicio"],x["fim"],x["severidade"])
+        if k in unicos:
+            x=dict(x,cidades=filtrar_cidades(unicos[k]["cidades"]+x["cidades"]))
+        unicos[k]=x
+    return list(unicos.values())
 
 def horas(resposta,agora):
     hourly=resposta["hourly"]; units=resposta["hourly_units"]
@@ -214,10 +216,10 @@ def ler_idap(content, agora, municipios):
 
 def avisos_defesa(agora):
     cadastro={str(m['id']):m['nome'] for m in obter("https://servicodados.ibge.gov.br/api/v1/localidades/estados/33/municipios").json()}
-    nomes={normal(c[0]) for c in REGIOES}
+    if len(cadastro)!=92 or len(filtrar_cidades(cadastro.values()))!=78:
+        raise ValueError("Cadastro IBGE RJ incompleto")
     resultado=[]
     for a in ler_idap(obter(IDAP).content,agora,cadastro):
-        if not any(normal(n) in nomes for n in a["cidades"]): continue
         evento = filtrar_evento(dict(a, local=a["cidades"][0], aviso_id=a["id"]))
         if evento: resultado.append(evento)
     return resultado
@@ -230,11 +232,20 @@ def verificar():
     except Exception as exc:
         dc=[]
         defesa="indisponivel:"+type(exc).__name__
-    if dc:
+    try:
+        inmet=avisos_inmet(agora)
+        situacao_inmet="ok"
+    except Exception as exc:
+        inmet=[]
+        situacao_inmet="indisponivel:"+type(exc).__name__
+    oficiais=dc+inmet
+    # Um aviso oficial é suficiente. Consultar ambas as fontes, sem exigir modelos.
+    if oficiais:
         niveis={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
-        dc.sort(key=lambda a:(-niveis.get(a["severidade"],0),a["inicio"]))
-        return salvar_relatorio(agora,dc,dc,defesa,[])
-    oficiais=avisos_inmet(agora)
+        oficiais.sort(key=lambda a:(-niveis.get(a["severidade"],0),a["inicio"],a["fonte"]))
+        return salvar_relatorio(agora,oficiais,oficiais,defesa,[],situacao_inmet)
+    if defesa!="ok" or situacao_inmet!="ok":
+        raise RuntimeError("Não foi possível verificar integralmente as fontes oficiais: "+defesa+" / "+situacao_inmet)
     respostas=[]
     for modelo in MODELOS:
         params={"latitude":",".join(str(c[1]) for c in REGIOES),
@@ -258,20 +269,16 @@ def verificar():
                 eventos.append(dict(e,local=local,fonte="ICON + GFS",
                                     valor=min(e["valor"],b["valor"])))
     eventos.sort(key=lambda e:(-PRIORIDADE[e["tipo"]],-e["valor"],e["inicio"]))
-    if oficiais:
-        niveis={"Extreme":3,"Severe":2,"Moderate":1}
-        oficiais.sort(key=lambda a:(-niveis.get(a["severidade"],0),-PRIORIDADE[a["tipo"]]))
-        o=oficiais[0]
-        eventos.insert(0,o)
-    return salvar_relatorio(agora,eventos,oficiais,defesa,list(MODELOS))
+    return salvar_relatorio(agora,eventos,oficiais,defesa,list(MODELOS),situacao_inmet)
 
-def salvar_relatorio(agora,eventos,oficiais,defesa,modelos):
+def salvar_relatorio(agora,eventos,oficiais,defesa,modelos,inmet="ok"):
     eventos = [f for e in eventos if (f := filtrar_evento(e)) is not None]
     oficiais = [f for e in oficiais if (f := filtrar_evento(e)) is not None]
     rel={"emitido_em":agora.isoformat(),"data":agora.date().isoformat(),
          "canal":"@previsaorj","eventos":eventos,"publicar":bool(eventos),
          "avisos_oficiais":oficiais,"modelos":modelos,
-         "defesa_civil_http":defesa,"cidades_consultadas":len(REGIOES)}
+         "defesa_civil_http":defesa,"inmet_http":inmet,
+         "cidades_consultadas_oficiais":78,"cidades_consultadas_modelos":len(REGIOES) if modelos else 0}
     p=Path("output/plantao_rj/consulta.json")
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(rel,ensure_ascii=False,indent=2))

@@ -32,12 +32,15 @@ def publicar(url):
     emitido=datetime.fromisoformat(rel["emitido_em"])
     if not rel["publicar"] or not rel["eventos"] or not timedelta(0)<=agora-emitido<=timedelta(hours=2):
         raise ValueError("Relatório ausente, não aprovado ou vencido")
-    e=rel["eventos"][0]
+    from plantao_rj.renderizar import fresh
+    e=fresh(rel)
     from plantao_rj.coletar import validar_recorte
     validar_recorte(e)
     manifesto=json.loads((BASE_OUT/"manifesto.json").read_text(encoding="utf-8"))
     if manifesto.get("motor")!="HyperFrames" or manifesto.get("personagens")!=["bia","bira"] or manifesto.get("cidades")!=e.get("cidades"):
         raise ValueError("Manifesto não corresponde ao alerta regional validado")
+    if manifesto.get("aviso_id")!=e.get("aviso_id") or manifesto.get("avisos",[])!=e.get("avisos",[]):
+        raise ValueError("Manifesto não representa todos os avisos validados")
     if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
     if e["tipo"]=="ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):raise ValueError("Ciclone sem fonte oficial")
     legenda=(BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8")

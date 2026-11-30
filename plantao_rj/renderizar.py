@@ -23,12 +23,37 @@ def fresh(rel):
         raise ValueError("Consulta antiga")
     if not rel.get("publicar") or not rel.get("eventos"):
         raise ValueError("Sem evidência meteorológica")
+    oficiais = [e for e in rel["eventos"] if e.get("fonte") in ("INMET","Defesa Civil")]
+    if oficiais:
+        return consolidar(oficiais, agora)
     e = rel["eventos"][0]
     if datetime.fromisoformat(e["fim"]) <= agora:
         raise ValueError("Aviso expirado")
     if e["tipo"] == "ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):
         raise ValueError("Ciclone sem fonte oficial")
     return e
+
+def consolidar(eventos, agora):
+    """Consolidação oficial sem perder município, fonte, severidade ou validade."""
+    import hashlib
+    from plantao_rj.coletar import filtrar_cidades, validar_recorte, normal
+    niveis={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
+    avisos=[]
+    for e in eventos:
+        validar_recorte(e)
+        if datetime.fromisoformat(e["fim"])<=agora:
+            raise ValueError("Aviso oficial expirou; atualizar consulta")
+        if e.get("severidade") not in niveis or not e.get("url"):
+            raise ValueError("Aviso oficial sem severidade ou fonte verificável")
+        avisos.append(e)
+    cidades=sorted(filtrar_cidades([n for e in avisos for n in e["cidades"]]),key=normal)
+    if not cidades: raise ValueError("Nenhum município elegível")
+    avisos.sort(key=lambda e:(-niveis[e["severidade"]],e["tipo"],e["fim"],e["fonte"],str(e.get("aviso_id"))))
+    identidade=[(e["fonte"],str(e.get("aviso_id")),e["tipo"],e["severidade"],e["inicio"],e["fim"],sorted(normal(n) for n in e["cidades"])) for e in avisos]
+    chave=hashlib.sha256(json.dumps(identidade,ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:24]
+    return dict(avisos[0],tipo="consolidado",local=cidades[0],cidades=cidades,
+        fonte=" + ".join(sorted({e["fonte"] for e in avisos})),aviso_id="consolidado:"+chave,
+        inicio=min(e["inicio"] for e in avisos),fim=min(e["fim"] for e in avisos),avisos=avisos)
 
 def horario(iso):
     d = datetime.fromisoformat(iso).astimezone(TZ)
@@ -37,6 +62,8 @@ def horario(iso):
 def roteiro(rel, e):
     from plantao_rj.coletar import validar_recorte, normal, SULFLU
     validar_recorte(e)
+    if e.get("avisos"):
+        return roteiro_consolidado(rel,e)
     oficial = e.get("fonte") in ("INMET","Defesa Civil")
     cidades = list(dict.fromkeys(e.get("cidades") or ([] if oficial else [e["local"]])))
     if not cidades or (oficial and not e.get("url")):
@@ -104,6 +131,58 @@ def roteiro(rel, e):
             raise ValueError("Localidade do SulFlu presente no roteiro RJ: " + nome)
     return bia, bira, legenda, nivel, fonte
 
+def roteiro_consolidado(rel,e):
+    from plantao_rj.coletar import normal, filtrar_cidades, SULFLU
+    cidades=e["cidades"]
+    total=len(cidades)
+    pct=f"{100*total/78:.1f}".replace(".",",")
+    nivel=NIVEIS[e["severidade"]]
+    fonte=e["fonte"]
+    def beat(fala,titulo,detalhe):
+        return {"tipo":"alerta","fala":fala,"legenda":fala,
+                "dados":{"titulo":titulo,"detalhe":detalhe}}
+    bia=[beat(f"Atenção! {total} municípios estão em avisos meteorológicos oficiais no recorte do Previsão RJ. São {pct} por cento dos 78 municípios atendidos. Fonte: {fonte.replace(' + ',' e ')}.",
+              "ALERTA METEOROLÓGICO",f"{total} de 78 municípios · {pct}%")]
+    bira=[]
+    grupos={}
+    for a in e["avisos"]:
+        k=(normal(a["evento"]),a["severidade"])
+        grupos.setdefault(k,[]).append(a)
+    detalhes=[]
+    for (evento,severidade),avisos in grupos.items():
+        nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
+        quantidade=len(nomes)
+        percentual=f"{100*quantidade/78:.1f}".replace(".",",")
+        grau=NIVEIS[severidade].split(" · ")[0]
+        fontes=" e ".join(sorted({a["fonte"] for a in avisos}))
+        fim=min(a["fim"] for a in avisos)
+        ultimo=max(a["fim"] for a in avisos)
+        fala=f"{evento.capitalize()}, nível {grau.lower()}, em {quantidade} municípios, {percentual} por cento do recorte. "
+        if total<10:
+            fala+="Municípios: "+", ".join(nomes)+". "
+        elif severidade in ("Extreme","Severe"):
+            fala+="Entre as localidades de maior grau oficial: "+", ".join(nomes[:5])+". "
+        fala+=f"Fonte: {fontes}. "
+        fala+=(f"Válido até {horario(fim)}." if fim==ultimo else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
+        destino=bia if len(bia)<=len(bira)+1 else bira
+        destino.append(beat(fala,evento,f"{grau} · {quantidade} municípios · {percentual}%"))
+        detalhes.append(f"{evento} | {grau} | {quantidade} ({percentual}%) | {fontes} | até {horario(fim)}"+(f" a {horario(ultimo)}" if fim!=ultimo else ""))
+    # Se o grupo contém muitas cidades, todas permanecem no manifesto e na legenda.
+    if total<10:
+        for i in range(0,total,4):
+            parte=cidades[i:i+4]
+            bira.append(beat("Também confira a relação completa: "+", ".join(parte)+".","MUNICÍPIOS EM ALERTA"," · ".join(parte)))
+    bira.append(beat("São avisos de risco, não confirmação de ocorrência. Evite vias alagadas e acompanhe as orientações da Defesa Civil. Em emergência, ligue um nove nove ou um nove três.","ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193"))
+    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{total}/78 municípios ({pct}%).\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    if len(legenda)>2200:
+        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{total}/78 municípios ({pct}%).\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    if len(legenda)>2200: raise ValueError("Legenda excede limite")
+    texto=normal(json.dumps([bia,bira,legenda],ensure_ascii=False))
+    for nome in SULFLU:
+        if re.search(r"(?<!\w)"+re.escape(nome)+r"(?!\w)",texto):
+            raise ValueError("Localidade SulFlu no roteiro: "+nome)
+    return bia,bira,legenda,nivel,fonte
+
 def main():
     rel = json.loads((OUT/"consulta.json").read_text())
     e = fresh(rel)
@@ -160,7 +239,8 @@ def main():
         raise RuntimeError("QA final: vídeo, áudio ou capa incompletos")
     (OUT/"manifesto.json").write_text(json.dumps({"motor":"HyperFrames","personagens":["bia","bira"],
         "duracao_s":float(probe["format"]["duration"]),"nivel":nivel,"fonte":fonte,
-        "cidades":e.get("cidades",[e["local"]])}, ensure_ascii=False, indent=2))
+        "cidades":e.get("cidades",[e["local"]]),"aviso_id":e.get("aviso_id"),
+        "avisos":e.get("avisos",[])}, ensure_ascii=False, indent=2))
     print("Plantão HyperFrames Bia + Bira:", final)
 
 if __name__ == "__main__":
