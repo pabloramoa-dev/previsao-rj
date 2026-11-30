@@ -34,7 +34,7 @@ def publicar(url):
         raise ValueError("Relatório ausente, não aprovado ou vencido")
     e=rel["eventos"][0]
     if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
-    if e["tipo"]=="ciclone" and e.get("fonte")!="INMET":raise ValueError("Ciclone sem fonte oficial")
+    if e["tipo"]=="ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):raise ValueError("Ciclone sem fonte oficial")
     legenda=(BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8")
     if not legenda or len(legenda)>2200 or "@previsaorj" not in legenda:
         raise ValueError("Legenda inválida")
