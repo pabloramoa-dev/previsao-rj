@@ -1,6 +1,6 @@
 import unittest
 from plantao_rj.coletar import SULFLU, filtrar_cidades, filtrar_evento, validar_recorte
-from plantao_rj.renderizar import roteiro, consolidar
+from plantao_rj.renderizar import roteiro, consolidar, percentual_rj
 from datetime import datetime
 
 class Recorte(unittest.TestCase):
@@ -32,6 +32,25 @@ class Recorte(unittest.TestCase):
         x,y,l,_,_=roteiro({},e)
         self.assertIn("Cabo Frio",str([x,y,l]))
         self.assertIn("Duque de Caxias",str([x,y,l]))
-        self.assertIn("2 de 78",str(x))
+        self.assertIn("2 municípios",str(x))
+        self.assertNotIn("por cento",str([x,y]))
+        self.assertNotIn("%",l)
+
+    def test_grupo_pequeno_com_total_grande(self):
+        base={"fonte":"Defesa Civil","evento":"Chuvas Intensas","tipo":"chuva","severidade":"Moderate","url":"https://idap.mdr.gov.br/","inicio":"2026-11-29T09:00:00-03:00","fim":"2026-11-30T09:00:00-03:00"}
+        nomes=["Rio de Janeiro","Niterói","Duque de Caxias","Nova Iguaçu","São Gonçalo","Belford Roxo","São João de Meriti","Nilópolis","Itaboraí","Maricá","Cabo Frio"]
+        a=dict(base,local=nomes[0],cidades=nomes,aviso_id="a")
+        b=dict(base,local="Niterói",cidades=["Niterói","Cabo Frio"],aviso_id="b",evento="Inundações",tipo="inundacao",severidade="Extreme")
+        e=consolidar([a,b],datetime.fromisoformat("2026-11-29T23:00:00-03:00"))
+        x,y,l,_,_=roteiro({},e)
+        falas=[q["fala"] for q in x+y]
+        inundacoes=[q for q in falas if "inundações" in q.lower()]
+        self.assertTrue(any("nível vermelho" in q.lower() for q in inundacoes))
+        self.assertTrue(any("Niterói" in q and "Cabo Frio" in q for q in inundacoes))
+        self.assertTrue(all("por cento" not in q for q in inundacoes))
+        chuva=[q for q in falas if "chuvas intensas" in q.lower()]
+        self.assertTrue(any("por cento" in q for q in chuva))
+        self.assertTrue(all(not any(n in q for n in nomes) for q in chuva))
+        self.assertEqual(percentual_rj(78),"100")
 
 if __name__=="__main__": unittest.main()
