@@ -1,7 +1,7 @@
 name: Plantão RJ — 11h00, Bia e Bira
 on:
   schedule:
-    - cron: '0 14 * * *'
+    - cron: '0 10,14,22 * * *'
   push:
     branches: [main]
     paths:
@@ -46,7 +46,7 @@ jobs:
           python -m unittest discover -s tests -p test_recorte_plantao_rj.py
       - name: Consultar Defesa Civil e INMET nos 78 municípios do recorte RJ
         id: consulta
-        run: python -m plantao_rj.coletar
+        run: python -m plantao_rj.coletar || (sleep 20 && python -m plantao_rj.coletar)
       - name: Registro da evidência e decisão
         if: always()
         run: |
