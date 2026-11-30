@@ -131,25 +131,18 @@ def roteiro(rel, e):
             raise ValueError("Localidade do SulFlu presente no roteiro RJ: " + nome)
     return bia, bira, legenda, nivel, fonte
 
-def percentual_rj(n):
-    return f"{100*n/78:.1f}".removesuffix(".0").replace(".",",")
-
-
 def roteiro_consolidado(rel,e):
     from plantao_rj.coletar import normal, filtrar_cidades, SULFLU
     cidades=e["cidades"]
     total=len(cidades)
-    pct=percentual_rj(total)
     resumo=f"{total} município"+("s" if total!=1 else "")
-    percentual_fala=f" São {pct} por cento dos municípios atendidos." if total>10 else ""
-    percentual_card=f" · {pct}%" if total>10 else ""
     nivel=NIVEIS[e["severidade"]]
     fonte=e["fonte"]
     def beat(fala,titulo,detalhe):
         return {"tipo":"alerta","fala":fala,"legenda":fala,
                 "dados":{"titulo":titulo,"detalhe":detalhe}}
-    bia=[beat(f"Atenção! Avisos meteorológicos oficiais para {resumo} no recorte do Previsão RJ.{percentual_fala} Fonte: {fonte.replace(' + ',' e ')}.",
-              "ALERTA METEOROLÓGICO",f"{resumo}{percentual_card}")]
+    bia=[beat(f"Atenção! Avisos meteorológicos oficiais para {resumo} no estado do Rio de Janeiro. Fonte: {fonte.replace(' + ',' e ')}.",
+              "ALERTA METEOROLÓGICO",f"{resumo}")]
     bira=[]
     grupos={}
     for a in e["avisos"]:
@@ -159,31 +152,28 @@ def roteiro_consolidado(rel,e):
     for (evento,severidade),avisos in grupos.items():
         nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
         quantidade=len(nomes)
-        percentual=percentual_rj(quantidade)
         contagem=f"{quantidade} município"+("s" if quantidade!=1 else "")
         grau=NIVEIS[severidade].split(" · ")[0]
         fontes=" e ".join(sorted({a["fonte"] for a in avisos}))
         fim=min(a["fim"] for a in avisos)
         ultimo=max(a["fim"] for a in avisos)
         fala=f"{evento.capitalize()}, nível {grau.lower()}, em {contagem}. "
-        if quantidade>10:
-            fala+=f"São {percentual} por cento dos municípios atendidos. "
         fala+=f"Fonte: {fontes}. "
         fala+=(f"Válido até {horario(fim)}." if fim==ultimo else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
         destino=bia if len(bia)<=len(bira)+1 else bira
-        cartao=f"{grau} · {contagem}"+(f" · {percentual}%" if quantidade>10 else "")
+        cartao=f"{grau} · {contagem}"
         destino.append(beat(fala,evento,cartao))
         if quantidade<=10:
             for i in range(0,quantidade,4):
                 parte=nomes[i:i+4]
                 destino.append(beat(f"{evento.capitalize()}, nível {grau.lower()}: "+", ".join(parte)+".", "MUNICÍPIOS EM ALERTA", " · ".join(parte)))
-        detalhes.append(f"{evento} | {grau} | {contagem}"+(f" ({percentual}%)" if quantidade>10 else ": "+", ".join(nomes))+f" | {fontes} | até {horario(fim)}"+(f" a {horario(ultimo)}" if fim!=ultimo else ""))
+        detalhes.append(f"{evento} | {grau} | {contagem}"+(": "+", ".join(nomes) if quantidade<=10 else "")+f" | {fontes} | até {horario(fim)}"+(f" a {horario(ultimo)}" if fim!=ultimo else ""))
     # Se o grupo contém muitas cidades, todas permanecem no manifesto e na legenda.
 
     bira.append(beat("São avisos de risco, não confirmação de ocorrência. Evite vias alagadas e acompanhe as orientações da Defesa Civil. Em emergência, ligue um nove nove ou um nove três.","ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193"))
-    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}{percentual_card}.\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
     if len(legenda)>2200:
-        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}{percentual_card}.\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
     if len(legenda)>2200: raise ValueError("Legenda excede limite")
     texto=normal(json.dumps([bia,bira,legenda],ensure_ascii=False))
     for nome in SULFLU:

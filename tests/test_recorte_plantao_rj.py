@@ -1,6 +1,6 @@
 import unittest
 from plantao_rj.coletar import SULFLU, filtrar_cidades, filtrar_evento, validar_recorte
-from plantao_rj.renderizar import roteiro, consolidar, percentual_rj
+from plantao_rj.renderizar import roteiro, consolidar
 from datetime import datetime
 
 class Recorte(unittest.TestCase):
@@ -49,8 +49,11 @@ class Recorte(unittest.TestCase):
         self.assertTrue(any("Niterói" in q and "Cabo Frio" in q for q in inundacoes))
         self.assertTrue(all("por cento" not in q for q in inundacoes))
         chuva=[q for q in falas if "chuvas intensas" in q.lower()]
-        self.assertTrue(any("por cento" in q for q in chuva))
+        self.assertTrue(all("por cento" not in q for q in chuva))
+        self.assertTrue(any("11 municípios" in q for q in chuva))
         self.assertTrue(all(not any(n in q for n in nomes) for q in chuva))
-        self.assertEqual(percentual_rj(78),"100")
+        self.assertNotIn("%", str([x,y,l]))
+        self.assertNotIn("por cento",str([x,y,l]).lower())
+        self.assertNotIn("recorte",str([x,y,l]).lower())
 
 if __name__=="__main__": unittest.main()
