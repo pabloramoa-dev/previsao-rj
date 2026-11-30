@@ -1,6 +1,6 @@
 import unittest
 from plantao_rj.coletar import SULFLU, filtrar_cidades, filtrar_evento, validar_recorte
-from plantao_rj.renderizar import roteiro, consolidar, blocos_apresentacao
+from plantao_rj.renderizar import roteiro, consolidar, blocos_apresentacao, roteiro_painel, extras_oficiais
 from datetime import datetime
 
 class Recorte(unittest.TestCase):
@@ -60,5 +60,13 @@ class Recorte(unittest.TestCase):
         self.assertEqual(sum("Fonte:" in q for q in ordenadas),1)
         self.assertEqual(sum("dia 30 do 11" in q for q in ordenadas),1)
         self.assertNotIn("horas"," ".join(ordenadas))
+        x,y,l,_,_,comentarios,lista=roteiro_painel({},e)
+        self.assertLessEqual(len(l),2200)
+        self.assertTrue(all(n in l for n in nomes))
+        self.assertIn("Inundações",lista)
+        self.assertTrue(any("descrição" in q["fala"] for q in x+y))
+        self.assertTrue(any(q["dados"].get("fonte_painel") for q in x+y))
+        self.assertEqual(extras_oficiais([dict(base,descricao="Chuva entre 30 e 60 mm/h e ventos de 60 a 100 km/h")]),[("CHUVA","entre 30 e 60 mm/h"),("VENTOS","de 60 a 100 km/h")])
+        self.assertEqual(extras_oficiais([dict(base,descricao="Chuva até 50 mm/dia"),base]),[])
 
 if __name__=="__main__": unittest.main()

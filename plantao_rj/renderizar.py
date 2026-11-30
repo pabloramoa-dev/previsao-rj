@@ -220,10 +220,103 @@ def blocos_apresentacao(bia,bira):
         blocos[-1][1].append(b)
     return blocos
 
+def extras_oficiais(avisos):
+    """Apenas faixas literalmente expressas em todos os avisos do grupo."""
+    import html
+    padrao=r"(?i)(?:(?:até|entre|de)\s+)?\d+(?:[,.]\d+)?(?:\s*(?:a|e|[-–])\s*\d+(?:[,.]\d+)?)?\s*(?:mm(?:\s*/\s*(?:h|dia)|\s+em\s+\d+\s*(?:h|horas?))?|km\s*/\s*h)\b"
+    conjuntos=[]
+    for aviso in avisos:
+        txt=html.unescape(re.sub(r"<[^>]+>"," ",aviso.get("descricao","")))
+        conjuntos.append({" ".join(m.group(0).split()) for m in re.finditer(padrao,txt)})
+    comuns=set.intersection(*conjuntos) if conjuntos else set()
+    linhas=[]
+    for unidade,rotulo in (("mm","CHUVA"),("km","VENTOS")):
+        valores=sorted(v for v in comuns if unidade in v.lower())
+        if valores:
+            texto=" · ".join(valores)
+            if len(texto)<=100: linhas.append((rotulo,texto))
+    return linhas
+
+def legenda_painel(e):
+    """Agrupa municípios com os mesmos riscos, sem repetir nomes nem truncar."""
+    from plantao_rj.coletar import normal, filtrar_cidades
+    grupos={}
+    for a in e["avisos"]:
+        grupos.setdefault((normal(a["evento"]),a["severidade"]),[]).append(a)
+    ordem={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
+    grupos=sorted(grupos.items(),key=lambda kv:-ordem.get(kv[0][1],0))
+    codigos={n:[] for n in e["cidades"]}
+    chaves=[]
+    detalhe=[]
+    for i,((_,sev),avisos) in enumerate(grupos,1):
+        evento=avisos[0]["evento"]
+        grau=NIVEIS[sev].split(" · ")[0].lower()
+        nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
+        fontes=" e ".join(sorted({a["fonte"] for a in avisos}))
+        fim=min(a["fim"] for a in avisos); ultimo=max(a["fim"] for a in avisos)
+        validade=horario(fim) if horario(fim)==horario(ultimo) else horario(fim)+" a "+horario(ultimo)
+        chaves.append(f"{i} — {evento} ({grau}) · {fontes} · até {validade}")
+        detalhe.append(chaves[-1]+"\n"+", ".join(nomes))
+        for n in nomes: codigos[n].append(str(i))
+    por_comb={}
+    for nome,cods in codigos.items(): por_comb.setdefault(tuple(cods),[]).append(nome)
+    linhas=[f"[{', '.join(cods)}] "+", ".join(sorted(nomes,key=normal)) for cods,nomes in por_comb.items()]
+    cab="🚨 ALERTA METEOROLÓGICO — RJ\nConfira sua cidade e os números dos avisos associados.\n"
+    rod="\nDefesa Civil 199 | Bombeiros 193.\nFontes: IDAP / INMET."
+    direta="🚨 ALERTA METEOROLÓGICO — RJ\n"+"\n\n".join(detalhe)+rod
+    compacta=cab+"\n".join(chaves)+"\n\nMUNICÍPIOS POR AVISO:\n"+"\n".join(linhas)+rod
+    if len(direta)<=2200: return direta,[],"\n\n".join(detalhe)
+    if len(compacta)<=2200: return compacta,[],"\n\n".join(detalhe)
+    # A união nominal cabe usualmente no RJ; a associação detalhada fica em
+    # comentários de prévia. Não automatizar comentários nesta edição.
+    base="🚨 ALERTA METEOROLÓGICO — RJ\nMunicípios com aviso:\n"+", ".join(sorted(codigos,key=normal))
+    base+="\n\nConfira os avisos por risco nos comentários complementares."+rod
+    if len(base)>2200: raise ValueError("Lista nominal excede limite da legenda")
+    comentarios=[]
+    for bloco in detalhe:
+        cabecalho,nomes=bloco.split("\n",1)
+        parte=cabecalho+"\n"
+        for nome in nomes.split(", "):
+            sep="" if parte.endswith("\n") else ", "
+            if len(parte)+len(sep)+len(nome)>1900:
+                comentarios.append(parte)
+                parte=cabecalho+" (continuação)\n"
+                sep=""
+            parte+=sep+nome
+        comentarios.append(parte)
+    return base,comentarios,"\n\n".join(detalhe)
+
+def roteiro_painel(rel,e):
+    from plantao_rj.coletar import normal
+    bia,bira,_,nivel,fonte=roteiro_consolidado(rel,e)
+    legenda,comentarios,lista=legenda_painel(e)
+    for b in bia+bira:
+        d=b["dados"]
+        grupo=[a for a in e["avisos"] if normal(a["evento"])==normal(d["titulo"]) and NIVEIS[a["severidade"]].split(" · ")[0]==d.get("grau_alerta")]
+        if grupo:
+            datas=sorted({datetime.fromisoformat(a["fim"]).astimezone(TZ).date() for a in grupo})
+            validade=f"Até dia {datas[0].day} do {datas[0].month}" if len(datas)==1 else f"De {datas[0]:%d/%m} a {datas[-1]:%d/%m}"
+            d.update(fonte_painel=" e ".join(sorted({a["fonte"] for a in grupo})),
+                     validade_painel=validade,extras_painel=extras_oficiais(grupo))
+    ultimo=max(bia+bira,key=lambda b:b["ordem_alerta"])
+    chamada="Confira na descrição do vídeo se sua cidade está na lista."
+    if comentarios: chamada="Confira sua cidade na descrição e os avisos nos comentários."
+    ultimo["fala"]=ultimo["fala"].replace("Compartilhe.",chamada+" Compartilhe.")
+    ultimo["legenda"]=ultimo["fala"]
+    ultimo["dados"]["detalhe"]="Lista de municípios na descrição"
+    ultimo["dados"]["extras_painel"]=[("EMERGÊNCIA","Defesa Civil 199 · Bombeiros 193")]
+    return bia,bira,legenda,nivel,fonte,comentarios,lista
+
 def main():
     rel = json.loads((OUT/"consulta.json").read_text())
     e = fresh(rel)
-    bia, bira, legenda, nivel, fonte = roteiro(rel, e)
+    previa=os.environ.get("PLANTAO_PREVIA_PAINEL")=="true" and bool(e.get("avisos"))
+    if previa:
+        bia,bira,legenda,nivel,fonte,comentarios,lista=roteiro_painel(rel,e)
+        (OUT/"LISTA_COMPLETA.txt").write_text(lista,encoding="utf-8")
+        (OUT/"COMENTARIOS_PREVIA.json").write_text(json.dumps(comentarios,ensure_ascii=False,indent=2),encoding="utf-8")
+    else:
+        bia, bira, legenda, nivel, fonte = roteiro(rel, e)
     (OUT/"LEGENDA.txt").write_text(legenda, encoding="utf-8")
     sys.path.insert(0, str(ROOT/"hyperframes"))
     import gerar_hf as hf
@@ -245,6 +338,21 @@ def main():
         cor={"VERMELHO":"#bd2828","LARANJA":"#f28c28","AMARELO":"#f5ce39"}.get(grau,"#d63a2f")
         txt="#14283b" if grau in ("AMARELO","LARANJA") else "#ffffff"
         rotulo=grau or "ATENÇÃO"
+        if previa:
+            d=bat[cena["batidas"][0]]["dados"]
+            esc=compor.esc
+            linhas=[("ONDE",d["detalhe"])] if grau else [("CONFIRA",d["detalhe"])]
+            if d.get("validade_painel"): linhas.append(("VALIDADE",d["validade_painel"]))
+            linhas+=d.get("extras_painel",[])
+            rows="".join(f'<div class="painel-linha"><b>{esc(k)}</b><span>{esc(v)}</span></div>' for k,v in linhas)
+            tema=compor.tema_visual(bat[cena["batidas"][0]])
+            ico=compor.icone_tempo(tema,92) if tema!="tempo" else ""
+            painel=f'''<div class="al-fundo"></div><div class="painel-rj">
+            <div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:{cor};color:{txt}">{esc(rotulo)} · {esc(d.get("fonte_painel","UTILIDADE PÚBLICA"))}</span></div>
+            <div class="al-titulo">{esc(d["titulo"])}</div>
+            <div class="al-icone">{ico}</div>
+            <div class="al-det">{rows}</div></div>'''
+            return compor._scene(cena,p,compor.RED,painel)
         return html.replace('<div class="al-carimbo" data-layout-allow-overlap="true"><span>ATENÇÃO</span>',
             '<div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:'+cor+';color:'+txt+'">'+compor.esc(rotulo)+'</span>')
     compor.FAB["alerta"]=cena_alerta
@@ -263,6 +371,18 @@ def main():
 .al-carimbo {top:780px;right:100px;}
 .al-carimbo span {font-size:43px;max-width:850px;text-align:center;}
 .bc-faixa {background:#d63a2f;}
+</style>""")
+        if previa:
+            html=html.replace("</style>","""
+.painel-rj {position:absolute;top:245px;left:55px;right:110px;padding:26px 30px 28px;background:#f8fafc;border:6px solid #14283b;border-radius:26px;box-shadow:0 12px 0 #14283b;color:#14283b;}
+.painel-rj .al-carimbo {position:relative;top:auto;left:auto;right:auto;display:flex;justify-content:flex-start;margin-bottom:14px;}
+.painel-rj .al-carimbo span {font-size:30px;max-width:730px;padding:7px 16px;border:3px solid #14283b;box-shadow:none;transform-origin:left center;}
+.painel-rj .al-titulo {position:relative;top:auto;left:auto;right:auto;text-align:left;max-width:680px;min-height:60px;color:#14283b;text-shadow:none;font-size:61px;line-height:1.05;padding-bottom:12px;}
+.painel-rj .al-icone {position:absolute;top:78px;left:auto;right:15px;width:92px;height:92px;}
+.painel-rj .al-det {position:relative;top:auto;left:auto;right:auto;display:block;}
+.painel-linha {display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:2px dashed #b5c3cf;font-size:36px;line-height:1.15;}
+.painel-linha b {flex:0 0 160px;font-size:29px;color:#006c72;}
+.painel-rj .painel-linha span {flex:1;background:none;border:none;border-radius:0;font-size:36px;color:#14283b;padding:0;text-align:left;max-width:none;line-height:1.12;overflow-wrap:break-word;}
 </style>""")
         return html
     compor.compor = compor_alerta
