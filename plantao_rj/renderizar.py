@@ -262,7 +262,7 @@ def legenda_painel(e):
     for nome,cods in codigos.items(): por_comb.setdefault(tuple(cods),[]).append(nome)
     linhas=[f"[{', '.join(cods)}] "+", ".join(sorted(nomes,key=normal)) for cods,nomes in por_comb.items()]
     cab="🚨 ALERTA METEOROLÓGICO — RJ\nConfira sua cidade e os números dos avisos associados.\n"
-    rod="\nDefesa Civil 199 | Bombeiros 193.\nFontes: IDAP / INMET."
+    rod="\nDefesa Civil 199 | Bombeiros 193.\nFontes: IDAP / INMET.\n@previsaorj"
     direta="🚨 ALERTA METEOROLÓGICO — RJ\n"+"\n\n".join(detalhe)+rod
     compacta=cab+"\n".join(chaves)+"\n\nMUNICÍPIOS POR AVISO:\n"+"\n".join(linhas)+rod
     if len(direta)<=2200: return direta,[],"\n\n".join(detalhe)
@@ -310,7 +310,7 @@ def roteiro_painel(rel,e):
 def main():
     rel = json.loads((OUT/"consulta.json").read_text())
     e = fresh(rel)
-    previa=os.environ.get("PLANTAO_PREVIA_PAINEL")=="true" and bool(e.get("avisos"))
+    previa=bool(e.get("avisos"))
     if previa:
         bia,bira,legenda,nivel,fonte,comentarios,lista=roteiro_painel(rel,e)
         (OUT/"LISTA_COMPLETA.txt").write_text(lista,encoding="utf-8")

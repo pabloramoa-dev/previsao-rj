@@ -18,6 +18,7 @@ on:
         default: true
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: plantao-rj-independente
   cancel-in-progress: false
@@ -28,7 +29,7 @@ jobs:
     env:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
-      PLANTAO_PREVIA_PAINEL: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[previa-painel-rj]') }}
+      PUBLICAR_APROVADO: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-painel-aprovado-rj]') }}
       META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
     steps:
       - uses: actions/checkout@v4
@@ -63,21 +64,47 @@ jobs:
       - name: Sem risco confirmado, sem publicação
         if: steps.consulta.outputs.publicar != 'true'
         run: echo 'Nenhum alerta elegível; não renderizar ou publicar.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Recuperar exatamente o vídeo aprovado
+        if: env.PUBLICAR_APROVADO == 'true' && steps.consulta.outputs.publicar == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: plantao-rj-46349711750
+          run-id: '46349711750'
+          github-token: ${{ github.token }}
+          path: aprovado
+      - name: Conferir vigência e identidade da edição aprovada
+        if: env.PUBLICAR_APROVADO == 'true' && steps.consulta.outputs.publicar == 'true'
+        run: |
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          from plantao_rj.renderizar import fresh
+          out=Path("output/plantao_rj")
+          atual=fresh(json.loads((out/"consulta.json").read_text()))
+          origem=next(Path("aprovado").rglob("manifesto.json")).parent
+          antigo=json.loads((origem/"consulta.json").read_text())
+          anterior=fresh(antigo)
+          if atual["aviso_id"]!=anterior["aviso_id"]:
+              raise RuntimeError("Avisos oficiais mudaram; não publicar vídeo desatualizado")
+          if not (origem/"ALERTA.mp4").is_file(): raise RuntimeError("MP4 aprovado ausente")
+          for nome in ("ALERTA.mp4","CAPA.jpg","consulta.json","manifesto.json","LEGENDA.txt","LISTA_COMPLETA.txt","COMENTARIOS_PREVIA.json"):
+              if (origem/nome).is_file(): shutil.copy2(origem/nome,out/nome)
+          PY
       - name: Instalar estúdio original HyperFrames
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.consulta.outputs.publicar == 'true' && env.PUBLICAR_APROVADO != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg espeak-ng
           pip install -r requirements/test.txt numpy scipy kokoro-onnx soundfile
       - name: Preparar HyperFrames
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.consulta.outputs.publicar == 'true' && env.PUBLICAR_APROVADO != 'true'
         uses: ./.github/actions/setup-hyperframes
       - name: Gerar vídeo 1080x1920 com Bia e Bira no estúdio original
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.consulta.outputs.publicar == 'true' && env.PUBLICAR_APROVADO != 'true'
         run: python -m plantao_rj.renderizar
       - name: Hospedar MP4 em Release do canal
         id: release
-        if: steps.consulta.outputs.publicar == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-correcao-recorte-rj]')))
+        if: steps.consulta.outputs.publicar == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-correcao-recorte-rj]')) || env.PUBLICAR_APROVADO == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

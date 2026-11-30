@@ -44,6 +44,8 @@ def publicar(url):
     if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
     if e["tipo"]=="ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):raise ValueError("Ciclone sem fonte oficial")
     legenda=(BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8")
+    if "@previsaorj" not in legenda:
+        legenda += "\n@previsaorj"
     if not legenda or len(legenda)>2200 or "@previsaorj" not in legenda:
         raise ValueError("Legenda inválida")
     token=os.environ.get("IG_ACCESS_TOKEN","").strip()
@@ -103,6 +105,20 @@ def publicar(url):
         registro[tipo]=mid
         salvar()
         print(tipo,"media_id",mid)
+    # Complementos só quando a legenda não comportar a associação completa.
+    complementos=BASE_OUT/"COMENTARIOS_PREVIA.json"
+    if complementos.exists():
+        mensagens=json.loads(complementos.read_text(encoding="utf-8"))
+        if mensagens:
+            mid=registro.get("REELS")
+            if not isinstance(mid,str):
+                raise RuntimeError("Não foi possível identificar Reel para os complementos")
+            for i,mensagem in enumerate(mensagens,1):
+                ck=f"comentario_{i}"
+                if registro.get(ck): continue
+                retorno=post(mid+"/comments",{"message":f"{i}/{len(mensagens)} — "+mensagem})
+                registro[ck]=str(retorno["id"])
+                salvar()
     print("RESULTADO",json.dumps(registro,ensure_ascii=False))
 
 if __name__=="__main__":
