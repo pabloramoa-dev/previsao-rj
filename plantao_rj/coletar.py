@@ -71,9 +71,12 @@ def avisos_inmet(agora):
                 continue
             params={p.findtext("c:valueName","",NS):p.findtext("c:value","",NS)
                     for p in info.findall("c:parameter",NS)}
-            presentes={normal(x) for x in re.findall(
-                r"(?:^|,)\s*([^,]+?)\s+-\s+RJ\s+\(\d{7}\)",params.get("Municipios",""))}
-            cidades=[c[0] for c in REGIOES if normal(c[0]) in presentes]
+            municipios_rj=re.findall(
+                r"(?:^|,)\s*([^,]+?)\s+-\s+RJ\s+\(\d{7}\)",params.get("Municipios",""))
+            presentes={normal(x) for x in municipios_rj}
+            locais_canal=[c[0] for c in REGIOES if normal(c[0]) in presentes]
+            if not locais_canal: continue
+            cidades=locais_canal + [x.strip() for x in municipios_rj if normal(x) not in {normal(c) for c in locais_canal}]
             url=field("web")
             if not cidades or not url.startswith("https://avisos.inmet.gov.br/"):
                 continue

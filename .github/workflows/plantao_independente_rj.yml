@@ -1,7 +1,13 @@
-name: Plantão independente RJ — 10h00, tempo severo
+name: Plantão RJ — 11h00, Bia e Bira
 on:
   schedule:
-    - cron: '0 13 * * *'
+    - cron: '0 14 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'plantao_rj/renderizar.py'
+      - 'plantao_rj/coletar.py'
+      - '.github/workflows/plantao_independente_rj.yml'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,7 +22,7 @@ concurrency:
 jobs:
   avaliar:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 150
     env:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
@@ -51,13 +57,16 @@ jobs:
       - name: Sem risco confirmado, sem publicação
         if: steps.consulta.outputs.publicar != 'true'
         run: echo 'Nenhum alerta elegível; não renderizar ou publicar.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Instalar renderizador independente
+      - name: Instalar estúdio original HyperFrames
         if: steps.consulta.outputs.publicar == 'true'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg espeak-ng fonts-dejavu-core
-          pip install 'pillow>=10,<13' 'numpy>=1.26,<3' kokoro-onnx soundfile
-      - name: Gerar vídeo próprio 1080x1920 com Bia Kokoro
+          sudo apt-get install -y -q ffmpeg espeak-ng
+          pip install -r requirements/test.txt numpy scipy kokoro-onnx soundfile
+      - name: Preparar HyperFrames
+        if: steps.consulta.outputs.publicar == 'true'
+        uses: ./.github/actions/setup-hyperframes
+      - name: Gerar vídeo 1080x1920 com Bia e Bira no estúdio original
         if: steps.consulta.outputs.publicar == 'true'
         run: python -m plantao_rj.renderizar
       - name: Hospedar MP4 em Release do canal

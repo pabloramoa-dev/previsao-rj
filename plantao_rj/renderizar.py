@@ -1,181 +1,158 @@
-"""Render vertical autônomo do plantão: Pillow + FFmpeg + Kokoro.
-Não utiliza HyperFrames, motores ou roteiros dos Reels anteriores."""
+"""Plantão com o elenco original do RJ, no mesmo estúdio HyperFrames do SulFlu.
+Sem fallback para cartões estáticos. O MP4 final alterna Bia e Bira."""
 import json
-import math
+import os
 import re
 import subprocess
-import textwrap
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import numpy as np
-from PIL import Image,ImageDraw,ImageFont
 
-OUT=Path("output/plantao_rj")
-CACHE=Path.home()/".cache"/"plantao_rj"
-MODEL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
-SIZE=(1080,1920)
-COLOR={"ciclone":(255,186,70),"granizo":(165,202,255),
-       "temporal":(255,180,90),"chuva":(96,208,252),"vento":(125,228,194)}
-TITULOS={"ciclone":"AVISO DE CICLONE","granizo":"RISCO DE GRANIZO",
-         "temporal":"RISCO DE TEMPORAL","chuva":"CHUVA INTENSA",
-         "vento":"VENTOS FORTES"}
-FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-REG="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-TZ=ZoneInfo("America/Sao_Paulo")
+OUT = Path("output/plantao_rj").resolve()
+ROOT = Path(__file__).resolve().parents[1]
+TZ = ZoneInfo("America/Sao_Paulo")
+TITULOS = {"ciclone":"AVISO DE CICLONE", "granizo":"RISCO DE GRANIZO",
+           "temporal":"RISCO DE TEMPORAL", "chuva":"CHUVA INTENSA", "vento":"VENTOS FORTES"}
+NIVEIS = {"Moderate": "AMARELO · PERIGO POTENCIAL", "Severe": "LARANJA · PERIGO",
+          "Extreme": "VERMELHO · GRANDE PERIGO"}
 
 def fresh(rel):
-    agora=datetime.now(TZ);emitido=datetime.fromisoformat(rel["emitido_em"])
-    if not timedelta(0)<=agora-emitido<=timedelta(hours=2):
+    agora = datetime.now(TZ)
+    if not timedelta(0) <= agora - datetime.fromisoformat(rel["emitido_em"]) <= timedelta(hours=2):
         raise ValueError("Consulta antiga")
-    if not rel["publicar"] or not rel["eventos"]:
+    if not rel.get("publicar") or not rel.get("eventos"):
         raise ValueError("Sem evidência meteorológica")
-    e=rel["eventos"][0]
-    if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
-    if e["tipo"]=="ciclone" and e.get("fonte")!="INMET":
-        raise ValueError("Ciclone só com aviso oficial")
+    e = rel["eventos"][0]
+    if datetime.fromisoformat(e["fim"]) <= agora:
+        raise ValueError("Aviso expirado")
+    if e["tipo"] == "ciclone" and e.get("fonte") != "INMET":
+        raise ValueError("Ciclone sem fonte oficial")
     return e
 
-def roteiro(rel,e):
-    ini=datetime.fromisoformat(e["inicio"]).astimezone(TZ)
-    fim=datetime.fromisoformat(e["fim"]).astimezone(TZ)
-    tipo=e["tipo"];local=e["local"]; titulo=TITULOS[tipo]
-    base=f"de {ini:%d/%m às %H:%M} até {fim:%d/%m às %H:%M}"
-    if e.get("fonte")=="INMET":
-        cidades = e.get("cidades") or [local]
-        nomes = ", ".join(cidades[:4])
-        abertura=f"Atenção, Rio de Janeiro! O INMET divulgou aviso de {e['evento'].lower()} para {nomes}" + (", entre outros municípios." if len(cidades)>4 else ".")
-        detalhe=f"O aviso é válido {base}. É um risco previsto, não uma ocorrência confirmada em todos os bairros."
-        fonte="AVISO OFICIAL INMET"
-        url=e["url"]
-    else:
-        abertura=f"Atenção, região do Rio! Há previsão de {titulo.lower()} em {local}."
-        if tipo=="chuva":conteudo=f"Os modelos apontam pelo menos {e['valor']:g} {e['unidade']}."
-        elif tipo=="vento":conteudo=f"Os modelos apontam rajadas de até pelo menos {e['valor']:g} quilômetros por hora."
-        else:conteudo="Os dois modelos meteorológicos indicam possibilidade desse fenômeno."
-        detalhe=f"{conteudo} Janela prevista: {base}. Isso não é certeza."
-        fonte="PREVISÃO ICON + GFS"
-        url="https://open-meteo.com/"
-    final="Acompanhe a Defesa Civil. Evite áreas de risco, árvores e vias alagadas. Compartilhe este aviso."
-    linhas=[abertura,detalhe,final]
-    legenda=("PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n\n"+
-             "\n\n".join(linhas)+f"\n\nFonte: {fonte} — {url}"+
-             f"\nConsulta: {rel['emitido_em']}\n@previsaorj #AlertaMeteorologico")
-    if e.get("fonte") == "INMET":
-        bloco = "\n\nLocalidades sob aviso: " + ", ".join(cidades)
-        legenda += bloco if len(legenda + bloco) <= 2200 else "\nConsulte todos os municípios no link oficial acima."
-    return linhas,legenda,fonte
+def horario(iso):
+    d = datetime.fromisoformat(iso).astimezone(TZ)
+    return f"dia {d.day} do {d.month}, às {d.hour} horas" + (f" e {d.minute} minutos" if d.minute else "")
 
-def reduzir(d,texto,largura,max_font=88,min_font=35):
-    for size in range(max_font,min_font-1,-2):
-        f=ImageFont.truetype(FONT,size)
-        if d.textbbox((0,0),texto,font=f)[2]<=largura:return f
-    return ImageFont.truetype(FONT,min_font)
-
-def wrap(d,txt,font,width):
-    parts=[];line=""
-    for word in txt.split():
-        next_line=(line+" "+word).strip()
-        if d.textbbox((0,0),next_line,font=font)[2]>width and line:
-            parts.append(line);line=word
-        else:line=next_line
-    if line:parts.append(line)
-    return parts
-
-def imagem(tipo,titulo,local,fonte,periodo,texto,path):
-    img=Image.new("RGB",SIZE,(8,22,42));d=ImageDraw.Draw(img)
-    ac=COLOR[tipo]
-    d.rectangle((0,0,1080,24),fill=ac)
-    d.text((76,130),"PREVISÃO RJ",font=ImageFont.truetype(FONT,62),fill="white")
-    d.text((76,220),"PLANTÃO METEOROLÓGICO",font=ImageFont.truetype(REG,37),fill=(185,210,230))
-    d.rounded_rectangle((65,375,1015,1510),radius=48,fill=(20,42,69),outline=(61,86,115),width=4)
-    tf=reduzir(d,titulo,820,75)
-    for i,line in enumerate(wrap(d,titulo,tf,820)):
-        d.text((110,490+i*98),line,font=tf,fill=ac)
-    d.text((110,740),"REGIÃO",font=ImageFont.truetype(REG,34),fill=(171,195,213))
-    lf=reduzir(d,local.upper(),830,64)
-    for i,line in enumerate(wrap(d,local.upper(),lf,830)):
-        d.text((110,810+i*80),line,font=lf,fill="white")
-    d.line((110,1010,960,1010),fill=(74,103,131),width=3)
-    bf=ImageFont.truetype(REG,43)
-    for i,line in enumerate(wrap(d,texto,bf,830)[:6]):
-        d.text((110,1050+i*65),line,font=bf,fill=(236,241,247))
-    d.rounded_rectangle((75,1570,1005,1685),radius=26,fill=(34,72,101))
-    ff=reduzir(d,fonte,830,43)
-    d.text((110,1605),fonte,font=ff,fill="white")
-    d.text((80,1740),periodo,font=reduzir(d,periodo,920,36),fill=ac)
-    img.save(path,quality=94)
-
-def garantir_modelos():
-    CACHE.mkdir(parents=True,exist_ok=True)
-    for name in ("kokoro-v1.0.onnx","voices-v1.0.bin"):
-        p=CACHE/name
-        if not p.exists() or p.stat().st_size<1000000:
-            subprocess.run(["curl","-fsSL","--retry","3","--output",str(p),MODEL+name],check=True)
-            if p.stat().st_size<1000000:raise RuntimeError("Modelo Kokoro incompleto")
-    return str(CACHE/"kokoro-v1.0.onnx"),str(CACHE/"voices-v1.0.bin")
-
-def sintetizar(linhas):
-    import soundfile as sf
-    from kokoro_onnx import Kokoro
-    model,voices=garantir_modelos()
-    k=Kokoro(model,voices)
-    full=[];dur=[]
-    for i,txt in enumerate(linhas):
-        txt=re.sub(r"\b(\d{1,2}):(\d{2})\b",r"\1 horas e \2 minutos",txt)
-        samples,sr=k.create(txt,voice="pf_dora",speed=1.01,lang="pt-br")
-        wave=np.asarray(samples,dtype=np.float32)
-        if sr!=24000:
-            dest=24000
-            wave=np.interp(np.linspace(0,len(wave)-1,int(len(wave)*dest/sr)),
-                           np.arange(len(wave)),wave).astype(np.float32)
-            sr=dest
-        pad=np.zeros(int(sr*0.45),dtype=np.float32)
-        full.extend([wave,pad]);dur.append((len(wave)+len(pad))/sr)
-    sf.write(OUT/"narracao.wav",np.concatenate(full),24000)
-    return dur
+def roteiro(rel, e):
+    oficial = e.get("fonte") == "INMET"
+    cidades = list(dict.fromkeys(e.get("cidades") or ([] if oficial else [e["local"]])))
+    if not cidades or (oficial and not e.get("url")):
+        raise ValueError("Aviso sem municípios oficiais")
+    nivel = NIVEIS.get(e.get("severidade")) if oficial else "PREVISÃO ICON + GFS"
+    if not nivel:
+        raise ValueError("Severidade oficial desconhecida")
+    titulo = e["evento"].upper() if oficial else TITULOS[e["tipo"]]
+    fonte = "INMET" if oficial else "ICON + GFS"
+    url = e["url"] if oficial else "https://open-meteo.com/"
+    inicio, fim = [datetime.fromisoformat(e[k]).astimezone(TZ) for k in ("inicio", "fim")]
+    periodo = f"{inicio:%d/%m %H:%M} — {fim:%d/%m %H:%M}"
+    def beat(fala, titulo_card, detalhe):
+        return {"tipo":"alerta","fala":fala,"legenda":fala,
+                "dados":{"titulo":titulo_card,"detalhe":detalhe}}
+    abertura = f"{titulo.capitalize()} no Rio de Janeiro! " + (
+        f"Aviso {nivel.split(' · ')[0].lower()} do INMET. " if oficial else "Risco previsto por dois modelos. ")
+    abertura += f"Locais sob atenção: {', '.join(cidades[:3])}."
+    bia = [beat(abertura, titulo, " · ".join(cidades[:3]))]
+    # Cada página contém até quatro municípios oficiais. Não inventar bairros,
+    # nem classificar uma cidade como mais exposta sem evidência específica.
+    for i in range(3, len(cidades), 4):
+        grupo = cidades[i:i+4]
+        bia.append(beat("Também estão no aviso: " + ", ".join(grupo) + "." if oficial else
+                        "Outras localidades: " + ", ".join(grupo) + ".",
+                        "LOCAIS EM ALERTA", " · ".join(grupo)))
+    bira = [beat(f"Validade: de {horario(e['inicio'])} até {horario(e['fim'])}.",
+                 "VALIDADE", periodo)]
+    if oficial:
+        descricao = re.sub(r"<[^>]+>", " ", e.get("descricao", ""))
+        descricao = re.sub(r"\s+", " ", descricao).strip()
+        # Extrair as faixas publicadas, sem atribuir valores típicos ao aviso.
+        chuva = re.search(r"(?i)chuva\s+(?:entre|de|até)\s+[^.;]+", descricao)
+        vento = re.search(r"(?i)(?:ventos intensos|rajadas(?: de vento)?)\s*\([^)]*\)", descricao)
+        for m, card in ((chuva, "VOLUME DE CHUVA"), (vento, "VENTOS")):
+            if m:
+                detalhe = m.group(0).strip()
+                fala = re.sub(r"mm/h", "milímetros por hora", detalhe, flags=re.I)
+                fala = re.sub(r"mm/dia", "milímetros por dia", fala, flags=re.I)
+                fala = re.sub(r"km/h", "quilômetros por hora", fala, flags=re.I)
+                fala = re.sub(r"(?<=\d)\s*[-–]\s*(?=\d)", " a ", fala)
+                bira.append(beat(fala + ".", card, detalhe))
+    elif e["tipo"] in ("chuva", "vento"):
+        unidade = str(e["unidade"]).replace("km/h", "quilômetros por hora").replace("mm", "milímetros")
+        bira.append(beat(f"Os modelos apontam pelo menos {e['valor']:g} {unidade}.",
+                         titulo, f"{e['valor']:g} {e['unidade']}"))
+    bira.append(beat("É risco previsto, não ocorrência confirmada. Evite vias alagadas e acompanhe a Defesa Civil.",
+                     "ORIENTAÇÕES", "Evite vias alagadas"))
+    bira.append(beat("Em emergência, Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe com quem mora nessas localidades.",
+                     "DEFESA CIVIL 199", "BOMBEIROS 193"))
+    legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
+               f"Validade: {periodo}\nMunicípios: {', '.join(cidades)}\n"
+               f"Fonte: {fonte} — {url}\nRisco previsto, não ocorrência confirmada. "
+               "Defesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico")
+    if len(legenda)>2200:
+        legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
+                   f"Validade: {periodo}\nMunicípios no vídeo e na fonte oficial: {url}\n"
+                   "Defesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico")
+    return bia, bira, legenda, nivel, fonte
 
 def main():
-    rel=json.loads((OUT/"consulta.json").read_text())
-    e=fresh(rel)
-    linhas,legenda,fonte=roteiro(rel,e)
-    OUT.mkdir(parents=True,exist_ok=True)
-    (OUT/"LEGENDA.txt").write_text(legenda,encoding="utf-8")
-    dur=sintetizar(linhas)
-    ini=datetime.fromisoformat(e["inicio"]).astimezone(TZ)
-    fim=datetime.fromisoformat(e["fim"]).astimezone(TZ)
-    periodo=f"VALIDADE: {ini:%d/%m %H:%M} — {fim:%d/%m %H:%M}"
-    imgs=[]
-    mensagens=[
-        "Confira o risco meteorológico previsto na sua região.",
-        "Dados verificados e janela de validade do alerta.",
-        "Defesa Civil 199 | Bombeiros 193"]
-    for i in range(3):
-        path=OUT/f"cena_{i}.jpg"
-        imagem(e["tipo"],TITULOS[e["tipo"]],e["local"],fonte,periodo,mensagens[i],path)
-        imgs.append(path)
-    (OUT/"CAPA.jpg").write_bytes(imgs[0].read_bytes())
-    concat=OUT/"cenas.txt"
-    with concat.open("w") as f:
-        for p,d in zip(imgs,dur):
-            f.write("file '"+p.name+"'\n")
-            f.write("duration "+str(round(d,3))+"\n")
-        f.write("file '"+imgs[-1].name+"'\n")
-    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0",
-        "-i",str(concat),"-i",str(OUT/"narracao.wav"),"-shortest",
-        "-vf","fps=30,format=yuv420p","-c:v","libx264","-profile:v","main",
-        "-level","4.0","-preset","medium","-crf","21","-pix_fmt","yuv420p",
-        "-c:a","aac","-b:a","160k","-ar","48000","-movflags","+faststart",
-        str(OUT/"ALERTA.mp4")],check=True)
-    meta=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams",
-      "-show_format","-of","json",str(OUT/"ALERTA.mp4")]))
-    video=[s for s in meta["streams"] if s["codec_type"]=="video"]
-    audio=[s for s in meta["streams"] if s["codec_type"]=="audio"]
-    if len(video)!=1 or not audio or (video[0]["width"],video[0]["height"])!=SIZE:
-        raise RuntimeError("QA: vídeo incompleto")
-    if not 8<=float(meta["format"]["duration"])<=180:
-        raise RuntimeError("QA: duração inesperada")
-    print("Render independente:",OUT/"ALERTA.mp4")
+    rel = json.loads((OUT/"consulta.json").read_text())
+    e = fresh(rel)
+    bia, bira, legenda, nivel, fonte = roteiro(rel, e)
+    (OUT/"LEGENDA.txt").write_text(legenda, encoding="utf-8")
+    sys.path.insert(0, str(ROOT/"hyperframes"))
+    import gerar_hf as hf
+    import compor
+    from src.previsao_rj.editorial import formats, duracao
+    # Isolado neste processo: os Reels normais continuam usando seu roteiro.
+    duracao.cortar_para_janela = lambda beats, durations: (beats, [])
+    original = compor.compor
+    original_ticker = compor.ticker
+    compor.ticker = lambda p: ('<div class="tk-faixa"><div class="tk-rot">ALERTA</div>'
+        '<div class="tk-janela"><div id="tk-trilho">DEFESA CIVIL 199 • BOMBEIROS 193 • '
+        + compor.esc(fonte) + ' • @PREVISAORJ</div></div></div>')
+    def compor_alerta(p):
+        p["ceu"] = "tempestade"
+        p["cidades"] = []
+        html = original(p).replace(">PREVISÃO</div>", ">ALERTA</div>")
+        # Vermelho editorial; a faixa mantém a classificação oficial explícita.
+        html = html.replace("<div class=\"al-carimbo\" data-layout-allow-overlap=\"true\"><span>ATENÇÃO</span>",
+                            '<div class="al-carimbo" data-layout-allow-overlap="true"><span>'+compor.esc(nivel)+'</span>')
+        html = html.replace("</style>", """
+.al-titulo {font-size:92px;top:455px;left:65px;right:130px;}
+.al-det {top:570px;left:65px;right:130px;}
+.al-det span {font-size:43px;max-width:820px;line-height:1.15;padding:12px 24px;overflow-wrap:break-word;}
+.al-carimbo {top:780px;right:100px;}
+.al-carimbo span {font-size:43px;max-width:850px;text-align:center;}
+.bc-faixa {background:#d63a2f;}
+</style>""")
+        return html
+    compor.compor = compor_alerta
+    os.environ["PREVISAO_RJ_HORA_ALVO"] = str(datetime.now(TZ).hour)
+    bloco = {"date":rel["data"],"locations":[]}
+    snap = {"forecast":{"today":bloco,"tomorrow":bloco}}
+    partes = []
+    for personagem, beats in (("bia", bia), ("bira", bira)):
+        formats.prepare = lambda *args, **kwargs: {"beats":beats}
+        p = OUT/f"{personagem}.mp4"
+        pacote, batidas, segs, work = hf.preparar(personagem, p, snap, "rio_antes_de_sair")
+        hf.renderizar(p, pacote)
+        partes.append(p)
+    lista = OUT/"partes.txt"
+    lista.write_text("".join(f"file '{p.name}'\n" for p in partes), encoding="utf-8")
+    final = OUT/"ALERTA.mp4"
+    hf.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",lista,
+            "-c","copy","-movflags","+faststart",final])
+    hf.run(["ffmpeg","-y","-v","error","-ss","1.6","-i",final,"-frames:v","1","-q:v","2",OUT/"CAPA.jpg"])
+    probe = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(final)]))
+    v = [s for s in probe["streams"] if s["codec_type"]=="video"]
+    a = [s for s in probe["streams"] if s["codec_type"]=="audio"]
+    if len(v)!=1 or not a or (v[0]["width"],v[0]["height"])!=(1080,1920) or not (OUT/"CAPA.jpg").is_file():
+        raise RuntimeError("QA final: vídeo, áudio ou capa incompletos")
+    (OUT/"manifesto.json").write_text(json.dumps({"motor":"HyperFrames","personagens":["bia","bira"],
+        "duracao_s":float(probe["format"]["duration"]),"nivel":nivel,"fonte":fonte,
+        "cidades":e.get("cidades",[e["local"]])}, ensure_ascii=False, indent=2))
+    print("Plantão HyperFrames Bia + Bira:", final)
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
