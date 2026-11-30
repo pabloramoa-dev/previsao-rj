@@ -15,7 +15,7 @@ TZ = ZoneInfo("America/Sao_Paulo")
 TITULOS = {"ciclone":"AVISO DE CICLONE", "granizo":"RISCO DE GRANIZO",
            "temporal":"RISCO DE TEMPORAL", "chuva":"CHUVA INTENSA", "vento":"VENTOS FORTES"}
 NIVEIS = {"Moderate": "AMARELO · PERIGO POTENCIAL", "Severe": "LARANJA · PERIGO",
-          "Extreme": "VERMELHO · GRANDE PERIGO"}
+          "Extreme": "VERMELHO · GRANDE PERIGO", "Minor": "AVISO OFICIAL"}
 
 def fresh(rel):
     agora = datetime.now(TZ)
@@ -26,7 +26,7 @@ def fresh(rel):
     e = rel["eventos"][0]
     if datetime.fromisoformat(e["fim"]) <= agora:
         raise ValueError("Aviso expirado")
-    if e["tipo"] == "ciclone" and e.get("fonte") != "INMET":
+    if e["tipo"] == "ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):
         raise ValueError("Ciclone sem fonte oficial")
     return e
 
@@ -35,7 +35,7 @@ def horario(iso):
     return f"dia {d.day} do {d.month}, às {d.hour} horas" + (f" e {d.minute} minutos" if d.minute else "")
 
 def roteiro(rel, e):
-    oficial = e.get("fonte") == "INMET"
+    oficial = e.get("fonte") in ("INMET","Defesa Civil")
     cidades = list(dict.fromkeys(e.get("cidades") or ([] if oficial else [e["local"]])))
     if not cidades or (oficial and not e.get("url")):
         raise ValueError("Aviso sem municípios oficiais")
@@ -43,7 +43,7 @@ def roteiro(rel, e):
     if not nivel:
         raise ValueError("Severidade oficial desconhecida")
     titulo = e["evento"].upper() if oficial else TITULOS[e["tipo"]]
-    fonte = "INMET" if oficial else "ICON + GFS"
+    fonte = e["fonte"] if oficial else "ICON + GFS"
     url = e["url"] if oficial else "https://open-meteo.com/"
     inicio, fim = [datetime.fromisoformat(e[k]).astimezone(TZ) for k in ("inicio", "fim")]
     periodo = f"{inicio:%d/%m %H:%M} — {fim:%d/%m %H:%M}"
@@ -51,7 +51,7 @@ def roteiro(rel, e):
         return {"tipo":"alerta","fala":fala,"legenda":fala,
                 "dados":{"titulo":titulo_card,"detalhe":detalhe}}
     abertura = f"{titulo.capitalize()} no Rio de Janeiro! " + (
-        f"Aviso {nivel.split(' · ')[0].lower()} do INMET. " if oficial else "Risco previsto por dois modelos. ")
+        f"Aviso {nivel.split(' · ')[0].lower()} de {fonte}. " if oficial else "Risco previsto por dois modelos. ")
     abertura += f"Locais sob atenção: {', '.join(cidades[:3])}."
     bia = [beat(abertura, titulo, " · ".join(cidades[:3]))]
     # Cada página contém até quatro municípios oficiais. Não inventar bairros,
@@ -81,6 +81,9 @@ def roteiro(rel, e):
         unidade = str(e["unidade"]).replace("km/h", "quilômetros por hora").replace("mm", "milímetros")
         bira.append(beat(f"Os modelos apontam pelo menos {e['valor']:g} {unidade}.",
                          titulo, f"{e['valor']:g} {e['unidade']}"))
+    if oficial and e.get("instrucoes"):
+        instrucao = re.sub(r"<[^>]+>", " ", e["instrucoes"])[:350]
+        bira.append(beat(instrucao, "ORIENTAÇÕES OFICIAIS", "DEFESA CIVIL"))
     bira.append(beat("É risco previsto, não ocorrência confirmada. Evite vias alagadas e acompanhe a Defesa Civil.",
                      "ORIENTAÇÕES", "Evite vias alagadas"))
     bira.append(beat("Em emergência, Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe com quem mora nessas localidades.",
