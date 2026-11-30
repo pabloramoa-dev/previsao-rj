@@ -154,7 +154,8 @@ def roteiro_consolidado(rel,e):
         k=(normal(a["evento"]),a["severidade"])
         grupos.setdefault(k,[]).append(a)
     detalhes=[]
-    for (evento,severidade),avisos in grupos.items():
+    for (_,severidade),avisos in grupos.items():
+        evento=avisos[0]["evento"].strip()
         nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
         quantidade=len(nomes)
         contagem=f"{quantidade} município"+("s" if quantidade!=1 else "")
