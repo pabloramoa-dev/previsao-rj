@@ -33,6 +33,37 @@ NS={"c":"urn:oasis:names:tc:emergency:cap:1.2"}
 def normal(s):
     return "".join(ch for ch in unicodedata.normalize("NFD",str(s)) if not unicodedata.combining(ch)).upper().strip()
 
+# Recorte editorial: os 14 municípios da antiga mesorregião Sul Fluminense
+# (IBGE / MPRJ), incluindo a Costa Verde de Angra e Paraty.
+# Não confundir com toda a região Centro-Sul ou com a Baixada.
+SULFLU = frozenset(normal(n) for n in (
+    "Angra dos Reis", "Barra do Piraí", "Barra Mansa", "Itatiaia",
+    "Paraty", "Parati", "Piraí", "Porto Real", "Pinheiral", "Quatis",
+    "Resende", "Rio Claro", "Rio das Flores", "Valença", "Volta Redonda",
+))
+
+def filtrar_cidades(nomes):
+    """Preserva a ordem e elimina aliases/duplicatas por grafia normalizada."""
+    vistas = set()
+    saida = []
+    for nome in nomes:
+        chave = normal(nome)
+        if chave and chave not in SULFLU and chave not in vistas:
+            saida.append(nome)
+            vistas.add(chave)
+    return saida
+
+def filtrar_evento(e):
+    cidades = filtrar_cidades(e.get("cidades") or [e["local"]])
+    if not cidades:
+        return None
+    return dict(e, cidades=cidades, local=cidades[0])
+
+def validar_recorte(e):
+    cidades = e.get("cidades") or [e["local"]]
+    if not cidades or normal(e["local"]) in SULFLU or any(normal(n) in SULFLU for n in cidades):
+        raise ValueError("Município reservado ao SulFlu no plantão RJ")
+
 def obter(url,params=None):
     r=requests.get(url,params=params,timeout=(10,35),
          headers={"User-Agent":"PlantaoRJ/1.0 (monitor meteorologico publico)"})
@@ -77,7 +108,7 @@ def avisos_inmet(agora):
             presentes={normal(x) for x in municipios_rj}
             locais_canal=[c[0] for c in REGIOES if normal(c[0]) in presentes]
             if not locais_canal: continue
-            cidades=locais_canal + [x.strip() for x in municipios_rj if normal(x) not in {normal(c) for c in locais_canal}]
+            cidades=filtrar_cidades(locais_canal + [x.strip() for x in municipios_rj])
             url=field("web")
             if not cidades or not url.startswith("https://avisos.inmet.gov.br/"):
                 continue
@@ -187,7 +218,8 @@ def avisos_defesa(agora):
     resultado=[]
     for a in ler_idap(obter(IDAP).content,agora,cadastro):
         if not any(normal(n) in nomes for n in a["cidades"]): continue
-        resultado.append(dict(a, local=a["cidades"][0], aviso_id=a["id"]))
+        evento = filtrar_evento(dict(a, local=a["cidades"][0], aviso_id=a["id"]))
+        if evento: resultado.append(evento)
     return resultado
 
 def verificar():
@@ -234,6 +266,8 @@ def verificar():
     return salvar_relatorio(agora,eventos,oficiais,defesa,list(MODELOS))
 
 def salvar_relatorio(agora,eventos,oficiais,defesa,modelos):
+    eventos = [f for e in eventos if (f := filtrar_evento(e)) is not None]
+    oficiais = [f for e in oficiais if (f := filtrar_evento(e)) is not None]
     rel={"emitido_em":agora.isoformat(),"data":agora.date().isoformat(),
          "canal":"@previsaorj","eventos":eventos,"publicar":bool(eventos),
          "avisos_oficiais":oficiais,"modelos":modelos,

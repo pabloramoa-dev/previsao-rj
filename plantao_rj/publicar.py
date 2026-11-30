@@ -33,6 +33,11 @@ def publicar(url):
     if not rel["publicar"] or not rel["eventos"] or not timedelta(0)<=agora-emitido<=timedelta(hours=2):
         raise ValueError("Relatório ausente, não aprovado ou vencido")
     e=rel["eventos"][0]
+    from plantao_rj.coletar import validar_recorte
+    validar_recorte(e)
+    manifesto=json.loads((BASE_OUT/"manifesto.json").read_text(encoding="utf-8"))
+    if manifesto.get("motor")!="HyperFrames" or manifesto.get("personagens")!=["bia","bira"] or manifesto.get("cidades")!=e.get("cidades"):
+        raise ValueError("Manifesto não corresponde ao alerta regional validado")
     if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
     if e["tipo"]=="ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):raise ValueError("Ciclone sem fonte oficial")
     legenda=(BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8")
@@ -57,6 +62,12 @@ def publicar(url):
     chave=rel["data"]+":"+e["tipo"]+":"+e["local"]+":"+str(e.get("aviso_id") or e["inicio"])
     STATE.parent.mkdir(parents=True,exist_ok=True)
     estado=json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    # Correção editorial explicitamente autorizada, uma única vez por aviso.
+    revisao=chave+":correcao-recorte-sulflu-v1"
+    if os.environ.get("PLANTAO_CORRIGIR_SULFLU")=="true" and chave in estado:
+        chave=revisao
+    elif revisao in estado:
+        chave=revisao
     registro=estado.setdefault(chave,{})
     def salvar():
         t=STATE.with_suffix(".tmp")

@@ -7,6 +7,8 @@ on:
     paths:
       - 'plantao_rj/renderizar.py'
       - 'plantao_rj/coletar.py'
+      - 'plantao_rj/publicar.py'
+      - 'tests/test_recorte_plantao_rj.py'
       - '.github/workflows/plantao_independente_rj.yml'
   workflow_dispatch:
     inputs:
@@ -37,7 +39,9 @@ jobs:
       - name: Instalar bibliotecas de monitoramento
         run: pip install 'requests>=2.31,<3'
       - name: Validar sintaxe independente
-        run: python -m compileall -q plantao_rj/
+        run: |
+          python -m compileall -q plantao_rj/
+          python -m unittest discover -s tests -p test_recorte_plantao_rj.py
       - name: Consultar INMET e ICON GFS em 10 cidades
         id: consulta
         run: python -m plantao_rj.coletar
@@ -71,7 +75,7 @@ jobs:
         run: python -m plantao_rj.renderizar
       - name: Hospedar MP4 em Release do canal
         id: release
-        if: steps.consulta.outputs.publicar == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
+        if: steps.consulta.outputs.publicar == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-correcao-recorte-rj]')))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -87,6 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          PLANTAO_CORRIGIR_SULFLU: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-correcao-recorte-rj]') }}
         run: python -m plantao_rj.publicar --url "${{ steps.release.outputs.url }}"
       - name: Preservar recibos para bloqueio de duplicados
         if: always() && steps.release.outcome == 'success'
@@ -112,7 +117,13 @@ jobs:
         with:
           name: plantao-rj-${{ github.run_id }}
           path: |
-            output/plantao_rj/
+            output/plantao_rj/ALERTA.mp4
+            output/plantao_rj/CAPA.jpg
+            output/plantao_rj/consulta.json
+            output/plantao_rj/LEGENDA.txt
+            output/plantao_rj/manifesto.json
+            output/plantao_rj/*.quality.json
+            output/plantao_rj/*.layout.json
             data/plantao_rj_publicacoes.json
           if-no-files-found: warn
           retention-days: 3

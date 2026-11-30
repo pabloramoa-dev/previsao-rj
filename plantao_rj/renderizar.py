@@ -35,6 +35,8 @@ def horario(iso):
     return f"dia {d.day} do {d.month}, às {d.hour} horas" + (f" e {d.minute} minutos" if d.minute else "")
 
 def roteiro(rel, e):
+    from plantao_rj.coletar import validar_recorte, normal, SULFLU
+    validar_recorte(e)
     oficial = e.get("fonte") in ("INMET","Defesa Civil")
     cidades = list(dict.fromkeys(e.get("cidades") or ([] if oficial else [e["local"]])))
     if not cidades or (oficial and not e.get("url")):
@@ -61,14 +63,14 @@ def roteiro(rel, e):
         bia.append(beat("Também estão no aviso: " + ", ".join(grupo) + "." if oficial else
                         "Outras localidades: " + ", ".join(grupo) + ".",
                         "LOCAIS EM ALERTA", " · ".join(grupo)))
-    bira = [beat(f"Validade: de {horario(e['inicio'])} até {horario(e['fim'])}.",
+    bira = [beat(f"Válido até {horario(e['fim'])}.",
                  "VALIDADE", periodo)]
     if oficial:
         descricao = re.sub(r"<[^>]+>", " ", e.get("descricao", ""))
         descricao = re.sub(r"\s+", " ", descricao).strip()
         # Extrair as faixas publicadas, sem atribuir valores típicos ao aviso.
-        chuva = re.search(r"(?i)chuva\s+(?:entre|de|até)\s+[^.;]+", descricao)
-        vento = re.search(r"(?i)(?:ventos intensos|rajadas(?: de vento)?)\s*\([^)]*\)", descricao)
+        chuva = re.search(r"(?i)chuva\s+(?:entre|de|até)\s+\d+(?:[,.]\d+)?(?:\s*(?:a|e|[-–])\s*\d+(?:[,.]\d+)?)?\s*mm/(?:h|dia)(?:\s+ou\s+(?:até\s+)?\d+(?:[,.]\d+)?(?:\s*(?:a|e|[-–])\s*\d+(?:[,.]\d+)?)?\s*mm/dia)?", descricao)
+        vento = re.search(r"(?i)(?:ventos intensos|rajadas(?: de vento)?)\s*\(\s*\d+(?:[,.]\d+)?(?:\s*[-–a]\s*\d+(?:[,.]\d+)?)?\s*km/h\s*\)", descricao)
         for m, card in ((chuva, "VOLUME DE CHUVA"), (vento, "VENTOS")):
             if m:
                 detalhe = m.group(0).strip()
@@ -81,9 +83,8 @@ def roteiro(rel, e):
         unidade = str(e["unidade"]).replace("km/h", "quilômetros por hora").replace("mm", "milímetros")
         bira.append(beat(f"Os modelos apontam pelo menos {e['valor']:g} {unidade}.",
                          titulo, f"{e['valor']:g} {e['unidade']}"))
-    if oficial and e.get("instrucoes"):
-        instrucao = re.sub(r"<[^>]+>", " ", e["instrucoes"])[:350]
-        bira.append(beat(instrucao, "ORIENTAÇÕES OFICIAIS", "DEFESA CIVIL"))
+    # Não repetir texto livre que possa citar cidades de outro canal.
+    # As instruções completas permanecem no aviso oficial.
     bira.append(beat("É risco previsto, não ocorrência confirmada. Evite vias alagadas e acompanhe a Defesa Civil.",
                      "ORIENTAÇÕES", "Evite vias alagadas"))
     bira.append(beat("Em emergência, Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe com quem mora nessas localidades.",
@@ -96,6 +97,11 @@ def roteiro(rel, e):
         legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
                    f"Validade: {periodo}\nMunicípios no vídeo e na fonte oficial: {url}\n"
                    "Defesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico")
+    # Trava também a narração, os cartões e a legenda antes de renderizar.
+    texto = normal(json.dumps([bia, bira, legenda], ensure_ascii=False))
+    for nome in SULFLU:
+        if re.search(r"(?<!\w)" + re.escape(nome) + r"(?!\w)", texto):
+            raise ValueError("Localidade do SulFlu presente no roteiro RJ: " + nome)
     return bia, bira, legenda, nivel, fonte
 
 def main():
