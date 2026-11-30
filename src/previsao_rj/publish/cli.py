@@ -11,6 +11,8 @@ workflow manual que ja roda.
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 
 from . import state
 from .instagram import (already_published_caption, caption_hash, create_reel,
@@ -73,7 +75,18 @@ def main() -> None:
 
     print('media_id=', media_id)
     if args.queue:
-        state.commit(args.queue, key, media_id)
+        # Metadados do render local; nunca presumir que a legenda é a fala.
+        retencao = None
+        try:
+            manifesto = Path(args.caption_file).parent / "REEL.json"
+            dados = json.loads(manifesto.read_text(encoding="utf-8"))
+            if dados.get("demo") is False and isinstance(dados.get("retencao"), dict):
+                r = dados["retencao"]
+                retencao = {k: r[k] for k in ("versao", "gancho", "tema", "cta", "duracao_s", "capa_s") if k in r}
+        except (OSError, ValueError, TypeError):
+            pass
+        # A confirmação da mídia não depende de métricas opcionais.
+        state.commit(args.queue, key, media_id, retencao=retencao)
         print('fila_atualizada=', key, '-> published')
 
 
