@@ -1,0 +1,24 @@
+name: Link direto do MP4 para avaliação
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/exportar_mp4_link.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ALERTA_RJ_MP4
+          run-id: '46336718009'
+          github-token: ${{ github.token }}
+          path: entrega
+      - name: Disponibilizar somente MP4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s entrega/ALERTA_RJ_BIA_BIRA.mp4
+          gh release create "avaliacao-alerta-rj-46331023377" entrega/ALERTA_RJ_BIA_BIRA.mp4 --repo "$GITHUB_REPOSITORY" --title "Alerta RJ — MP4 para avaliação" --notes "Exportação do vídeo de teste. Não publica nas redes sociais." --prerelease --latest=false
