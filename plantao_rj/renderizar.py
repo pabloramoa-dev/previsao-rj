@@ -56,8 +56,12 @@ def consolidar(eventos, agora):
         inicio=min(e["inicio"] for e in avisos),fim=min(e["fim"] for e in avisos),avisos=avisos)
 
 def horario(iso):
+    """Data de validade para a narração, sem hora nem minutos."""
     d = datetime.fromisoformat(iso).astimezone(TZ)
-    return f"dia {d.day} do {d.month}, às {d.hour} horas" + (f" e {d.minute} minutos" if d.minute else "")
+    return f"dia {d.day} do {d.month}"
+
+def validade_precisa(iso):
+    return datetime.fromisoformat(iso).astimezone(TZ).strftime("%d/%m %H:%M")
 
 def roteiro(rel, e):
     from plantao_rj.coletar import validar_recorte, normal, SULFLU
@@ -159,7 +163,7 @@ def roteiro_consolidado(rel,e):
         ultimo=max(a["fim"] for a in avisos)
         fala=f"{evento.capitalize()}, nível {grau.lower()}, em {contagem}. "
         fala+=f"Fonte: {fontes}. "
-        fala+=(f"Válido até {horario(fim)}." if fim==ultimo else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
+        fala+=(f"Válido até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
         destino=bia if len(bia)<=len(bira)+1 else bira
         cartao=f"{grau} · {contagem}"
         destino.append(beat(fala,evento,cartao))
@@ -167,7 +171,7 @@ def roteiro_consolidado(rel,e):
             for i in range(0,quantidade,4):
                 parte=nomes[i:i+4]
                 destino.append(beat(f"{evento.capitalize()}, nível {grau.lower()}: "+", ".join(parte)+".", "MUNICÍPIOS EM ALERTA", " · ".join(parte)))
-        detalhes.append(f"{evento} | {grau} | {contagem}"+(": "+", ".join(nomes) if quantidade<=10 else "")+f" | {fontes} | até {horario(fim)}"+(f" a {horario(ultimo)}" if fim!=ultimo else ""))
+        detalhes.append(f"{evento} | {grau} | {contagem}"+(": "+", ".join(nomes) if quantidade<=10 else "")+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
     # Se o grupo contém muitas cidades, todas permanecem no manifesto e na legenda.
 
     bira.append(beat("São avisos de risco, não confirmação de ocorrência. Evite vias alagadas e acompanhe as orientações da Defesa Civil. Em emergência, ligue um nove nove ou um nove três.","ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193"))
