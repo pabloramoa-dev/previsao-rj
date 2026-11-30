@@ -1,0 +1,50 @@
+name: Exportar MP4 do plantão para avaliação
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/exportar_mp4_plantao.yml'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Execução de origem'
+        default: '46331023377'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plantao-rj-${{ inputs.run_id || '46331023377' }}
+          run-id: ${{ inputs.run_id || '46331023377' }}
+          github-token: ${{ github.token }}
+          path: origem
+      - name: Separar vídeo final
+        run: |
+          set -eu
+          src=$(find origem -name ALERTA.mp4 -type f -print -quit)
+          test -n "$src"
+          mkdir entrega
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if [ "$(stat -c%s "$src")" -le 80000000 ]; then
+            cp "$src" entrega/ALERTA_RJ_BIA_BIRA.mp4
+          else
+            dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+            bitrate=$(awk -v d="$dur" 'BEGIN {b=int(550000000/d-128000); if(b>3500000)b=3500000; if(b<100000)b=100000; print b}')
+            ffmpeg -v error -y -i "$src" -vf scale=720:1280 -c:v libx264 -b:v "$bitrate" -maxrate "$bitrate" -bufsize "$((bitrate*2))" -preset fast -c:a aac -b:a 96k -movflags +faststart entrega/ALERTA_RJ_BIA_BIRA.mp4
+          fi
+          ffprobe -v error -show_entries format=duration,size -of json entrega/ALERTA_RJ_BIA_BIRA.mp4
+          test "$(stat -c%s entrega/ALERTA_RJ_BIA_BIRA.mp4)" -lt 95000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALERTA_RJ_MP4
+          path: entrega/ALERTA_RJ_BIA_BIRA.mp4
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
