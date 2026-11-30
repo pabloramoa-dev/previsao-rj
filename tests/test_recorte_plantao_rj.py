@@ -1,6 +1,6 @@
 import unittest
 from plantao_rj.coletar import SULFLU, filtrar_cidades, filtrar_evento, validar_recorte
-from plantao_rj.renderizar import roteiro, consolidar
+from plantao_rj.renderizar import roteiro, consolidar, blocos_apresentacao
 from datetime import datetime
 
 class Recorte(unittest.TestCase):
@@ -55,5 +55,10 @@ class Recorte(unittest.TestCase):
         self.assertNotIn("%", str([x,y,l]))
         self.assertNotIn("por cento",str([x,y,l]).lower())
         self.assertNotIn("recorte",str([x,y,l]).lower())
+        ordenadas=[q["fala"] for _,bloco in blocos_apresentacao(x,y) for q in bloco]
+        self.assertIn("nível vermelho",ordenadas[0].lower())
+        self.assertEqual(sum("Fonte:" in q for q in ordenadas),1)
+        self.assertEqual(sum("dia 30 do 11" in q for q in ordenadas),1)
+        self.assertNotIn("horas"," ".join(ordenadas))
 
 if __name__=="__main__": unittest.main()

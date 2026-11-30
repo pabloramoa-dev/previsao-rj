@@ -138,58 +138,87 @@ def roteiro(rel, e):
 def roteiro_consolidado(rel,e):
     from plantao_rj.coletar import normal, filtrar_cidades, SULFLU
     cidades=e["cidades"]
-    total=len(cidades)
-    resumo=f"{total} município"+("s" if total!=1 else "")
     nivel=NIVEIS[e["severidade"]]
     fonte=e["fonte"]
-    def beat(fala,titulo,detalhe):
-        return {"tipo":"alerta","fala":fala,"legenda":fala,
-                "dados":{"titulo":titulo,"detalhe":detalhe}}
-    abertura=(f"Atenção! Avisos meteorológicos oficiais para {resumo} no estado do Rio de Janeiro." if total>10 else "Atenção! Avisos meteorológicos oficiais no estado do Rio de Janeiro.")
-    bia=[beat(abertura+" Fonte: "+fonte.replace(" + "," e ")+".",
-              "ALERTA METEOROLÓGICO",resumo if total>10 else "AVISOS OFICIAIS")]
-    bira=[]
+    ordem={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
     grupos={}
     for a in e["avisos"]:
-        k=(normal(a["evento"]),a["severidade"])
-        grupos.setdefault(k,[]).append(a)
+        grupos.setdefault((normal(a["evento"]),a["severidade"]),[]).append(a)
+    grupos=sorted(grupos.items(),key=lambda item:-ordem.get(item[0][1],0))
+    fontes_grupos=[tuple(sorted({a["fonte"] for a in v})) for _,v in grupos]
+    fonte_comum=len(set(fontes_grupos))==1
+    datas={horario(a["fim"]) for a in e["avisos"]}
+    validade_comum=len(datas)==1
+    bia,bira=[],[]
+    sequencia=0
+    def add(destino,fala,titulo,detalhe,grau="",tema=""):
+        nonlocal sequencia
+        destino.append({"tipo":"alerta","fala":fala,"legenda":fala,"ordem_alerta":sequencia,
+                        "dados":{"titulo":titulo,"detalhe":detalhe,"grau_alerta":grau,"tema":tema}})
+        sequencia+=1
     detalhes=[]
-    for (_,severidade),avisos in sorted(grupos.items(),key=lambda item:-{"Extreme":3,"Severe":2,"Moderate":1}.get(item[0][1],0)):
+    temas={"inundacao":"inundacao","alagamento":"inundacao","enxurrada":"inundacao",
+           "chuva":"chuva","temporal":"temporal","granizo":"granizo","vento":"vento","ciclone":"ciclone"}
+    for idx,((_,severidade),avisos) in enumerate(grupos):
         evento=avisos[0]["evento"].strip()
         nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
         quantidade=len(nomes)
-        contagem=f"{quantidade} município"+("s" if quantidade!=1 else "")
         grau=NIVEIS[severidade].split(" · ")[0]
-        fontes=" e ".join(sorted({a["fonte"] for a in avisos}))
+        rotulo=("nível "+grau.lower()) if severidade!="Minor" else "aviso oficial"
+        fontes=" e ".join(fontes_grupos[idx])
         fim=min(a["fim"] for a in avisos)
         ultimo=max(a["fim"] for a in avisos)
-        validade=(f"Válido até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Os avisos vencem entre {horario(fim)} e {horario(ultimo)}.")
-        complemento=f" Fonte: {fontes}. "+validade
-        destino=bia if len(bia)<=len(bira)+1 else bira
+        validade=f"Até {horario(fim)}." if horario(fim)==horario(ultimo) else f"Validades entre {horario(fim)} e {horario(ultimo)}."
+        complemento=("" if fonte_comum else " Fonte: "+fontes+".")+("" if validade_comum else " "+validade)
+        destino=bia if idx%2==0 else bira
+        prefixo=("Atenção, Rio de Janeiro! " if idx==0 else "")+f"{evento.capitalize()}, {rotulo}"
+        tema=temas.get(avisos[0]["tipo"],"")
         if quantidade<=10:
             for i in range(0,quantidade,4):
                 parte=nomes[i:i+4]
                 lista=", ".join(parte[:-1])+" e "+parte[-1] if len(parte)>1 else parte[0]
-                prefixo=f"{evento.capitalize()}, nível {grau.lower()}: " if i==0 else "Também em "
-                fala=prefixo+lista+"."
-                if i+4>=quantidade:
-                    fala+=complemento
-                destino.append(beat(fala,evento,f"{grau} · "+" · ".join(parte)))
+                fala=(prefixo+": " if i==0 else "Também em ")+lista+"."
+                if i+4>=quantidade: fala+=complemento
+                add(destino,fala,evento," · ".join(parte),grau,tema)
         else:
-            destino.append(beat(f"{evento.capitalize()}, nível {grau.lower()}, em {contagem}."+complemento,evento,f"{grau} · {contagem}"))
-        detalhes.append(f"{evento} | {grau} | "+(", ".join(nomes) if quantidade<=10 else contagem)+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
-    # Se o grupo contém muitas cidades, todas permanecem no manifesto e na legenda.
-
-    bira.append(beat("São avisos de risco, não confirmação de ocorrência. Evite vias alagadas e acompanhe as orientações da Defesa Civil. Em emergência, ligue um nove nove ou um nove três.","ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193"))
-    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo if total>10 else 'Avisos oficiais'}.\n"+ "\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+", ".join(sorted({a["url"] for a in e["avisos"]}))+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+            add(destino,prefixo+f", em {quantidade} municípios."+complemento,evento,f"{quantidade} municípios",grau,tema)
+        detalhes.append(f"{evento} | {grau} | "+(", ".join(nomes) if quantidade<=10 else f"{quantidade} municípios")+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
+    # Fonte e validade comuns aparecem uma única vez; quando divergentes, cada
+    # grupo mantém sua identificação. Não eliminar nenhum risco para cortar tempo.
+    destino=bira if len(grupos)%2 else bia
+    fechamento=("Fonte: "+fonte.replace(" + "," e ")+". " if fonte_comum else "")
+    if validade_comum: fechamento+="Válidos até "+next(iter(datas))+". "
+    tipos={a["tipo"] for a in e["avisos"]}
+    orientacoes=[]
+    if tipos & {"inundacao","alagamento","enxurrada","chuva","temporal"}: orientacoes.append("Não atravesse áreas alagadas.")
+    if tipos & {"vento","granizo","ciclone","tornado","temporal"}: orientacoes.append("Procure abrigo seguro.")
+    if "deslizamento" in tipos: orientacoes.append("Afaste-se de encostas sob risco.")
+    if not orientacoes: orientacoes.append("Siga as orientações oficiais.")
+    fechamento+=" ".join(orientacoes)+" Emergência: Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe."
+    add(destino,fechamento,"ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193")
+    resumo=f"{len(cidades)} municípios" if len(cidades)>10 else "Avisos oficiais"
+    urls=", ".join(sorted({a["url"] for a in e["avisos"]}))
+    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+urls+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
     if len(legenda)>2200:
-        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo if total>10 else 'Avisos oficiais'}.\nMunicípios: "+", ".join(cidades)+"\nConsulte os avisos e as validades em https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
-    if len(legenda)>2200: raise ValueError("Legenda excede limite")
+        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nFontes e horários completos: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    if len(legenda)>2200:
+        legenda=legenda[:legenda.rfind("\nFontes e horários completos:")]+ "\nFontes: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\n@previsaorj #AlertaMeteorologico"
+    if len(legenda)>2200: raise ValueError("Legenda excede limite; manter detalhes completos no manifesto")
     texto=normal(json.dumps([bia,bira,legenda],ensure_ascii=False))
     for nome in SULFLU:
         if re.search(r"(?<!\w)"+re.escape(nome)+r"(?!\w)",texto):
             raise ValueError("Localidade SulFlu no roteiro: "+nome)
     return bia,bira,legenda,nivel,fonte
+
+def blocos_apresentacao(bia,bira):
+    pares=[(personagem,b) for personagem,beats in (("bia",bia),("bira",bira)) for b in beats]
+    if pares and all("ordem_alerta" in b for _,b in pares):
+        pares.sort(key=lambda p:p[1]["ordem_alerta"])
+    blocos=[]
+    for personagem,b in pares:
+        if not blocos or blocos[-1][0]!=personagem: blocos.append((personagem,[]))
+        blocos[-1][1].append(b)
+    return blocos
 
 def main():
     rel = json.loads((OUT/"consulta.json").read_text())
@@ -203,6 +232,22 @@ def main():
     # Isolado neste processo: os Reels normais continuam usando seu roteiro.
     duracao.cortar_para_janela = lambda beats, durations: (beats, [])
     original = compor.compor
+    cena_original = compor.FAB["alerta"]
+    icone_original = compor.icone_tempo
+    def icone_alerta(tema,tamanho=200):
+        if tema=="inundacao":
+            return f'<svg viewBox="0 0 120 120" width="{tamanho}" height="{tamanho}"><path d="M20 58 L60 18 L100 58 H90 V88 H30 V58 Z" fill="#fff" stroke="#14283b" stroke-width="5"/><path d="M10 83 Q25 70 40 83 T70 83 T100 83 T120 83 M10 102 Q25 89 40 102 T70 102 T100 102 T120 102" fill="none" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/></svg>'
+        return icone_original(tema,tamanho)
+    compor.icone_tempo=icone_alerta
+    def cena_alerta(p,cena,bat):
+        html=cena_original(p,cena,bat)
+        grau=bat[cena["batidas"][0]]["dados"].get("grau_alerta")
+        cor={"VERMELHO":"#bd2828","LARANJA":"#f28c28","AMARELO":"#f5ce39"}.get(grau,"#d63a2f")
+        txt="#14283b" if grau in ("AMARELO","LARANJA") else "#ffffff"
+        rotulo=grau or "ATENÇÃO"
+        return html.replace('<div class="al-carimbo" data-layout-allow-overlap="true"><span>ATENÇÃO</span>',
+            '<div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:'+cor+';color:'+txt+'">'+compor.esc(rotulo)+'</span>')
+    compor.FAB["alerta"]=cena_alerta
     original_ticker = compor.ticker
     compor.ticker = lambda p: ('<div class="tk-faixa"><div class="tk-rot">ALERTA</div>'
         '<div class="tk-janela"><div id="tk-trilho">DEFESA CIVIL 199 • BOMBEIROS 193 • '
@@ -211,9 +256,6 @@ def main():
         p["ceu"] = "tempestade"
         p["cidades"] = []
         html = original(p).replace(">PREVISÃO</div>", ">ALERTA</div>")
-        # Vermelho editorial; a faixa mantém a classificação oficial explícita.
-        html = html.replace("<div class=\"al-carimbo\" data-layout-allow-overlap=\"true\"><span>ATENÇÃO</span>",
-                            '<div class="al-carimbo" data-layout-allow-overlap="true"><span>'+compor.esc(nivel)+'</span>')
         html = html.replace("</style>", """
 .al-titulo {font-size:92px;top:455px;left:65px;right:130px;}
 .al-det {top:570px;left:65px;right:130px;}
@@ -228,9 +270,9 @@ def main():
     bloco = {"date":rel["data"],"locations":[]}
     snap = {"forecast":{"today":bloco,"tomorrow":bloco}}
     partes = []
-    for personagem, beats in (("bia", bia), ("bira", bira)):
+    for idx,(personagem, beats) in enumerate(blocos_apresentacao(bia,bira)):
         formats.prepare = lambda *args, **kwargs: {"beats":beats}
-        p = OUT/f"{personagem}.mp4"
+        p = OUT/f"parte_{idx:02d}_{personagem}.mp4"
         pacote, batidas, segs, work = hf.preparar(personagem, p, snap, "rio_antes_de_sair")
         hf.renderizar(p, pacote)
         partes.append(p)
