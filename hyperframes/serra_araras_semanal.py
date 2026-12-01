@@ -1,7 +1,7 @@
 """Consulta semanal oficial e render do boletim de trânsito. Falha fechada."""
 import datetime as dt, hashlib, json, os, re, sys, unicodedata
 from pathlib import Path
-from urllib.parse import urljoin,urlparse
+from urllib.parse import urljoin,urlparse,parse_qs,unquote
 from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
@@ -26,6 +26,20 @@ def get(u):
     return BeautifulSoup(r.text,"html.parser")
 def discover():
     links=set()
+    # URLs oficiais verificadas em 01/12/2026; expiram naturalmente pelo filtro de data.
+    links.update([
+        BASE+"/riosp/noticias/2026/novembro/desmontes-de-rochas-na-serra-das-araras-acontecem-nos-dias-1---3/",
+        BASE+"/riosp/noticias/2026/novembro/serra-das-araras-atinge-marco-de-91--das-obras-com-lancamento-de/",
+    ])
+    for url in [LIST, BASE+"/riosp/", BASE+"/riosp/busca-de-noticias/"]:
+        try:
+            page=requests.get(url,timeout=20)
+            page.raise_for_status()
+            for a in BeautifulSoup(page.text,"html.parser").select("a[href]"):
+                href=urljoin(url,a["href"]).split("?")[0]
+                if official(href) and ("serra-das-araras" in href or "serra-araras" in href):
+                    links.add(href)
+        except Exception as e: print("Descoberta HTML",type(e).__name__)
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
         page=browser.new_page()
@@ -49,61 +63,95 @@ def discover():
                     except Exception:break
             except Exception as e: print("Falha de descoberta",type(e).__name__)
         browser.close()
-    # Descoberta alternativa, sem confiar em conteúdo de terceiros.
-    if not links:
+    # Pesquisadores e imprensa são apenas mecanismos de descoberta; só artigos
+    # oficiais HTTPS da concessionária podem alimentar a publicação.
+    queries=["Serra das Araras interdições", "Serra das Araras desmontes rochas", "Serra das Araras lançamento vigas bloqueios"]
+    for term in queries:
+        query="site:rodovias.motiva.com.br/riosp/noticias/ "+term+" "+str(TODAY.year)
         try:
-            s=BeautifulSoup(requests.get("https://www.bing.com/search",params={"q":"site:rodovias.motiva.com.br/riosp/noticias/ Serra das Araras interdições","format":"rss"},timeout=20).text,"xml")
-            links.update(x.get_text(strip=True) for x in s.select("item > link") if official(x.get_text(strip=True)))
-        except Exception: pass
-    return sorted(links)
+            r=requests.get("https://www.bing.com/search",params={"q":query,"format":"rss"},timeout=20)
+            r.raise_for_status()
+            for a in BeautifulSoup(r.text,"xml").select("item > link"):
+                href=a.get_text(strip=True).split("?")[0]
+                if official(href): links.add(href)
+        except Exception as e: print("Descoberta Bing",type(e).__name__)
+        try:
+            r=requests.get("https://www.google.com/search",params={"q":query,"tbs":"qdr:w"},headers={"User-Agent":"Mozilla/5.0"},timeout=20)
+            r.raise_for_status()
+            for a in BeautifulSoup(r.text,"html.parser").select("a[href]"):
+                href=a["href"]
+                if href.startswith("/url?"): href=parse_qs(urlparse(href).query).get("q",[""])[0]
+                href=href.split("?")[0]
+                if official(href): links.add(href)
+        except Exception as e: print("Descoberta Google",type(e).__name__)
+    return sorted(links,reverse=True)
 def collect():
     found=[]; unresolved=[]; evidence=[]
-    for u in discover()[:40]:
+    for u in discover()[:80]:
         try:
-            s=get(u); title=s.h1.get_text(" ",strip=True) if s.h1 else ""
-            t=s.get_text(" ",strip=True); n=norm(t); nt=norm(title)
-            if "serra das araras" not in nt:continue
+            soup=get(u)
+            headings=[h.get_text(" ",strip=True) for h in soup.select("h1,h2")]
+            title=next((h for h in headings if "serra das araras" in norm(h)), "")
+            if not title: continue
+            t=soup.get_text(" ",strip=True); n=norm(t); nt=norm(title)
             m=re.search(r"Escrito por.{0,120}?em\s+(\d{2}/\d{2}/\d{4})",t,re.I)
-            if not m:continue
+            if not m: continue
             pub=dt.datetime.strptime(m[1],"%d/%m/%Y").date()
-            if not TODAY-dt.timedelta(days=10)<=pub<=TODAY:continue
-            if not re.search(r"interdi|desmont|detona|bloque|fechamento|vigas|manutenc",nt):continue
+            if not TODAY-dt.timedelta(days=10)<=pub<=TODAY: continue
+            if not re.search(r"interdi|desmont|detona|bloque|fechamento|vigas|manutenc",nt): continue
+            if not re.search(r"interdi|fechamento|bloque",n): continue
             evidence.append({"url":u,"title":title,"date":str(pub)})
-            # Datas e horários explícitos; não inferir sentido em notícia excepcional.
-            default_sp=("desmont" in nt or "detona" in nt) and "pista sul (sentido sao paulo)" in n and bool(re.search(r"sentido rio de janeiro.{0,55}(normalmente|normal)",n))
-            if re.search(r"cancelad|suspens|sem interdi",n):
-                unresolved.append(u);continue
-            rows=[]
-            candidates=[x.get_text(" ",strip=True) for x in s.select("li, tr, p")]
-            if default_sp:
-                candidates += re.findall(r"\(\d{1,2}/\d{1,2}(?:/\d{4})?\)\s*[:,]?\s*das\s+\d{1,2}h\s+[àa]s\s+\d{1,2}h\b",t,re.I)
-            for line in candidates:
-                q=norm(line)
-                if len(q)>400:continue
-                dates=re.findall(r"(?<!\d)(\d{1,2})/(\d{1,2})(?:/\d{4})?(?!\d)",q)
-                hours=re.findall(r"(?<!\d)(\d{1,2})h\s*(?:as|a|[-–])\s*(\d{1,2})h(?!\d)",q)
-                if len(dates)!=1 or len(hours)!=1:continue
-                if re.search(r"ambos os sentidos|dois sentidos|nos dois sentidos|pistas norte e sul",q):sentido="Ambos os sentidos"
-                elif re.search(r"sentido (sao paulo|sp)\b|pista sul",q):sentido="São Paulo"
-                elif re.search(r"sentido (rio de janeiro|rio|rj)\b|pista norte",q):sentido="Rio de Janeiro"
-                elif default_sp:sentido="São Paulo"
-                else:continue
-                d,mo=dates[0];a,b=map(int,hours[0])
-                year=pub.year+(int(mo)<pub.month and pub.month==12)
+            default_sp=bool(re.search(r"desmont|detona",nt) and "pista sul (sentido sao paulo)" in n and re.search(r"sentido rio de janeiro.{0,70}(normalmente|normal)",n))
+            if re.search(r"\b(cancelad\w*|suspens\w*|sem interdi\w*)\b",n):
+                unresolved.append(u); continue
+            # Identificar local específico sem misturar obras simultâneas.
+            km_match=re.search(r"\bkm\s*(\d{2,3})(?:\s*\+\s*(\d{3}))?",n)
+            km=("km "+km_match[1]+("+"+km_match[2] if km_match[2] else "")) if km_match else ""
+            rows=[]; explicit=0
+            for element in soup.select("li,tr,p"):
+                q=norm(element.get_text(" ",strip=True))
+                if len(q)>400: continue
+                dates=re.findall(r"(?<!\d)(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?!\d)",q)
+                hours=re.findall(r"(?<!\d)(\d{1,2})(?:h(?::?(\d{2}))?|:(\d{2}))\s*(?:as|a|[-–])\s*(\d{1,2})(?:h(?::?(\d{2}))?|:(\d{2}))(?!\d)",q)
+                if len(dates)!=1 or len(hours)!=1: continue
+                if re.search(r"ambos os sentidos|dois sentidos|nos dois sentidos|pistas sul e norte|pistas norte e sul",q): sentido="Ambos os sentidos"
+                elif re.search(r"sentido (sao paulo|sp)\b|pistas? sul",q): sentido="São Paulo"
+                elif re.search(r"sentido (rio de janeiro|rio|rj)\b|pistas? norte",q): sentido="Rio de Janeiro"
+                elif default_sp: sentido="São Paulo"
+                else: continue
+                d,mo,y=dates[0]; a,am,ac,b,bm,bc=hours[0]
+                if any(int(v or 0) for v in (am,ac,bm,bc)):
+                    unresolved.append(u); continue
+                a,b=int(a),int(b)
+                year=int(y) if y else pub.year+(int(mo)<pub.month and pub.month==12)
                 day=dt.date(year,int(mo),int(d))
-                if not 0<=a<b<=23:raise ValueError("Horário inválido")
+                if not 0<=a<b<=23: raise ValueError("Horário inválido")
+                explicit+=1
                 if TODAY<=day<=TODAY+dt.timedelta(days=6) and dt.datetime.combine(day,dt.time(a),TZ)>NOW:
-                    rows.append((str(day),a,b,sentido))
-            if rows:found.append((pub,u,sorted(set(rows))))
-            elif not default_sp or not re.search(r"\(\d{1,2}/\d{1,2}\)",t):unresolved.append(u)
+                    rows.append((str(day),a,b,sentido,km))
+            if rows: found.append((pub,u,sorted(set(rows))))
+            elif not explicit: unresolved.append(u)
         except Exception as e:
-            print("Falha de leitura",u,type(e).__name__);unresolved.append(u)
-    if unresolved:raise RuntimeError("Comunicado recente não interpretável; revisão necessária: "+str(unresolved))
-    if not found:raise RuntimeError("Sem cronograma oficial vigente e verificável")
-    found.sort(reverse=True)
-    pub,url,rows=found[0]
-    if any(other!=rows for _,_,other in found[1:]):raise RuntimeError("Comunicados divergentes; revisar antes de publicar")
-    report={"rows":rows,"source":url,"published":str(pub),"checked":NOW.isoformat(),"evidence":evidence}
+            print("Falha de leitura",u,type(e).__name__)
+            # Não bloquear por links antigos/inacessíveis de descoberta; se
+            # artigo já foi confirmado recente, a falha exige revisão.
+            if any(x["url"]==u for x in evidence): unresolved.append(u)
+    if unresolved: raise RuntimeError("Comunicado recente não interpretável; revisão necessária: "+str(unresolved))
+    if not found: raise RuntimeError("Sem cronograma oficial vigente e verificável")
+    # Combinar comunicados de locais distintos. Para um mesmo local/data,
+    # prevalece a publicação mais recente; divergência no mesmo dia bloqueia.
+    selected={}
+    for pub,url,rows in sorted(found,reverse=True):
+        for row in rows:
+            key=(row[0],row[4])
+            if key not in selected: selected[key]=(pub,url,[row])
+            elif selected[key][0]==pub:
+                if selected[key][1]!=url and row not in selected[key][2]:
+                    raise RuntimeError("Comunicados divergentes no mesmo local/data")
+                if row not in selected[key][2]: selected[key][2].append(row)
+    rows=sorted({row for _,_,items in selected.values() for row in items})
+    sources=sorted({url for _,url,_ in selected.values()})
+    report={"rows":rows,"source":sources[0],"sources":sources,"published":str(max(x[0] for x in found)),"checked":NOW.isoformat(),"evidence":evidence}
     (OUT/"consulta.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     return report
 def capa_transito(report):
@@ -149,9 +197,9 @@ def render(report):
     import compor as c
     def beat(fala,tipo="nenhum",**dados):return dict(fala=fala,legenda=fala,tipo=tipo,dados=dados)
     beats=[beat("Vai pegar a Dutra? Confira as interdições na Serra das Araras.")]
-    for iso,a,b,sentido in report["rows"]:
+    for iso,a,b,sentido,km in report["rows"]:
         d=dt.date.fromisoformat(iso); data=d.strftime("%d/%m")
-        beats.append(beat(f"Dia {d.day} do mês {d.month}, das {a} às {b} horas, sentido {sentido}.","alerta",titulo=data+" · "+hf.DIAS[d.weekday()],detalhe=f"{a}h–{b}h | {sentido.upper()}"))
+        beats.append(beat(f"Dia {d.day} do mês {d.month}, das {a} às {b} horas, {sentido}, {km}.","alerta",titulo=data+" · "+hf.DIAS[d.weekday()],detalhe=f"{a}h–{b}h | {sentido.upper()} | {km.upper()}"))
     beats.append(beat("Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana!","cta",chamada="ENVIE PARA QUEM VAI DIRIGIR NA VIA DUTRA NESSA SEMANA",sub="Fonte: RioSP/Motiva · "+report["published"]))
     hf.demo_batidas=lambda p:({"forecast":{"today":{"date":str(TODAY),"locations":[]}}},"transito_serra_araras",beats)
     c.TITULOS["transito_serra_araras"]="DUTRA: SERRA DAS ARARAS"
@@ -171,8 +219,9 @@ def render(report):
     p,b,s,w=hf.preparar("bira",out)
     hf.renderizar(out,p);hf.entregar("bira",out,p,b,s,w)
     capa_transito(report)
-    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, sentido {s}" for d,a,b,s in report["rows"])+"\nFonte: "+report["source"]+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
+    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {s}, {km}" for d,a,b,s,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
     (OUT/"LEGENDA.txt").write_text(caption)
     (OUT/"marker.txt").write_text("#SerraAraras"+hashlib.sha256(json.dumps(report["rows"]).encode()).hexdigest()[:12])
 if __name__=="__main__":
-    render(collect())
+    report=collect()
+    if "--consultar" not in sys.argv: render(report)
