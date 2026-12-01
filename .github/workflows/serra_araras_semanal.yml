@@ -38,15 +38,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Instalar dependências originais e navegador de consulta
+      - name: Instalar Crawl4AI e Chromium (mesma versão do Direita na Pauta)
         working-directory: .
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
-          pip install -r requirements/test.txt -r requirements/characters.txt requests beautifulsoup4 playwright lxml
+          pip install -r requirements/test.txt -r requirements/characters.txt requests beautifulsoup4 playwright lxml 'crawl4ai==0.9.6'
           python -m playwright install --with-deps chromium
-          npm ci --prefix video
-          cd video && npx --no-install hyperframes browser ensure
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            npm ci --prefix video
+            cd video && npx --no-install hyperframes browser ensure
+          fi
       - name: Consultar Motiva e renderizar cronograma válido
         working-directory: .
         run: |
@@ -56,9 +58,11 @@ jobs:
             if [ "$tentativa" = 3 ]; then exit 1; fi
             sleep 60
           done
-          python hyperframes/serra_araras_semanal.py --usar-consulta
-          test -s "$OUT_DIR/REEL.mp4"
           cat "$OUT_DIR/consulta.json" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            python hyperframes/serra_araras_semanal.py --usar-consulta
+            test -s "$OUT_DIR/REEL.mp4"
+          fi
       - name: Checar validade antes de publicar
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publicar)
         run: |
