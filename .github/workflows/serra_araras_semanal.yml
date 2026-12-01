@@ -2,6 +2,9 @@ name: Serra das Araras — boletim semanal oficial
 on:
   schedule:
     - cron: '0 11 * * 1'
+    - cron: '30 11 * * 1'
+    - cron: '0 12 * * 1'
+    - cron: '0 13 * * 1'
   push:
     branches: [main]
     paths: ['.github/workflows/serra_araras_semanal.yml']
@@ -48,6 +51,11 @@ jobs:
         working-directory: .
         run: |
           export OUT_DIR="$GITHUB_WORKSPACE/saida"
+          for tentativa in 1 2 3; do
+            if python hyperframes/serra_araras_semanal.py --consultar; then break; fi
+            if [ "$tentativa" = 3 ]; then exit 1; fi
+            sleep 60
+          done
           python hyperframes/serra_araras_semanal.py
           test -s "$OUT_DIR/REEL.mp4"
           cat "$OUT_DIR/consulta.json" >> "$GITHUB_STEP_SUMMARY"
@@ -104,8 +112,17 @@ jobs:
               else:raise TimeoutError("Container não concluído")
               result=call("POST",uid+"/media_publish",{"creation_id":cid})
               assert result.get("id")
-              Path("saida/recibo.json").write_text(json.dumps(result))
-              print("Publicado media_id:",result["id"])
+              verified=None
+              for _ in range(8):
+                  try:
+                      item=call("GET",result["id"],{"fields":"id,caption,permalink"})
+                      if item.get("id")==result["id"] and marker in (item.get("caption") or "") and item.get("permalink"):
+                          verified=item; break
+                  except Exception: pass
+                  time.sleep(10)
+              if not verified: raise RuntimeError("Publicação retornou ID, mas confirmação de permalink pendente")
+              Path("saida/recibo.json").write_text(json.dumps(verified))
+              print("Publicado media_id:",verified["id"],"permalink:",verified["permalink"])
           
           PY
       - name: Limpar mídia temporária após confirmação
