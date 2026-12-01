@@ -56,7 +56,7 @@ jobs:
             if [ "$tentativa" = 3 ]; then exit 1; fi
             sleep 60
           done
-          python hyperframes/serra_araras_semanal.py
+          python hyperframes/serra_araras_semanal.py --usar-consulta
           test -s "$OUT_DIR/REEL.mp4"
           cat "$OUT_DIR/consulta.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Checar validade antes de publicar
