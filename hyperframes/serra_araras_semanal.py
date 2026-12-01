@@ -67,8 +67,9 @@ async def crawl_documents():
                     if official(href): links.add(href.rstrip("/")+"/")
             except Exception as e: print("RSS descoberta",type(e).__name__)
         # Priorizar artigos da data corrente e mês anterior, sem limitar por ordem alfabética.
-        recent_months={TODAY.strftime("%Y"),(TODAY-dt.timedelta(days=10)).strftime("%Y")}
-        links={u for u in links if urlparse(u).path.split("/")[3] in recent_months or u in SEEDS}
+        months=("janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro")
+        recent_months={(str(d.year),months[d.month-1]) for d in (TODAY,TODAY-dt.timedelta(days=10))}
+        links={u for u in links if tuple(urlparse(u).path.split("/")[3:5]) in recent_months or u in SEEDS}
         ordered=list(dict.fromkeys(SEEDS+sorted(links,reverse=True)))[:35]
         sem=asyncio.Semaphore(4)
         async def bounded(u):
@@ -80,6 +81,8 @@ def collect():
     for u,soup in asyncio.run(crawl_documents()):
         try:
             if soup is None: continue
+            if u in SEEDS:
+                (OUT/("diagnostico-"+str(SEEDS.index(u))+".txt")).write_text(soup.get_text(" ",strip=True),encoding="utf-8")
             headings=[h.get_text(" ",strip=True) for h in soup.select("h1,h2,h3")]
             og=soup.find("meta",attrs={"property":"og:title"})
             if og and og.get("content"): headings.insert(0,og["content"])
@@ -90,13 +93,22 @@ def collect():
             # Restringir análise ao conteúdo editorial, sem rodapé e notícias relacionadas.
             if "escrito por" in n: n=n.split("escrito por",1)[1]
             n=re.split(r"noticias relacionadas|atendimento ao cliente|utilizamos cookies",n,maxsplit=1)[0]
-            m=re.search(r"Escrito por.{0,120}?em\s+(\d{2}/\d{2}/\d{4})",t,re.I)
+            m=re.search(r"escrito\s*por.{0,240}?\bem\s*[:,]?\s*(\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{4})",re.sub(r"\s+"," ",t),re.I)
             if not m:
                 meta=soup.find("meta",attrs={"property":"article:published_time"})
-                if not meta or not meta.get("content"):
-                    print("Ignorado sem data editorial",u); continue
-                pub=dt.date.fromisoformat(meta["content"][:10])
-            else: pub=dt.datetime.strptime(m[1],"%d/%m/%Y").date()
+                if meta and meta.get("content"):
+                    pub=dt.date.fromisoformat(meta["content"][:10])
+                else:
+                    # CMS pode separar autor, rótulo e data em blocos.
+                    matches=re.findall(r'"(?:datePublished|publicationDate|publishedDate|publishDate)"\s*:\s*"(\d{4}-\d{2}-\d{2})',str(soup),re.I)
+                    if not matches:
+                        match=re.search(r"(?:assessoria de comunicacao|publicad[oa]|escrito por).{0,300}?(\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{4})",norm(re.sub(r"\s+"," ",t)))
+                        if match: pub=dt.datetime.strptime(re.sub(r"\s+","",match[1]),"%d/%m/%Y").date()
+                        else:
+                            print("Ignorado sem data editorial",u,"trecho",t[t.lower().find("escrito"):t.lower().find("escrito")+350] if "escrito" in t.lower() else "autor não localizado")
+                            continue
+                    else: pub=dt.date.fromisoformat(matches[0])
+            else: pub=dt.datetime.strptime(re.sub(r"\s+","",m[1]),"%d/%m/%Y").date()
             if not TODAY-dt.timedelta(days=10)<=pub<=TODAY: continue
             if not re.search(r"interdi|desmont|detona|bloque|fechamento|vigas|manutenc",nt): continue
             if not re.search(r"interdi|fechamento|bloque",n): continue
