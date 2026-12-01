@@ -20,7 +20,7 @@ try{
   const root=document.querySelector('[data-composition-id]'),W=+(root?.dataset.width||1080),H=+(root?.dataset.height||1920);
   const clips=[...document.querySelectorAll('.clip')],timelines=Object.values(window.__timelines||{}),errors=[];
   if(!timelines.length)return {samples:0,errors:[{problem:'missing_timeline'}]};
-  const times=new Set([1]);
+  const times=new Set([0,1]);
   clips.forEach(c=>{let a=+c.dataset.start,d=+c.dataset.duration;if(Number.isFinite(a)&&d>0)times.add(a+Math.min(d/2,.85));});
   for(const scene of window.__qaScenes||[]) {times.add(scene.ini+.85);times.add((scene.ini+scene.fim)/2);}
   const rect=e=>e.getBoundingClientRect();
@@ -31,6 +31,15 @@ try{
    clips.forEach(c=>{let a=+c.dataset.start,d=+c.dataset.duration;if(!c.classList.contains('scene')&&Number.isFinite(a)&&d>0)c.style.visibility=t>=a&&t<a+d?'visible':'hidden';});
    const caps=[...document.querySelectorAll('.caps,.caption,.legenda')].filter(visible);
    if(caps.length>1)errors.push({t,problem:'duplicate_caption'});
+   for(const title of document.querySelectorAll('.ab-titulo')){
+    if(!visible(title))continue;
+    const scene=title.closest('.scene'),body=title.querySelector('.ab-texto'),icon=scene?.querySelector('.ab-mascote'),plate=scene?.querySelector('.ab-placa');
+    if(!body||!icon||!plate){errors.push({t,problem:'opening_layout_missing'});continue;}
+    const a=rect(title),b=rect(body),i=rect(icon),p=rect(plate);
+    if(overlap(b,i)||overlap(a,i))errors.push({t,problem:'opening_icon_title_overlap'});
+    if(body.scrollWidth>title.clientWidth+2||body.scrollHeight>title.clientHeight-6||b.top<a.top-2||b.bottom>a.bottom+2)errors.push({t,problem:'opening_title_overflow'});
+    if(b.top<p.top||b.bottom>p.bottom||i.top<p.top||i.bottom>p.bottom)errors.push({t,problem:'opening_content_outside_panel'});
+   }
    for(const panel of document.querySelectorAll('.panel[data-template="story_frame_image"],.story-frame-image')){
     if(!visible(panel))continue;
     const img=panel.querySelector('.art img,.story-art img'),title=panel.querySelector('h1,.rotulo');
