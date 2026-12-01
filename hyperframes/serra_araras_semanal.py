@@ -222,7 +222,27 @@ def render(report):
         raise ValueError("Sentido não reconhecido")
     directions={x[3] for x in grouped}
     unique_direction=next(iter(directions)) if len(directions)==1 else None
-    intro="Atenção, motoristas! Confira as interdições programadas na Serra das Araras, na Via Dutra."
+    # Motivo comprovado pelos comunicados selecionados, nunca inferido só pelo km.
+    titles=" ".join(norm(e.get("title","")) for e in report.get("evidence",[]) if e.get("url") in report["sources"])
+    reasons=set(report.get("motivos",[]))
+    if re.search(r"desmont|detona",titles): reasons.add("rochas")
+    if re.search(r"vigas|viadut",titles): reasons.add("viadutos")
+    if reasons=={"rochas","viadutos"}:
+        intro="Atenção, motoristas! As obras da Nova Serra das Araras, com detonação de rochas e instalação de vigas de viadutos, vão provocar novas interdições na Via Dutra nesta semana."
+        motivo_visual="OBRAS: ROCHAS E VIGAS DE VIADUTOS"
+        motivo_legenda="As interdições são necessárias para detonação de rochas e instalação de vigas de viadutos da Nova Serra das Araras."
+    elif reasons=={"rochas"}:
+        intro="Atenção, motoristas! As obras da Nova Serra das Araras, com detonação de rochas, vão provocar interdições na Via Dutra."
+        motivo_visual="OBRAS: DETONAÇÃO DE ROCHAS"
+        motivo_legenda="Interdições para detonação de rochas nas obras da Nova Serra das Araras."
+    elif reasons=={"viadutos"}:
+        intro="Atenção, motoristas! A instalação de vigas de viadutos da Nova Serra das Araras vai provocar interdições na Via Dutra."
+        motivo_visual="OBRAS: INSTALAÇÃO DE VIGAS"
+        motivo_legenda="Interdições para instalação de vigas de viadutos da Nova Serra das Araras."
+    else:
+        intro="Atenção, motoristas! Confira as interdições programadas na Serra das Araras, na Via Dutra."
+        motivo_visual="INTERDIÇÕES PROGRAMADAS"
+        motivo_legenda=""
     if unique_direction: intro+=" Todas serão "+pista(unique_direction)+"."
     beats=[beat(intro)]
     schedule=[]
@@ -247,7 +267,7 @@ def render(report):
         <div class="al-titulo" style="top:245px;left:110px;right:40px;font-size:62px;text-shadow:none">INTERDIÇÕES NA DUTRA</div>
         <div class="al-det" style="top:320px;left:65px;right:65px;display:block">
         <div style="font-family:BarlowCB,sans-serif;color:white;background:#203d50;border:3px solid #557085;border-radius:20px;padding:15px 22px;text-align:center">
-        <div style="font-size:48px;line-height:1">SERRA DAS ARARAS</div>{direction}{rows}
+        <div style="font-size:48px;line-height:1">SERRA DAS ARARAS</div><div style="font-size:30px;color:#e1eaf0;margin:5px 0">{c.esc(motivo_visual)}</div>{direction}{rows}
         </div></div>
         <div class="al-carimbo" style="top:825px"><span style="font-size:30px;padding:3px 14px;border-width:2px;box-shadow:none">FONTE: RIOSP / MOTIVA</span></div>'''
         return c._scene(cena,p,"#142c3c",miolo)
@@ -270,7 +290,7 @@ def render(report):
     p,b,s,w=hf.preparar("bira",out)
     hf.renderizar(out,p);hf.entregar("bira",out,p,b,s,w)
     capa_transito(report)
-    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {pista(sentido)}, {km}" for d,a,b,sentido,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
+    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+(motivo_legenda+"\n" if motivo_legenda else "")+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {pista(sentido)}, {km}" for d,a,b,sentido,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
     (OUT/"LEGENDA.txt").write_text(caption)
     monday=TODAY-dt.timedelta(days=TODAY.weekday())
     (OUT/"marker.txt").write_text("#SerraArarasSemana"+monday.strftime("%Y%m%d"))
