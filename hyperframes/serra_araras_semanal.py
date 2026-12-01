@@ -1,11 +1,11 @@
 """Consulta semanal oficial e render do boletim de trânsito. Falha fechada."""
-import datetime as dt, hashlib, json, os, re, sys, unicodedata
+import asyncio, datetime as dt, hashlib, json, os, re, sys, unicodedata
 from pathlib import Path
 from urllib.parse import urljoin,urlparse,parse_qs,unquote
 from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
+from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 BASE="https://rodovias.motiva.com.br"
 LIST=BASE+"/riosp/noticias/"
 TZ=ZoneInfo("America/Sao_Paulo")
@@ -19,87 +19,88 @@ def norm(s):
 def official(u):
     p=urlparse(u)
     return p.scheme=="https" and p.netloc=="rodovias.motiva.com.br" and re.match(r"/riosp/noticias/20\d\d/",p.path)
-def get(u):
-    r=requests.get(u,timeout=35,headers={"User-Agent":"Mozilla/5.0 (compatible; BoletimDeTransito/1.0)"})
-    r.raise_for_status()
-    if not official(r.url): raise ValueError("Redirecionamento fora da fonte oficial")
-    return BeautifulSoup(r.text,"html.parser")
-def discover():
+SEEDS=[
+    BASE+"/riosp/noticias/2026/novembro/desmontes-de-rochas-na-serra-das-araras-acontecem-nos-dias-1---3/",
+    BASE+"/riosp/noticias/2026/novembro/serra-das-araras-atinge-marco-de-91--das-obras-com-lancamento-de/",
+]
+async def crawl_page(crawler,url):
+    try:
+        result=await crawler.arun(url,config=CrawlerRunConfig(
+            cache_mode=CacheMode.BYPASS, check_robots_txt=True,
+            wait_until="domcontentloaded", page_timeout=30000,
+            delay_before_return_html=2.0))
+        if not result.success:
+            print("Crawl4AI indisponível",url,str(result.error_message)[:300]); return None
+        final=getattr(result,"redirected_url",None) or result.url
+        if official(url) and not official(final):
+            print("Redirecionamento não oficial",url); return None
+        soup=BeautifulSoup(result.html or "", "html.parser")
+        print("Crawl4AI OK",url,"HTML",len(result.html or ""))
+        return soup
+    except Exception as e:
+        print("Crawl4AI erro",url,type(e).__name__); return None
+def official_links(soup,url):
+    if soup is None: return set()
     links=set()
-    # URLs oficiais verificadas em 01/12/2026; expiram naturalmente pelo filtro de data.
-    links.update([
-        BASE+"/riosp/noticias/2026/novembro/desmontes-de-rochas-na-serra-das-araras-acontecem-nos-dias-1---3/",
-        BASE+"/riosp/noticias/2026/novembro/serra-das-araras-atinge-marco-de-91--das-obras-com-lancamento-de/",
-    ])
-    for url in [LIST, BASE+"/riosp/", BASE+"/riosp/busca-de-noticias/"]:
-        try:
-            page=requests.get(url,timeout=20)
-            page.raise_for_status()
-            for a in BeautifulSoup(page.text,"html.parser").select("a[href]"):
-                href=urljoin(url,a["href"]).split("?")[0]
-                if official(href) and ("serra-das-araras" in href or "serra-araras" in href):
-                    links.add(href)
-        except Exception as e: print("Descoberta HTML",type(e).__name__)
-    with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
-        page=browser.new_page()
+    for a in soup.select("a[href]"):
+        href=urljoin(url,a["href"])
+        if a["href"].startswith("/url?"):
+            href=parse_qs(urlparse(a["href"]).query).get("q",[""])[0]
+        href=href.split("?")[0]
+        if official(href) and ("serra-das-araras" in href or "serra-araras" in href):
+            links.add(href.rstrip("/")+"/")
+    return links
+async def crawl_documents():
+    links=set(SEEDS)
+    browser=BrowserConfig(browser_type="chromium",headless=True,verbose=False)
+    async with AsyncWebCrawler(config=browser) as crawler:
         for url in [LIST,BASE+"/riosp/busca-de-noticias/",BASE+"/riosp/"]:
+            links.update(official_links(await crawl_page(crawler,url),url))
+        queries=["Serra das Araras interdições", "Serra das Araras desmontes rochas", "Serra das Araras lançamento vigas"]
+        for term in queries:
+            query="site:rodovias.motiva.com.br/riosp/noticias/ "+term+" "+str(TODAY.year)
             try:
-                page.goto(url,wait_until="domcontentloaded",timeout=45000)
-                page.wait_for_timeout(3500)
-                search=page.get_by_placeholder(re.compile("Buscar em noticias",re.I))
-                if search.count():
-                    search.first.fill("Serra das Araras")
-                    search.first.press("Enter")
-                    page.wait_for_timeout(4500)
-                for _ in range(3):
-                    for a in page.locator("a[href]").all():
-                        href=urljoin(page.url,a.get_attribute("href") or "")
-                        if official(href) and ("serra-das-araras" in href or "serra-araras" in href):
-                            links.add(href.split("?")[0])
-                    more=page.get_by_text(re.compile("most[ra]+ mais notícias",re.I))
-                    if not more.count():break
-                    try:more.first.click(timeout=1500);page.wait_for_timeout(1500)
-                    except Exception:break
-            except Exception as e: print("Falha de descoberta",type(e).__name__)
-        browser.close()
-    # Pesquisadores e imprensa são apenas mecanismos de descoberta; só artigos
-    # oficiais HTTPS da concessionária podem alimentar a publicação.
-    queries=["Serra das Araras interdições", "Serra das Araras desmontes rochas", "Serra das Araras lançamento vigas bloqueios"]
-    for term in queries:
-        query="site:rodovias.motiva.com.br/riosp/noticias/ "+term+" "+str(TODAY.year)
-        try:
-            r=requests.get("https://www.bing.com/search",params={"q":query,"format":"rss"},timeout=20)
-            r.raise_for_status()
-            for a in BeautifulSoup(r.text,"xml").select("item > link"):
-                href=a.get_text(strip=True).split("?")[0]
-                if official(href): links.add(href)
-        except Exception as e: print("Descoberta Bing",type(e).__name__)
-        try:
-            r=requests.get("https://www.google.com/search",params={"q":query,"tbs":"qdr:w"},headers={"User-Agent":"Mozilla/5.0"},timeout=20)
-            r.raise_for_status()
-            for a in BeautifulSoup(r.text,"html.parser").select("a[href]"):
-                href=a["href"]
-                if href.startswith("/url?"): href=parse_qs(urlparse(href).query).get("q",[""])[0]
-                href=href.split("?")[0]
-                if official(href): links.add(href)
-        except Exception as e: print("Descoberta Google",type(e).__name__)
-    return sorted(links,reverse=True)
+                r=requests.get("https://www.bing.com/search",params={"q":query,"format":"rss"},timeout=15)
+                r.raise_for_status()
+                for item in BeautifulSoup(r.text,"xml").select("item > link"):
+                    href=item.get_text(strip=True).split("?")[0]
+                    if official(href): links.add(href.rstrip("/")+"/")
+            except Exception as e: print("RSS descoberta",type(e).__name__)
+        # Priorizar artigos da data corrente e mês anterior, sem limitar por ordem alfabética.
+        recent_months={TODAY.strftime("%Y"),(TODAY-dt.timedelta(days=10)).strftime("%Y")}
+        links={u for u in links if urlparse(u).path.split("/")[3] in recent_months or u in SEEDS}
+        ordered=list(dict.fromkeys(SEEDS+sorted(links,reverse=True)))[:35]
+        sem=asyncio.Semaphore(4)
+        async def bounded(u):
+            async with sem: return u,await crawl_page(crawler,u)
+        docs=await asyncio.gather(*(bounded(u) for u in ordered))
+    return docs
 def collect():
     found=[]; unresolved=[]; evidence=[]
-    for u in discover()[:80]:
+    for u,soup in asyncio.run(crawl_documents()):
         try:
-            soup=get(u)
-            headings=[h.get_text(" ",strip=True) for h in soup.select("h1,h2")]
+            if soup is None: continue
+            headings=[h.get_text(" ",strip=True) for h in soup.select("h1,h2,h3")]
+            og=soup.find("meta",attrs={"property":"og:title"})
+            if og and og.get("content"): headings.insert(0,og["content"])
             title=next((h for h in headings if "serra das araras" in norm(h)), "")
-            if not title: continue
+            if not title:
+                print("Ignorado sem título",u); continue
             t=soup.get_text(" ",strip=True); n=norm(t); nt=norm(title)
+            # Restringir análise ao conteúdo editorial, sem rodapé e notícias relacionadas.
+            if "escrito por" in n: n=n.split("escrito por",1)[1]
+            n=re.split(r"noticias relacionadas|atendimento ao cliente|utilizamos cookies",n,maxsplit=1)[0]
             m=re.search(r"Escrito por.{0,120}?em\s+(\d{2}/\d{2}/\d{4})",t,re.I)
-            if not m: continue
-            pub=dt.datetime.strptime(m[1],"%d/%m/%Y").date()
+            if not m:
+                meta=soup.find("meta",attrs={"property":"article:published_time"})
+                if not meta or not meta.get("content"):
+                    print("Ignorado sem data editorial",u); continue
+                pub=dt.date.fromisoformat(meta["content"][:10])
+            else: pub=dt.datetime.strptime(m[1],"%d/%m/%Y").date()
             if not TODAY-dt.timedelta(days=10)<=pub<=TODAY: continue
             if not re.search(r"interdi|desmont|detona|bloque|fechamento|vigas|manutenc",nt): continue
             if not re.search(r"interdi|fechamento|bloque",n): continue
+            print("Comunicado recente",pub,title)
             evidence.append({"url":u,"title":title,"date":str(pub)})
             default_sp=bool(re.search(r"desmont|detona",nt) and "pista sul (sentido sao paulo)" in n and re.search(r"sentido rio de janeiro.{0,70}(normalmente|normal)",n))
             if re.search(r"\b(cancelad\w*|suspens\w*|sem interdi\w*)\b",n):
@@ -129,6 +130,7 @@ def collect():
                 explicit+=1
                 if TODAY<=day<=TODAY+dt.timedelta(days=6) and dt.datetime.combine(day,dt.time(a),TZ)>NOW:
                     rows.append((str(day),a,b,sentido,km))
+            print("Linhas futuras extraídas",u,rows,"datas explícitas",explicit)
             if rows: found.append((pub,u,sorted(set(rows))))
             elif not explicit: unresolved.append(u)
         except Exception as e:
@@ -137,7 +139,7 @@ def collect():
             # artigo já foi confirmado recente, a falha exige revisão.
             if any(x["url"]==u for x in evidence): unresolved.append(u)
     if unresolved: raise RuntimeError("Comunicado recente não interpretável; revisão necessária: "+str(unresolved))
-    if not found: raise RuntimeError("Sem cronograma oficial vigente e verificável")
+    if not found: raise RuntimeError("Crawl4AI: sem cronograma oficial vigente e verificável")
     # Combinar comunicados de locais distintos. Para um mesmo local/data,
     # prevalece a publicação mais recente; divergência no mesmo dia bloqueia.
     selected={}
