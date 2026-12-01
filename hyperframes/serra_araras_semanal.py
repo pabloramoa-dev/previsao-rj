@@ -221,7 +221,12 @@ def render(report):
     capa_transito(report)
     caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {s}, {km}" for d,a,b,s,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
     (OUT/"LEGENDA.txt").write_text(caption)
-    (OUT/"marker.txt").write_text("#SerraAraras"+hashlib.sha256(json.dumps(report["rows"]).encode()).hexdigest()[:12])
+    monday=TODAY-dt.timedelta(days=TODAY.weekday())
+    (OUT/"marker.txt").write_text("#SerraArarasSemana"+monday.strftime("%Y%m%d"))
 if __name__=="__main__":
-    report=collect()
+    if "--usar-consulta" in sys.argv:
+        report=json.loads((OUT/"consulta.json").read_text())
+        assert 0 <= (NOW-dt.datetime.fromisoformat(report["checked"])).total_seconds() < 900
+        assert all(dt.datetime.combine(dt.date.fromisoformat(x[0]),dt.time(x[1]),TZ)>NOW for x in report["rows"])
+    else: report=collect()
     if "--consultar" not in sys.argv: render(report)
