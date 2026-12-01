@@ -210,11 +210,48 @@ def render(report):
     import gerar_hf as hf
     import compor as c
     def beat(fala,tipo="nenhum",**dados):return dict(fala=fala,legenda=fala,tipo=tipo,dados=dados)
-    beats=[beat("Vai pegar a Dutra? Confira as interdições na Serra das Araras.")]
+    # Um único aviso de trânsito; consolidar quilômetros do mesmo dia,
+    # horário e sentido sem repetir cartões de alerta.
+    grouped={}
     for iso,a,b,sentido,km in report["rows"]:
+        grouped.setdefault((iso,a,b,sentido),set()).add(km.removeprefix("km ").strip())
+    def pista(sentido):
+        if sentido=="Ambos os sentidos": return "nos dois sentidos da Via Dutra"
+        if sentido=="São Paulo": return "na pista sentido São Paulo"
+        if sentido=="Rio de Janeiro": return "na pista sentido Rio de Janeiro"
+        raise ValueError("Sentido não reconhecido")
+    directions={x[3] for x in grouped}
+    unique_direction=next(iter(directions)) if len(directions)==1 else None
+    intro="Atenção, motoristas! Confira as interdições programadas na Serra das Araras, na Via Dutra."
+    if unique_direction: intro+=" Todas serão "+pista(unique_direction)+"."
+    beats=[beat(intro)]
+    schedule=[]
+    for (iso,a,b,sentido),kms in sorted(grouped.items()):
         d=dt.date.fromisoformat(iso); data=d.strftime("%d/%m")
-        beats.append(beat(f"Dia {d.day} do mês {d.month}, das {a} às {b} horas, {sentido}, {km}.","alerta",titulo=data+" · "+hf.DIAS[d.weekday()],detalhe=f"{a}h–{b}h | {sentido.upper()} | {km.upper()}"))
-    beats.append(beat("Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana!","cta",chamada="ENVIE PARA QUEM VAI DIRIGIR NA VIA DUTRA NESSA SEMANA",sub="Fonte: RioSP/Motiva · "+report["published"]))
+        km_text=" e ".join(sorted(kms))
+        local=("no quilômetro " if len(kms)==1 else "nos quilômetros ")+km_text
+        fala=f"Dia {d.day} de {hf.MESES[d.month-1].lower()}, das {a} às {b} horas, {local}"
+        if not unique_direction: fala+=", "+pista(sentido)
+        fala+="."
+        beats.append(beat(fala,"alerta",titulo=data+" · "+hf.DIAS[d.weekday()],detalhe=f"{a}h–{b}h | KM {km_text} | {pista(sentido).upper()}"))
+        schedule.append((data+" · "+hf.DIAS[d.weekday()],f"{a}h às {b}h · KM {km_text}",pista(sentido).upper()))
+    beats.append(beat("Consulte a concessionária antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana!","cta"))
+    # Todas as falas compartilham um só telão e um único aviso, sem cenas meteorológicas.
+    hf.agrupar_cenas=lambda batidas:[{"id":"s0-alerta","tipo":"alerta","batidas":list(range(len(batidas)))}]
+    def cena_transito(p,cena,bat):
+        rows="".join(f'<div style="border-top:2px solid #557085;padding:9px 18px;text-align:left;line-height:1.05"><div style="font-size:43px;color:#f7c744">{c.esc(day)}</div><div style="font-size:42px;color:white">{c.esc(detail)}</div>'+("" if unique_direction else f'<div style="font-size:28px;color:#e1eaf0">{c.esc(direction)}</div>')+'</div>' for day,detail,direction in schedule)
+        direction=f'<div style="font-size:40px;color:#f7c744;margin:6px 0 12px">{c.esc(pista(unique_direction).upper())}</div>' if unique_direction else ""
+        # Utiliza a infraestrutura de cena original e mantém o personagem, bancada e legendas.
+        miolo=f'''<div class="al-fundo" style="background:#142c3c"></div>
+        <div class="al-icone" style="top:248px;left:45px;right:auto;width:56px;height:56px"><svg viewBox="0 0 100 100" width="56" height="56"><path d="M50 5L95 90H5Z" fill="#f7c744"/><path d="M50 32V62" stroke="#10202e" stroke-width="9"/><circle cx="50" cy="75" r="5" fill="#10202e"/></svg></div>
+        <div class="al-titulo" style="top:245px;left:110px;right:40px;font-size:62px;text-shadow:none">INTERDIÇÕES NA DUTRA</div>
+        <div class="al-det" style="top:320px;left:65px;right:65px;display:block">
+        <div style="font-family:BarlowCB,sans-serif;color:white;background:#203d50;border:3px solid #557085;border-radius:20px;padding:15px 22px;text-align:center">
+        <div style="font-size:48px;line-height:1">SERRA DAS ARARAS</div>{direction}{rows}
+        </div></div>
+        <div class="al-carimbo" style="top:825px"><span style="font-size:30px;padding:3px 14px;border-width:2px;box-shadow:none">FONTE: RIOSP / MOTIVA</span></div>'''
+        return c._scene(cena,p,"#142c3c",miolo)
+    c.FAB["alerta"]=cena_transito
     hf.demo_batidas=lambda p:({"forecast":{"today":{"date":str(TODAY),"locations":[]}}},"transito_serra_araras",beats)
     c.TITULOS["transito_serra_araras"]="DUTRA: SERRA DAS ARARAS"
     c.APRESENTADOR["bira"]["cargo"]="BOLETIM DE TRÂNSITO"
@@ -225,7 +262,7 @@ def render(report):
     c.ticker=ticker
     original=c.compor
     brand="PREVISÃO SUL FLUMINENSE" if CHANNEL=="previsaosulflu" else "PREVISÃO RJ"
-    c.compor=lambda p:original(p).replace("PREVISÃO DAS 8H","BOLETIM DE TRÂNSITO").replace("PREVISÃO DAS 6H","BOLETIM DE TRÂNSITO").replace("PREVISÃO RJ",brand).replace("@previsaorj","@"+CHANNEL).replace("@PREVISAORJ","@"+CHANNEL.upper())
+    c.compor=lambda p:original(p).replace("PREVISÃO DAS 8H","BOLETIM DE TRÂNSITO").replace("PREVISÃO DAS 6H","BOLETIM DE TRÂNSITO").replace("PREVISÃO RJ",brand).replace("</span>PREVISÃO</div>","</span>TRÂNSITO</div>").replace("@previsaorj","@"+CHANNEL).replace("@PREVISAORJ","@"+CHANNEL.upper())
     if CHANNEL=="previsaosulflu":
         f=Path(hf.AQUI)/"compositions/instagram-follow.html"
         f.write_text(f.read_text().replace("previsaorj",CHANNEL).replace("PREVISAORJ",CHANNEL.upper()).replace("Previsão RJ","Previsão Sul Fluminense"))
@@ -233,7 +270,7 @@ def render(report):
     p,b,s,w=hf.preparar("bira",out)
     hf.renderizar(out,p);hf.entregar("bira",out,p,b,s,w)
     capa_transito(report)
-    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {s}, {km}" for d,a,b,s,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
+    caption="Interdições programadas na Serra das Araras – Via Dutra.\n"+"\n".join(f"{dt.date.fromisoformat(d):%d/%m}: {a}h–{b}h, {pista(sentido)}, {km}" for d,a,b,sentido,km in report["rows"])+"\nFontes: "+"\n".join(report["sources"])+"\nSujeito a alterações. Consulte a RioSP antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana! @"+CHANNEL
     (OUT/"LEGENDA.txt").write_text(caption)
     monday=TODAY-dt.timedelta(days=TODAY.weekday())
     (OUT/"marker.txt").write_text("#SerraArarasSemana"+monday.strftime("%Y%m%d"))
