@@ -323,8 +323,8 @@ def cena_abertura(p, cena, bat):
  <div class="ab-kicker"><span class="tag tag-red">{esc("PREVISÃO DAS " + str(int(p["hora"].split(":")[0])) + "H")}</span>
   <span class="tag tag-yel">{quando} · {d.day:02d} {meses[d.month - 1]}</span></div>
  <div class="ab-placa"></div>
- <div class="ab-titulo" data-layout-allow-overlap="true">{palavras}</div>
- <div class="ab-mascote">{icone_tempo(tema_visual(b), 170)}</div>'''
+ <div class="ab-titulo" data-qa-bounds><div class="ab-texto">{palavras}</div></div>
+ <div class="ab-mascote" data-qa-bounds>{icone_tempo(tema_visual(b), 76)}</div>'''
     return _scene(cena, p, CEUS.get(p["ceu"], CEUS["sol"])[0], miolo)
 
 
@@ -533,10 +533,11 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 .tag-red {{ background-color: {RED}; color: #ffffff; }}
 .tag-yel {{ background-color: {YEL}; color: {PT}; }}
 .ab-placa {{ position: absolute; top: 360px; left: 70px; right: 70px; height: 470px; background-color: rgba(18,46,67,0.86); border: 6px solid {PT}; border-radius: 36px; box-shadow: 0 14px 0 {PT}; }}
-.ab-titulo {{ position: absolute; top: 400px; left: 100px; right: 100px; height: 300px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 26px; font-family: "BarlowC", sans-serif; font-size: 156px; line-height: 0.98; color: #ffffff; text-shadow: 0 10px 0 {PT}; }}
-.ab-w {{ display: block; }}
+.ab-titulo {{ position: absolute; top: 388px; left: 104px; right: 104px; height: 320px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: "BarlowC", sans-serif; font-size: 104px; line-height: 1.02; color: #ffffff; text-shadow: 0 6px 0 {PT}; }}
+.ab-texto {{ width: 100%; overflow-wrap: anywhere; }}
+.ab-w {{ display: inline; }}
 .ab-w:last-child {{ color: {YEL}; }}
-.ab-mascote {{ position: absolute; top: 690px; left: 0; right: 0; display: flex; justify-content: center; }}
+.ab-mascote {{ position: absolute; top: 730px; left: 502px; width: 76px; height: 76px; display: flex; justify-content: center; }}
 /* ---------- número ---------- */
 .nu-veu {{ position: absolute; inset: 0; background-color: rgba(11,26,40,0.55); }}
 .nu-icone {{ position: absolute; top: 255px; left: 0; right: 0; display: flex; justify-content: center; }}
@@ -653,6 +654,22 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
   var cenaIds = D.cenas.map(function (c) {{ return c.id; }});
   function q(id, sel) {{ return document.querySelector("#" + id + " " + sel); }}
   function qa(id, sel) {{ return document.querySelectorAll("#" + id + " " + sel); }}
+
+  // A abertura reserva áreas independentes para texto e ícone. Medir novamente
+  // quando a fonte local estiver pronta, sem cortar ou ocultar palavras.
+  function ajustarAberturas() {{
+    document.querySelectorAll(".ab-titulo").forEach(function (quadro) {{
+      var texto = quadro.querySelector(".ab-texto");
+      var tamanho = 104;
+      quadro.style.fontSize = tamanho + "px";
+      while ((texto.scrollHeight > quadro.clientHeight - 12 || texto.scrollWidth > quadro.clientWidth) && tamanho > 28) {{
+        tamanho -= 2;
+        quadro.style.fontSize = tamanho + "px";
+      }}
+    }});
+  }}
+  ajustarAberturas();
+  if (document.fonts) document.fonts.ready.then(ajustarAberturas);
 
   // 1) TRANSIÇÕES entre cenas — receitas CSS do catálogo de transições do
   //    HyperFrames (glitch · whip pan · flash). CSS em vez de WebGL porque
