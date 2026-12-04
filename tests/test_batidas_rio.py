@@ -98,3 +98,12 @@ def test_temperatura_uniforme_nao_vira_gancho_de_contraste(snapshot):
     gancho = [b for b in batidas(snapshot) if b['tipo'] == 'gancho'][0]
     assert gancho['dados']['sub'] == 'MÁXIMA PREVISTA HOJE'
     assert 'muda pela região' not in gancho['fala']
+
+
+@pytest.mark.parametrize('formato', ['rio_antes_de_sair', 'amanha_no_rio'])
+def test_convite_fixo_cidade_ou_bairro_no_encerramento(snapshot, formato):
+    beats = prepare(snapshot, formato)['beats']
+    esperado = 'Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.'
+    assert beats[-1]['tipo'] == 'cta'
+    assert beats[-1]['fala'] == esperado
+    assert sum(b['fala'] == esperado for b in beats) == 1
