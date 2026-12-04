@@ -229,7 +229,7 @@ def test_workflow_prepara_antes_e_publica_na_hora(caminho, alvo):
             assert passo['with']['ref'] == '${{ github.ref_name }}'
 
 
-def test_rodizio_de_retencao_e_engajamento():
+def test_rodizio_de_retencao_e_convite_fixo():
     from datetime import date, timedelta
     from src.previsao_rj.editorial.formats import gancho_rotativo, engajamento_rotativo
     pontos = [{'name': 'Cidade A', 'min_c': 15, 'max_c': 27},
@@ -247,4 +247,4 @@ def test_rodizio_de_retencao_e_engajamento():
         ganchos.add(fala)
         ctas.add(engajamento_rotativo(alvo, quando, canal='teste'))
     assert len(ganchos) >= 12
-    assert len(ctas) >= 8
+    assert ctas == {'Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.'}
