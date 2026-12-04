@@ -57,7 +57,7 @@ def turno_do_item(item: dict) -> str:
     """Mesmo critério da trava 'Já saiu Reel hoje?' dos workflows."""
     if item.get("turno") in ("manha", "noite"):
         return item["turno"]
-    return "noite" if item.get("format") == "amanha_no_estado" else "manha"
+    return "noite" if item.get("format") in ("amanha_no_estado", "amanha_no_rio") else "manha"
 
 
 def publicado(itens: list[dict], turno: str, dia: str) -> dict | None:
