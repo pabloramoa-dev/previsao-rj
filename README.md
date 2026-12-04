@@ -67,4 +67,4 @@ Veja `docs/SECRETS.md`. Os valores pertencem **somente** ao @previsaorj.
 
 Bira, Bia, Ranzinza e Dona Maria usam, respectivamente, `pm_alex:0.82+pm_santa:0.18`, `pf_dora:0.85+af_heart:0.15`, `pm_santa:0.75+pm_alex:0.25`, `pf_dora:0.72+bf_emma:0.28`. Os pesos combinam vetores de estilo do Kokoro em português.
 
-A narração termina com um único convite de envio ligado ao assunto do vídeo.
+A última fala dos vídeos do @previsaorj é: “Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.” Nos plantões, os avisos de segurança vêm antes do convite; o boletim da Dutra mantém também seu pedido de compartilhamento.
