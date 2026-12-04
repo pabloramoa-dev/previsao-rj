@@ -167,6 +167,18 @@ locations:
     sample_tier: 3
     spatial_fit: medio
 
+  # Coordenada de referencia: estacao municipal Rocinha, Estrada da Gavea.
+  - id: rocinha
+    name: "Rocinha"
+    zone: zona_sul
+    municipality: rio_de_janeiro
+    type: neighborhood
+    latitude: -22.985833
+    longitude: -43.245
+    aliases: [rocinha, comunidade da rocinha]
+    sample_tier: 3
+    spatial_fit: baixo
+
   # ---------------- Grande Tijuca ----------------
   - id: tijuca
     name: "Tijuca"
