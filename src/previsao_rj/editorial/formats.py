@@ -151,27 +151,12 @@ def gancho_rotativo(locs, data, quando, *, ancora=None, canal=""):
     return gancho_info(locs, data, quando, ancora=ancora, canal=canal)["fala"]
 
 
-def engajamento_rotativo(data, quando, local="", canal=""):
-    """Um pedido útil por edição, com rodízio independente do gancho."""
-    from datetime import date, timedelta
-    try:
-        dia = date.fromisoformat(str(data)[:10])
-    except (ValueError, TypeError):
-        dia = date.today()
-    noite = quando == "amanhã"
-    # Retenção: um CTA contextual; preserva o pedido de compartilhamento noturno.
-    if noite:
-        return "Manda pra quem vai sair amanhã no Rio."
+CTA_PREVISAO = "Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão."
 
-    pub = dia - timedelta(days=int(noite))
-    slot = pub.toordinal() * 2 + int(noite) + sum(ord(ch) for ch in canal)
-    familias = (
-        ("Envie a previsão a quem vai sair.", "Compartilhe com quem mora na região.", "Manda pra quem precisa dessa previsão.", "Envie para quem vai viajar."),
-        ("Qual sua cidade? Comente aqui.", "Como está o tempo aí? Comente.", "De qual bairro você nos acompanha?", "Qual cidade quer ver por aqui?"),
-        ("Salve para consultar antes de sair.", "Guarde esta previsão para seu dia.", "Salve o boletim para planejar.", "Salve para conferir mais tarde."),
-        ("Siga para acompanhar a previsão diária.", "Siga e acompanhe o tempo na região.", "Acompanhe o perfil para novos boletins.", "Siga para conferir a próxima previsão."),
-    )
-    return familias[slot % len(familias)][(slot // len(familias)) % 4]
+
+def engajamento_rotativo(data, quando, local="", canal=""):
+    """Encerramento fixo do Previsão RJ, em qualquer turno."""
+    return CTA_PREVISAO
 
 
 def batida(fala, tipo='nenhum', legenda=None, **dados):
@@ -267,7 +252,7 @@ def rio_antes_de_sair(snapshot, incerto):
             f"Atenção ao vento: rajadas de até {alta['value']:g} quilômetros por hora "
             f"{em_local(alta['name'])}.",
             'alerta', titulo='VENTO', detalhe=f"até {alta['value']:g} km/h {em_local(alta['name'])}"))
-    batidas.append(batida(engajamento_rotativo(snapshot['forecast']['today'].get('date'), 'hoje', canal="previsao-rj"), 'cta'))
+    batidas.append(batida(engajamento_rotativo(snapshot['forecast']['today'].get('date'), 'hoje', canal="previsao-rj"), 'cta', chamada='DIGITE SUA CIDADE OU BAIRRO'))
     return batidas
 
 
@@ -321,7 +306,7 @@ def amanha_no_rio(snapshot, incerto):
             f"{em_local(alta['name'])}.",
             'alerta', titulo='VENTO AMANHÃ',
             detalhe=f"até {alta['value']:g} km/h {em_local(alta['name'])}"))
-    batidas.append(batida(engajamento_rotativo(bloco.get('date'), 'amanhã', canal="previsao-rj"), 'cta'))
+    batidas.append(batida(engajamento_rotativo(bloco.get('date'), 'amanhã', canal="previsao-rj"), 'cta', chamada='DIGITE SUA CIDADE OU BAIRRO'))
     return batidas
 
 
@@ -426,9 +411,9 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
     if not lines: raise ValueError('Nenhuma fala sustentada pelos dados')
     # A confiança dos dados controla os vetos e a linguagem no motor editorial;
     # não acrescentar aviso genérico de incerteza à abertura do vídeo.
-    destinatario = {'vai_dar_praia': 'vai à praia', 'fim_de_semana': 'vai passear no fim de semana'}.get(format, 'vai sair no Rio')
-    lines.append(f'Manda pra quem {destinatario}.')
+    lines.append(CTA_PREVISAO)
     beats=[batida(line[0], legenda=line[1]) if isinstance(line, tuple) else batida(line) for line in lines]
+    beats[-1] = batida(CTA_PREVISAO, 'cta', chamada='DIGITE SUA CIDADE OU BAIRRO')
     # Todo Reel mostra as seis previsões obrigatórias, antes do fecho.
     resumos = []
     if format == 'fim_de_semana':
