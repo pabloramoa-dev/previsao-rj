@@ -142,3 +142,10 @@ def test_workflow_e_campos_por_canal(monkeypatch):
     assert R.workflow_do_turno("manha") == "reel_manha.yml"
     assert R.campos_extras("noite") == ["-f", "turno=amanhã"]
     assert R.campos_extras("manha") == []
+
+
+def test_formato_noturno_rj_nao_conta_como_manha():
+    fila = [{"status": "published", "published_at": "2026-11-27T18:00:00-03:00",
+             "format": "amanha_no_rio", "media_id": "rj"}]
+    assert R.publicado(fila, "manha", "2026-11-27") is None
+    assert R.publicado(fila, "noite", "2026-11-27")["media_id"] == "rj"
