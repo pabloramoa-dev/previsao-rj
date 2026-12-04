@@ -35,7 +35,7 @@ LOTE = 25
 
 TTL_SEGUNDOS = 20 * 60
 TTL_EMERGENCIA = 3 * 60 * 60
-COOLDOWN_429 = 60
+COOLDOWN_429 = 30 * 60
 
 DIARIO = ("temperature_2m_min,temperature_2m_max,"
           "precipitation_probability_max,wind_gusts_10m_max,uv_index_max")
@@ -44,6 +44,9 @@ _cache: dict[str, dict] | None = None
 _cache_em: float = 0.0
 _bloqueado_ate: float = 0.0
 _trava = threading.Lock()
+_cache_locais: dict[tuple, tuple[float, str, dict]] = {}
+_travas_locais = [threading.Lock() for _ in range(16)]
+_trava_limite = threading.Lock()
 
 
 def pontos() -> dict[str, dict]:
@@ -188,7 +191,9 @@ def previsao() -> dict[str, dict]:
         agora = time.time()
         if _cache is not None and agora - _cache_em < TTL_SEGUNDOS:
             return _cache
-        if agora < _bloqueado_ate and _cache is None:
+        if agora < _bloqueado_ate:
+            if _cache is not None and agora - _cache_em < TTL_EMERGENCIA:
+                return _cache
             raise RuntimeError("Open-Meteo em cooldown por limite de chamadas")
         try:
             _cache = _coletar()
@@ -207,21 +212,50 @@ def previsao() -> dict[str, dict]:
 
 
 def previsao_do_local(local: dict) -> dict | None:
-    """Previsao de um ponto, com MET Norway como ultima tentativa."""
-    try:
-        tabela = previsao()
-    except Exception as exc:
-        print(f"[dados] coleta em lote falhou ({exc}); tentando MET Norway.")
-        tabela = {}
-    achado = tabela.get(local.get("id"))
-    if achado:
-        return achado
-    if local.get("latitude") is None:
+    """Consulta somente o ponto pedido e reutiliza os dados de ambas as fontes."""
+    global _bloqueado_ate
+    if local.get("latitude") is None or local.get("longitude") is None:
         return None
-    try:
-        return _met_no(local)
-    except Exception as exc:
-        print(f"[dados] MET Norway falhou para {local.get('id')}: {exc}")
+    chave = (round(float(local["latitude"]), 4), round(float(local["longitude"]), 4))
+    with _travas_locais[hash(chave) % len(_travas_locais)]:
+        agora = time.time()
+        dia = datetime.now(ZoneInfo(TIMEZONE)).date().isoformat()
+        antigo = _cache_locais.get(chave)
+        if antigo and antigo[1] == dia and agora - antigo[0] < TTL_SEGUNDOS:
+            return antigo[2]
+        if _cache and local.get("id") in _cache and agora - _cache_em < TTL_SEGUNDOS:
+            if datetime.fromtimestamp(_cache_em, ZoneInfo(TIMEZONE)).date().isoformat() == dia:
+                return _cache[local["id"]]
+        # Serializa as consultas primarias para nao disparar uma rajada de chamadas
+        # concorrentes antes de perceber um 429.
+        with _trava_limite:
+            if time.time() >= _bloqueado_ate:
+                try:
+                    r = requests.get(FORECAST_URL, params={
+                        "latitude": chave[0], "longitude": chave[1],
+                        "daily": DIARIO, "timezone": TIMEZONE, "forecast_days": 2,
+                    }, timeout=TIMEOUT)
+                    if r.status_code == 429:
+                        try:
+                            espera = int(r.headers.get("Retry-After", "0"))
+                        except (ValueError, TypeError):
+                            espera = 0
+                        _bloqueado_ate = time.time() + max(COOLDOWN_429, espera)
+                    r.raise_for_status()
+                    dados_local = _do_bloco(r.json(), "open_meteo")
+                    _cache_locais[chave] = (time.time(), dia, dados_local)
+                    return dados_local
+                except Exception as exc:
+                    print(f"[dados] Open-Meteo indisponivel ({type(exc).__name__}); tentando MET Norway.")
+        try:
+            dados_local = _met_no(local)
+            _cache_locais[chave] = (time.time(), dia, dados_local)
+            print("[dados] fallback MET Norway concluido")
+            return dados_local
+        except Exception as exc:
+            print(f"[dados] MET Norway falhou ({type(exc).__name__})")
+        if antigo and antigo[1] == dia and agora - antigo[0] < TTL_EMERGENCIA:
+            return dict(antigo[2], _cache_idade_min=int((agora - antigo[0]) / 60))
         return None
 
 
@@ -230,8 +264,10 @@ def invalidar_cache() -> None:
     global _cache, _cache_em, _bloqueado_ate
     with _trava:
         _cache, _cache_em, _bloqueado_ate = None, 0.0, 0.0
+        _cache_locais.clear()
 
 
 def estado() -> dict:
     idade = int(time.time() - _cache_em) if _cache_em else None
-    return {"pontos_em_cache": len(_cache or {}), "cache_idade_s": idade}
+    return {"pontos_em_cache": len(_cache or {}) + len(_cache_locais), "cache_idade_s": idade,
+            "open_meteo_pausa_s": max(0, int(_bloqueado_ate - time.time()))}
