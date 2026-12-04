@@ -226,7 +226,9 @@ def _tratar_dm(evento: dict) -> None:
         _enviar(destino, _resumo_radar(argumento))
         return
 
-    if _tentar_relato(destino, mid, texto):
+    termos = set(geo.normalize(texto).split())
+    pedido_clima = bool(termos & {"previsao", "tempo", "clima", "hoje", "amanha", "vai", "sera", "chover", "como"})
+    if not pedido_clima and _tentar_relato(destino, mid, texto):
         return
 
     _responder_previsao(destino, texto)
@@ -343,7 +345,11 @@ def _tratar_comentario(valor: dict, id_perfil: str) -> None:
         return
 
     resolucao = geo.resolve(texto)
-    if resolucao.status == "unknown":
+    normal = geo.normalize(str(valor.get("text") or ""))
+    pedido_clima = bool(set(normal.split()) & {
+        "previsao", "tempo", "clima", "chover", "chuva", "temperatura",
+        "rodinha", "rocinha"})
+    if resolucao.status == "unknown" and not pedido_clima:
         _marcar("comentario_sem_local")
         return
     if not radar.marcar_evento(f"comentario:{comentario_id}"):
@@ -351,10 +357,16 @@ def _tratar_comentario(valor: dict, id_perfil: str) -> None:
         return
 
     texto_resposta, deu_previsao, _ = resposta.montar(texto, True)
-    if deu_previsao:
-        _contar("previsoes_entregues", "previsao_entregue")
     if _private_reply(comentario_id, texto_resposta):
-        _responder_comentario(comentario_id, _confirmacao(comentario_id))
+        if deu_previsao:
+            _contar("previsoes_entregues", "previsao_entregue")
+            _responder_comentario(comentario_id, _confirmacao(comentario_id))
+        else:
+            _responder_comentario(comentario_id,
+                                  "📩 Te mandei uma mensagem na DM para continuar o atendimento.")
+    else:
+        _marcar("comentario_envio_nao_confirmado")
+        print("[webhook] private reply sem confirmacao; verificar antes de reenviar")
 
 
 def _confirmacao(comentario_id: str) -> str:
