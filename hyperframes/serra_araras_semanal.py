@@ -256,6 +256,8 @@ def render(report):
         beats.append(beat(fala,"alerta",titulo=data+" · "+hf.DIAS[d.weekday()],detalhe=f"{a}h–{b}h | KM {km_text} | {pista(sentido).upper()}"))
         schedule.append((data+" · "+hf.DIAS[d.weekday()],f"{a}h às {b}h · KM {km_text}",pista(sentido).upper()))
     beats.append(beat("Consulte a concessionária antes de viajar. Envie para quem vai dirigir na Via Dutra nessa semana!","cta"))
+    if CHANNEL == "previsaorj":
+        beats.append(beat("Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.", "cta"))
     # Todas as falas compartilham um só telão e um único aviso, sem cenas meteorológicas.
     hf.agrupar_cenas=lambda batidas:[{"id":"s0-alerta","tipo":"alerta","batidas":list(range(len(batidas)))}]
     def cena_transito(p,cena,bat):
