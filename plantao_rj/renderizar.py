@@ -127,7 +127,7 @@ def roteiro(rel, e):
     # As instruções completas permanecem no aviso oficial.
     bira.append(beat("É risco previsto, não ocorrência confirmada. Evite vias alagadas e acompanhe a Defesa Civil.",
                      "ORIENTAÇÕES", "Evite vias alagadas"))
-    bira.append(beat("Em emergência, Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe com quem mora nessas localidades.",
+    bira.append(beat("Em emergência, Defesa Civil um nove nove, Bombeiros um nove três. Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.",
                      "DEFESA CIVIL 199", "BOMBEIROS 193"))
     legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
                f"Validade: {periodo}\nMunicípios: {', '.join(cidades)}\n"
@@ -203,7 +203,7 @@ def roteiro_consolidado(rel,e):
     if tipos & {"vento","granizo","ciclone","tornado","temporal"}: orientacoes.append("Procure abrigo seguro.")
     if "deslizamento" in tipos: orientacoes.append("Afaste-se de encostas sob risco.")
     if not orientacoes: orientacoes.append("Siga as orientações oficiais.")
-    fechamento+=" ".join(orientacoes)+" Emergência: Defesa Civil um nove nove, Bombeiros um nove três. Compartilhe."
+    fechamento+=" ".join(orientacoes)+" Emergência: Defesa Civil um nove nove, Bombeiros um nove três. Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão."
     add(destino,fechamento,"ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193")
     resumo=f"{len(cidades)} municípios" if len(cidades)>10 else "Avisos oficiais"
     urls=", ".join(sorted({a["url"] for a in e["avisos"]}))
@@ -310,7 +310,7 @@ def roteiro_painel(rel,e):
     ultimo=max(bia+bira,key=lambda b:b["ordem_alerta"])
     chamada="Confira na descrição do vídeo se sua cidade está na lista."
     if comentarios: chamada="Confira sua cidade na descrição e os avisos nos comentários."
-    ultimo["fala"]=ultimo["fala"].replace("Compartilhe.",chamada+" Compartilhe.")
+    ultimo["fala"]=ultimo["fala"].replace("Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.",chamada+" Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.")
     ultimo["legenda"]=ultimo["fala"]
     ultimo["dados"]["detalhe"]="Lista de municípios na descrição"
     ultimo["dados"]["extras_painel"]=[("EMERGÊNCIA","Defesa Civil 199 · Bombeiros 193")]
