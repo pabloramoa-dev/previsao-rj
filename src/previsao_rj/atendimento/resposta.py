@@ -80,8 +80,10 @@ def texto_previsao(local: dict[str, Any], previsao: dict, segue) -> str:
         previsao.get("rajada_kmh", 0.0), previsao.get("uv", 0.0), praia)
     fecho = _FECHO_SEGUIDOR if segue is not False else _FECHO_CORTESIA
     aviso = ""
+    if previsao.get("_cache_idade_min") is not None:
+        aviso += f"\nDados consultados há {previsao['_cache_idade_min']} min."
     if local.get("spatial_fit") == "baixo":
-        aviso = ("\n⚠️ Microclima: ali o tempo muda mais que o modelo "
+        aviso += ("\n⚠️ Microclima: ali o tempo muda mais que o modelo "
                  "consegue enxergar.")
     return (
         f"📍 {rotulo(local)} — {nome_zona(local)}\n"
@@ -101,6 +103,11 @@ def montar(texto: str, segue=None) -> tuple[str, bool, dict[str, Any] | None]:
     (True) ou foi pergunta de desambiguacao / "nao achei" (False) — e por ela
     que o webhook decide se a cortesia do nao seguidor foi gasta.
     """
+    if "rodinha" in geo.normalize(texto).split():
+        return ("Você quis dizer Rocinha, no Rio de Janeiro, ou outra localidade "
+                "chamada Rodinha? Confirma o bairro e o município para eu te "
+                "passar a previsão certa. 🌦️", False, None)
+
     resolucao = geo.resolve(texto)
 
     if resolucao.status == "ambiguous":
