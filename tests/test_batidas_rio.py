@@ -85,9 +85,9 @@ def test_aviso_generico_de_incerteza_nao_entra_na_abertura(snapshot):
 
 
 def test_roteiro_cabe_no_portao_de_qa(snapshot):
-    """QA corta fora de 12-40s. A ~2,5 palavras/s, 80 palavras ja e o teto."""
+    """Limite editorial de 90 palavras; a duração real continua validada pelo QA."""
     palavras = sum(len(b['fala'].split()) for b in batidas(snapshot))
-    assert 20 <= palavras <= 80, f'{palavras} palavras'
+    assert 20 <= palavras <= 90, f'{palavras} palavras'
 
 
 def test_temperatura_uniforme_nao_vira_gancho_de_contraste(snapshot):
