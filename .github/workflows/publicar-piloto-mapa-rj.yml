@@ -1,0 +1,112 @@
+name: Publicar piloto RJ aprovado - 5 e 6 dezembro
+on:
+  push:
+    branches: [piloto/mapa-rj-2026-12-05]
+    paths: ['.github/workflows/publicar-piloto-mapa-rj.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: previsao-rj-publicacao
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Sao_Paulo
+      EXPECTED_IG_USERNAME: previsaorj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install 'requests>=2.32,<3'
+      - name: Recuperar exatamente o MP4 aprovado
+        uses: actions/download-artifact@v4
+        with:
+          name: piloto-mapa-rj-fim-de-semana
+          run-id: 47525598300
+          github-token: ${{ github.token }}
+          path: saida
+      - name: Validar arquivo, datas e destino
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
+        run: |
+          python - <<'PY'
+          import json, pathlib, datetime
+          from zoneinfo import ZoneInfo
+          from src.previsao_rj.publish.instagram import verify_destination
+          p=pathlib.Path("saida")
+          assert datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()=="2026-12-05", "Previsao datada, nao publicar fora da validade"
+          assert (p/"Previsao_RJ_Final_de_Semana.mp4").stat().st_size>100000
+          assert (p/"CAPA.jpg").stat().st_size>1000
+          for file,day in [("sabado.json","2026-12-05"),("domingo.json","2026-12-06")]:
+              d=json.loads((p/file).read_text())
+              assert d["data"]==day and len(d["cidades"])==7
+          q=json.loads((p/"qa.json").read_text())
+          v=next(s for s in q["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"])==(1080,1920)
+          assert 10<=float(q["format"]["duration"])<=120
+          caption=(p/"LEGENDA.txt").read_text().strip()
+          if "@previsaorj" not in caption.casefold():
+              caption += "\n\n@previsaorj #PrevisaoRJ #RioDeJaneiro #PrevisaoDoTempo #RegiaoDosLagos"
+          assert len(caption)<=2200
+          (p/"LEGENDA.txt").write_text(caption,encoding="utf-8")
+          try: print("Destino confirmado:",verify_destination()["username"])
+          except Exception as e: raise SystemExit("Falha verificacao Meta: "+type(e).__name__) from None
+          PY
+      - name: Hospedar o vídeo aprovado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="piloto-rj-fds-20261205-47525598300"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" saida/Previsao_RJ_Final_de_Semana.mp4 saida/CAPA.jpg --target "$GITHUB_SHA" --title "Previsão RJ — fim de semana" --notes "MP4 aprovado da execução 47525598300."
+          fi
+      - name: Publicar uma única vez e obter recibo da Meta
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
+          PREVISAO_RJ_CAPA_URL: https://github.com/pabloramoa-dev/previsao-rj/releases/download/piloto-rj-fds-20261205-47525598300/CAPA.jpg
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, requests
+          from src.previsao_rj.publish import instagram as ig
+          p=pathlib.Path("saida")
+          caption=(p/"LEGENDA.txt").read_text().strip()
+          url="https://github.com/pabloramoa-dev/previsao-rj/releases/download/piloto-rj-fds-20261205-47525598300/Previsao_RJ_Final_de_Semana.mp4"
+          stage="verificar destino e duplicidade"
+          try:
+              dest=ig.verify_destination()
+              if ig.already_published_caption(caption):
+                  raise SystemExit("Legenda identica ja publicada; nao repetir.")
+              stage="criar container"
+              container=ig.create_reel(url,caption)
+              print("container_id=",container)
+              stage="aguardar processamento"
+              ig.wait_ready(container)
+              stage="media_publish (nao repetir sem reconciliar)"
+              mid=ig.publish(container)
+          except Exception as e:
+              status=getattr(getattr(e,"response",None),"status_code",None)
+              raise SystemExit(f"Falha em {stage}: {type(e).__name__}; HTTP {status}") from None
+          receipt=dict(media_id=mid,username=dest["username"],source_run=47525598300)
+          print("media_id=",mid)
+          try:
+              _,token,version,_=ig._cfg()
+              r=requests.get(f"{ig.base_url(version)}/{mid}",params={"fields":"id,permalink,timestamp","access_token":token},timeout=30)
+              if r.ok: receipt.update(r.json())
+          except Exception: pass
+          (p/"RECIBO.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+          print(json.dumps(receipt,ensure_ascii=False))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f: f.write("Publicacao confirmada: "+str(mid)+"\n"+receipt.get("permalink",""))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recibo-publicacao-piloto-rj
+          path: saida/RECIBO.json
+          if-no-files-found: warn
