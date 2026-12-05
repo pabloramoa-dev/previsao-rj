@@ -272,8 +272,14 @@ def test_met_no_entra_na_concordancia_entre_provedores(collected, tier1_location
     com_metno["met_no"] = _resultado_met_no(bruto, tier1_locations, dias)
     depois = snap.build(com_metno, tier1_locations)
 
-    antes_modelos = base["forecast"]["today"]["locations"][0]["agreement"]["models_used"]
-    depois_modelos = depois["forecast"]["today"]["locations"][0]["agreement"]["models_used"]
+    # Compara o mesmo ponto com dados na fixture Open-Meteo, não a primeira
+    # posição da lista (novas cidades podem aparecer antes dela).
+    antes = next(l for l in base["forecast"]["today"]["locations"]
+                 if l["agreement"]["models_used"] > 0)
+    depois_local = next(l for l in depois["forecast"]["today"]["locations"]
+                        if l["id"] == antes["id"])
+    antes_modelos = antes["agreement"]["models_used"]
+    depois_modelos = depois_local["agreement"]["models_used"]
     assert depois_modelos == antes_modelos + 1
     assert "met_no" in depois["forecast"]["models"]
 

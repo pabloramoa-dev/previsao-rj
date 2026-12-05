@@ -200,7 +200,8 @@ def demo_batidas(personagem):
     # A coleta real mais recente guardada no repositório mostra as cinco
     # regiões; a fixture técnica fica de reserva.
     guardados = sorted((RAIZ / 'data' / 'snapshots').glob('20*.json'))
-    fonte = guardados[-1] if guardados else DEMO_SNAPSHOT
+    override = os.environ.get('PREVISAO_RJ_DEMO_SNAPSHOT')
+    fonte = Path(override) if override else (guardados[-1] if guardados else DEMO_SNAPSHOT)
     snap = json.loads(fonte.read_text(encoding='utf-8'))
     print(f'[demo] dados de {fonte.name} (sem publicação)')
     formato = 'amanha_no_rio' if personagem == 'bia' else 'rio_antes_de_sair'

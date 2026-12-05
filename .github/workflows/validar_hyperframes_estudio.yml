@@ -48,8 +48,19 @@ jobs:
         run: |
           python scripts/isolation_guard.py
           python -m pytest -q tests/test_hyperframes_estudio.py tests/test_direcao_expressiva_rj.py
+      - name: Coletar previsão atualizada para o piloto
+        run: python -m scripts.collect_live output/piloto_snapshot.json
       - name: Render de demonstração — nunca publica
-        run: python hyperframes/gerar_hf.py --demo --personagem ${{ matrix.personagem }} --out output/estudio/${{ matrix.personagem }}.mp4
+        env:
+          PREVISAO_RJ_DEMO_SNAPSHOT: output/piloto_snapshot.json
+        run: |
+          python hyperframes/gerar_hf.py --demo --personagem ${{ matrix.personagem }} --out output/estudio/${{ matrix.personagem }}.mp4
+          python - <<'PY'
+          import json
+          p = json.load(open('hyperframes/build/pacote.json'))
+          rows = [b['dados']['cidades'] for b in p['batidas'] if b['tipo'] == 'resumo']
+          assert any(len(r) >= 7 and any(c.get('regiao') == 'Região dos Lagos' for c in r) for r in rows), 'Piloto sem as sete regiões'
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: estudio-hyperframes-${{ matrix.personagem }}
