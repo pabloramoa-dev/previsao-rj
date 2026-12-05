@@ -8,7 +8,7 @@ from src.previsao_rj import config
 ZONAS_DO_PLANO = {
     "zona_sul", "grande_tijuca", "centro", "zona_norte", "jacarepagua",
     "barra_recreio", "zona_oeste", "niteroi_baia", "niteroi_oceanica",
-    "leste_metropolitano", "baixada",
+    "leste_metropolitano", "baixada", "regiao_dos_lagos",
 }
 
 

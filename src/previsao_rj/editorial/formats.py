@@ -235,7 +235,7 @@ def rio_antes_de_sair(snapshot, incerto):
         batidas.append(batida(
             f"No Rio, a máxima prevista chega a {quente['max_c']:g} graus {em_local(quente['name'])}.",
             'gancho', numero=f"{quente['max_c']:g}°", sub='MÁXIMA PREVISTA HOJE'))
-    resumo = batida_resumo(locs, 'HOJE NA REGIÃO')
+    resumo = batida_resumo(locs, 'HOJE NA REGIÃO', data_publicacao=snapshot['forecast']['today'].get('date'))
     if resumo:
         batidas.append(resumo)
     if chuvoso:
@@ -288,7 +288,7 @@ def amanha_no_rio(snapshot, incerto):
             'gancho', numero=f"{quente['max_c']:g}°", sub='MÁXIMA PREVISTA AMANHÃ'))
     # Sem repetir "amanhã" em toda frase: a abertura já disse, e o selo e os
     # cartões mostram AMANHÃ na tela.
-    resumo = batida_resumo(locs, 'AMANHÃ NA REGIÃO')
+    resumo = batida_resumo(locs, 'AMANHÃ NA REGIÃO', data_publicacao=snapshot['forecast']['today'].get('date'))
     if resumo:
         batidas.append(resumo)
     if chuvas:
@@ -310,9 +310,9 @@ def amanha_no_rio(snapshot, incerto):
     return batidas
 
 
-def batida_resumo(locations, titulo, quando=''):
+def batida_resumo(locations, titulo, quando='', *, data_publicacao=None):
     """Cartão das seis previsões obrigatórias (ver editorial/cinco.py)."""
-    cidades = cinco_regioes(locations)
+    cidades = cinco_regioes(locations, data_publicacao=data_publicacao)
     if not cidades:
         return None
     return batida(fala_resumo(cidades, quando), 'resumo', cidades=cidades, titulo=titulo)
@@ -421,11 +421,11 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
             if not isinstance(block, dict) or block.get('date') not in candidate['extra']['dates']:
                 continue
             dia = 'SÁBADO' if stamp(block['date']+'T12:00:00-03:00').weekday()==5 else 'DOMINGO'
-            resumos.append(batida_resumo(block['locations'], f'{dia} NA REGIÃO', f'No {dia.lower()}'))
+            resumos.append(batida_resumo(block['locations'], f'{dia} NA REGIÃO', f'No {dia.lower()}', data_publicacao=snapshot['forecast']['today'].get('date')))
         # Os dias vêm antes do aviso de que o cenário pode mudar.
         posicao = len(beats) - 2
     else:
-        resumos.append(batida_resumo(snapshot['forecast']['today']['locations'], 'HOJE NA REGIÃO'))
+        resumos.append(batida_resumo(snapshot['forecast']['today']['locations'], 'HOJE NA REGIÃO', data_publicacao=snapshot['forecast']['today'].get('date')))
         posicao = len(beats) - 1
     for r in reversed(resumos):
         if r:

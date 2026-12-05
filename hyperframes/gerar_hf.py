@@ -352,7 +352,7 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
         'data_previsao': bloco.get('date') or data_iso,
         'hora': f'{int(hora_alvo):02d}:00',
         'ceu': ceu_do_dia(locs),
-        'cidades': cinco_regioes(locs),
+        'cidades': cinco_regioes(locs, data_publicacao=snap['forecast']['today'].get('date')),
         'batidas': [dict(b, ini=tempos[i][0], fim=tempos[i][1]) for i, b in enumerate(batidas)],
         'cenas': cenas, 'cortes': cortes, 'transicoes': trans,
         'palavras': palavras,

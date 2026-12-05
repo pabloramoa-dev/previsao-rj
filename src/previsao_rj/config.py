@@ -97,9 +97,13 @@ def validate_places(data: dict[str, Any]) -> None:
             raise ValueError(f"{loc_id}: spatial_fit invalido {loc.get('spatial_fit')!r}")
 
         lat, lon = loc.get("latitude"), loc.get("longitude")
-        if not (-23.15 <= float(lat) <= -22.60):
+        # Preserva a validação metropolitana e abre somente a nova zona.
+        lagos = loc.get("zone") == "regiao_dos_lagos"
+        norte = -22.35 if lagos else -22.60
+        leste = -41.70 if lagos else -42.95
+        if not (-23.15 <= float(lat) <= norte):
             raise ValueError(f"{loc_id}: latitude fora do recorte metropolitano ({lat})")
-        if not (-43.80 <= float(lon) <= -42.95):
+        if not (-43.80 <= float(lon) <= leste):
             raise ValueError(f"{loc_id}: longitude fora do recorte metropolitano ({lon})")
 
         for alias in loc.get("aliases") or []:

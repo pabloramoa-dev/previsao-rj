@@ -15,9 +15,9 @@
 
 meta:
   version: 1
-  region: rio_metropolitano
+  region: rio_metropolitano_e_lagos
   timezone: America/Sao_Paulo
-  updated_at: "2026-09-07"
+  updated_at: "2026-12-04"
   source_note: "Centroides aproximados de bairro; resolucao do modelo ~9 km."
 
 municipalities:
@@ -35,6 +35,17 @@ municipalities:
   belford_roxo: {name: "Belford Roxo", uf: RJ}
   nilopolis: {name: "Nilópolis", uf: RJ}
   mesquita: {name: "Mesquita", uf: RJ}
+
+  cabo_frio: {name: "Cabo Frio", uf: RJ}
+  arraial_do_cabo: {name: "Arraial do Cabo", uf: RJ}
+  armacao_dos_buzios: {name: "Armação dos Búzios", uf: RJ}
+  saquarema: {name: "Saquarema", uf: RJ}
+  araruama: {name: "Araruama", uf: RJ}
+  sao_pedro_da_aldeia: {name: "São Pedro da Aldeia", uf: RJ}
+  iguaba_grande: {name: "Iguaba Grande", uf: RJ}
+  marica: {name: "Maricá", uf: RJ}
+  casimiro_de_abreu: {name: "Casimiro de Abreu", uf: RJ}
+  rio_das_ostras: {name: "Rio das Ostras", uf: RJ}
 
 # Zonas meteorologicas editoriais (secao 4.2). "decisions" e o que a zona
 # costuma decidir no dia a dia; o motor editorial usa isso para escolher pauta.
@@ -95,6 +106,12 @@ zones:
     municipality: null   # zona multimunicipal
     coastal: false
     decisions: [calor, chuva, deslocamento, eventos_locais]
+
+  regiao_dos_lagos:
+    name: "Região dos Lagos"
+    municipality: null
+    coastal: true
+    decisions: [praia, vento, chuva, temperatura, deslocamento]
 
 # sample_tier controla quem entra na amostra do Reel-base:
 #   1 = ancora fixa do "Rio antes de sair" (sempre coletada)
@@ -612,6 +629,117 @@ locations:
     aliases: [mesquita]
     sample_tier: 3
     spatial_fit: alto
+
+  # Região dos Lagos Fluminenses — centros municipais aproximados.
+  - id: cabo_frio
+    name: "Cabo Frio"
+    zone: regiao_dos_lagos
+    municipality: cabo_frio
+    type: municipality
+    latitude: -22.8794
+    longitude: -42.0186
+    aliases: [cabo frio]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: arraial_do_cabo
+    name: "Arraial do Cabo"
+    zone: regiao_dos_lagos
+    municipality: arraial_do_cabo
+    type: municipality
+    latitude: -22.9663
+    longitude: -42.0278
+    aliases: [arraial do cabo]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: armacao_dos_buzios
+    name: "Armação dos Búzios"
+    zone: regiao_dos_lagos
+    municipality: armacao_dos_buzios
+    type: municipality
+    latitude: -22.7469
+    longitude: -41.8817
+    aliases: [armacao dos buzios, buzios, armacao de buzios]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: saquarema
+    name: "Saquarema"
+    zone: regiao_dos_lagos
+    municipality: saquarema
+    type: municipality
+    latitude: -22.9292
+    longitude: -42.5099
+    aliases: [saquarema]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: araruama
+    name: "Araruama"
+    zone: regiao_dos_lagos
+    municipality: araruama
+    type: municipality
+    latitude: -22.8728
+    longitude: -42.3431
+    aliases: [araruama]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: sao_pedro_da_aldeia
+    name: "São Pedro da Aldeia"
+    zone: regiao_dos_lagos
+    municipality: sao_pedro_da_aldeia
+    type: municipality
+    latitude: -22.8392
+    longitude: -42.1028
+    aliases: [sao pedro da aldeia]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: iguaba_grande
+    name: "Iguaba Grande"
+    zone: regiao_dos_lagos
+    municipality: iguaba_grande
+    type: municipality
+    latitude: -22.839
+    longitude: -42.228
+    aliases: [iguaba grande, iguaba]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: marica
+    name: "Maricá"
+    zone: regiao_dos_lagos
+    municipality: marica
+    type: municipality
+    latitude: -22.9194
+    longitude: -42.8186
+    aliases: [marica]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: casimiro_de_abreu
+    name: "Casimiro de Abreu"
+    zone: regiao_dos_lagos
+    municipality: casimiro_de_abreu
+    type: municipality
+    latitude: -22.4806
+    longitude: -42.2047
+    aliases: [casimiro de abreu]
+    sample_tier: 1
+    spatial_fit: medio
+
+  - id: rio_das_ostras
+    name: "Rio das Ostras"
+    zone: regiao_dos_lagos
+    municipality: rio_das_ostras
+    type: municipality
+    latitude: -22.5269
+    longitude: -41.945
+    aliases: [rio das ostras]
+    sample_tier: 1
+    spatial_fit: medio
 
 # Pontos de interesse com decisao propria (secao 10). Nao entram na amostra
 # diaria: sao acionados por pauta (jogo, evento, praia).

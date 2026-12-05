@@ -14,6 +14,7 @@ emprestado de outra.
 from __future__ import annotations
 
 import math
+from datetime import date
 from typing import Any
 
 MINIMO = 6
@@ -48,7 +49,34 @@ def _linha(nome: str, loc: dict[str, Any], regiao: str | None) -> dict[str, Any]
     return row
 
 
-def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO) -> list[dict[str, Any]]:
+# Sexta é sempre Cabo Frio; os demais municípios avançam em rodízio.
+LAGOS_RODIZIO = ("arraial_do_cabo","armacao_dos_buzios","saquarema","araruama","sao_pedro_da_aldeia","iguaba_grande","marica","casimiro_de_abreu","rio_das_ostras")
+LAGOS_IDS = frozenset((*LAGOS_RODIZIO, 'cabo_frio'))
+
+
+def cidade_lagos(data_publicacao):
+    """Dia local de publicação, inclusive no boletim noturno de amanhã."""
+    try:
+        dia = date.fromisoformat(str(data_publicacao)[:10])
+    except (TypeError, ValueError):
+        return None
+    semana, dia_semana = divmod(dia.toordinal() - 1, 7)
+    if dia_semana == 4:
+        return 'cabo_frio'
+    indice = semana * 6 + dia_semana - (dia_semana > 4)
+    return LAGOS_RODIZIO[indice % len(LAGOS_RODIZIO)]
+
+
+def linha_lagos(locations, data_publicacao):
+    escolhido = cidade_lagos(data_publicacao)
+    local = next((l for l in locations if l.get('id') == escolhido and _valido(l)), None)
+    if local is None:
+        return None
+    nome = 'Búzios' if escolhido == 'armacao_dos_buzios' else local['name']
+    return _linha(nome, local, 'Região dos Lagos')
+
+
+def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data_publicacao=None) -> list[dict[str, Any]]:
     """Linhas do cartão: seis regiões fixas, com complemento se faltar alguma.
 
     O nome da função foi mantido para não quebrar os importadores existentes.
@@ -68,10 +96,13 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO) -> list
     for loc in validos:
         if len(linhas) >= minimo:
             break
-        if loc.get('id') in usados:
+        if loc.get('id') in usados or loc.get('id') in LAGOS_IDS:
             continue
         usados.add(loc.get('id'))
         linhas.append(_linha(loc['name'], loc, None))
+    lagos = linha_lagos(locations, data_publicacao)
+    if lagos is not None:
+        linhas.append(lagos)
     return linhas
 
 
@@ -92,11 +123,17 @@ def fala_resumo(linhas: list[dict[str, Any]], quando: str = '') -> str:
     palavras) e o cartão já mostra cada número. Ex.: "Niterói, Centro, Zona
     Sul, Zona Norte, Baixada e Campo Grande: de 27 a 36 graus."
     """
-    nomes = [FALADO.get(l['nome'], l['nome']) for l in linhas]
+    lagos = next((l for l in linhas if l.get('regiao') == 'Região dos Lagos'), None)
+    base = [l for l in linhas if l.get('regiao') != 'Região dos Lagos']
+    if not base and lagos:
+        return f"Região dos Lagos, {lagos['nome']}: de {lagos['min']:g} a {lagos['max']:g} graus."
+    nomes = [FALADO.get(l['nome'], l['nome']) for l in base]
     lista = nomes[0] if len(nomes) == 1 else ', '.join(nomes[:-1]) + ' e ' + nomes[-1]
-    maximas = [l['max'] for l in linhas]
+    maximas = [l['max'] for l in base]
     lo, hi = min(maximas), max(maximas)
     faixa = f'máxima de {lo:g} graus' if lo == hi else f'de {lo:g} a {hi:g} graus'
     prefixo = f'{quando.strip()}, em ' if quando.strip() else ''
     texto = f'{prefixo}{lista}: {faixa}.'
+    if lagos:
+        texto += f" Região dos Lagos, {lagos['nome']}: de {lagos['min']:g} a {lagos['max']:g} graus."
     return texto[0].upper() + texto[1:]
