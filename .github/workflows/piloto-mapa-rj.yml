@@ -1,0 +1,66 @@
+name: Piloto RJ - mapa animado fim de semana
+on:
+  push:
+    branches: [piloto/mapa-rj-2026-12-05]
+    paths: ['.github/workflows/piloto-mapa-rj.yml']
+permissions:
+  contents: read
+jobs:
+  piloto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: America/Sao_Paulo
+      PREVISAO_RJ_MOTOR: hyperframes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Preparar estúdio original RJ
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
+          pip install -r requirements/test.txt -r requirements/characters.txt num2words requests
+          npm ci --prefix video
+          (cd video && npx --no-install hyperframes browser ensure)
+          python -m py_compile hyperframes/piloto_mapa_rj.py
+      - name: Coletar previsões e geografia
+        run: |
+          python -m hyperframes.piloto_mapa_rj
+          python -m py_compile hyperframes/gerar_hf.py hyperframes/compor.py
+      - name: Renderizar Bira e Bia
+        run: |
+          python hyperframes/gerar_hf.py --snapshot saida/sabado.json --personagem bira --format rio_antes_de_sair --out "$GITHUB_WORKSPACE/saida/sabado/BIRA.mp4"
+          python hyperframes/gerar_hf.py --snapshot saida/domingo.json --personagem bia --format amanha_no_rio --out "$GITHUB_WORKSPACE/saida/domingo/BIA.mp4"
+      - name: Unir vídeo e validar
+        run: |
+          printf "file 'sabado/BIRA.mp4'\nfile 'domingo/BIA.mp4'\n" > saida/concat.txt
+          ffmpeg -y -v error -f concat -safe 0 -i saida/concat.txt -c copy -movflags +faststart saida/Previsao_RJ_Final_de_Semana.mp4
+          ffprobe -v error -show_format -show_streams -of json saida/Previsao_RJ_Final_de_Semana.mp4 > saida/qa.json
+          python - <<'PY'
+          import json
+          p=json.load(open("saida/qa.json"))
+          v=next(s for s in p["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"])==(1080,1920)
+          assert any(s["codec_type"]=="audio" for s in p["streams"])
+          assert 10<=float(p["format"]["duration"])<=120
+          PY
+          ffmpeg -y -v error -ss 2 -i saida/Previsao_RJ_Final_de_Semana.mp4 -frames:v 1 -q:v 2 saida/CAPA.jpg
+          cat saida/sabado/LEGENDA.txt saida/domingo/LEGENDA.txt > saida/LEGENDA.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piloto-mapa-rj-fim-de-semana
+          path: |
+            saida/Previsao_RJ_Final_de_Semana.mp4
+            saida/CAPA.jpg
+            saida/LEGENDA.txt
+            saida/qa.json
+            saida/sabado.json
+            saida/domingo.json
+            saida/sabado/*.json
+            saida/domingo/*.json
+          retention-days: 7
+          if-no-files-found: warn
