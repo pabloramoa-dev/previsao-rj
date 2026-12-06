@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from kokoro_onnx import Kokoro
 from src.previsao_rj.render.characters.kokoro import garantir_modelo, estilo, normalizar_horario_para_voz, resample_44100
 OUT=Path("output/weekly"); OUT.mkdir(parents=True,exist_ok=True)
+VIDEO=OUT/"PREVISAO_RJ_SEMANA_V2.mp4"
 W,H=1080,1920; FPS=30; SR=44100
 DAYS=["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11"]
 NAMES=["SEGUNDA","TERÇA","QUARTA","QUINTA","SEXTA"]
@@ -150,7 +151,7 @@ def layer(h):
         cache[h]=rain_layer(h)
         if len(cache)>5:del cache[next(iter(cache))]
     return cache[h]
-cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t","60","-movflags","+faststart",str(OUT/"PREVISAO_RJ_SEMANA_V2.mp4")]
+cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t","60","-movflags","+faststart",str(VIDEO)]
 proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 rng=np.random.default_rng(27); particles=rng.random((85,2))
 for frame in range(60*FPS):
@@ -241,4 +242,9 @@ for frame in range(60*FPS):
     proc.stdin.write(im.tobytes())
 proc.stdin.close()
 if proc.wait()!=0:raise RuntimeError("ffmpeg falhou")
-subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_type,width,height","-of","json",str(OUT/"PREVISAO_RJ_SEMANA.mp4")],check=True)
+assert VIDEO.is_file() and VIDEO.stat().st_size>100000, f"Arquivo ausente ou incompleto: {VIDEO}"
+probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_type,width,height","-of","json",str(VIDEO)]))
+assert abs(float(probe["format"]["duration"])-60)<0.15, "Duração inválida"
+assert any(x["codec_type"]=="video" and x["width"]==1080 and x["height"]==1920 for x in probe["streams"]), "Resolução inválida"
+assert any(x["codec_type"]=="audio" for x in probe["streams"]), "Áudio ausente"
+print(json.dumps({"video":str(VIDEO),"bytes":VIDEO.stat().st_size,"probe":probe},ensure_ascii=False))
