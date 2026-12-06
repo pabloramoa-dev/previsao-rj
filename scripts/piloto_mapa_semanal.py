@@ -20,7 +20,7 @@ def get(url,params=None):
 data=[]
 for i in range(0,len(points),25):
     chunk=points[i:i+25]
-    p=dict(latitude=",".join(str(y) for y,x in chunk),longitude=",".join(str(x) for y,x in chunk),hourly="precipitation,wind_speed_10m,wind_direction_10m",daily="temperature_2m_min,temperature_2m_max,precipitation_sum",timezone="America/Sao_Paulo",start_date=DAYS[0],end_date=DAYS[-1],models="ecmwf_ifs025")
+    p=dict(latitude=",".join(str(y) for y,x in chunk),longitude=",".join(str(x) for y,x in chunk),hourly="precipitation,wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,wind_gusts_10m",daily="temperature_2m_min,temperature_2m_max,precipitation_sum",timezone="America/Sao_Paulo",start_date=DAYS[0],end_date=DAYS[-1],models="ecmwf_ifs025")
     rows=get("https://api.open-meteo.com/v1/forecast",p)
     data.extend(rows if isinstance(rows,list) else [rows])
 assert len(data)==len(points)
@@ -43,14 +43,54 @@ daily=np.array([r["daily"]["precipitation_sum"] for r in cities],float)
 mins=np.array([r["daily"]["temperature_2m_min"] for r in cities],float); maxs=np.array([r["daily"]["temperature_2m_max"] for r in cities],float)
 assert np.isfinite(daily).all() and np.isfinite(mins).all() and np.isfinite(maxs).all()
 wet=np.argmax(daily,axis=0); peak=int(np.argmax(daily.max(axis=0)))
-phrases=["A semana no Rio de Janeiro, de segunda a sexta, tem mudanças no tempo. Acompanhe o mapa da previsão."]
+# Compare like with like: capital temperatures and rainfall, plus statewide sampled hotspots.
+cityhour=np.array([r["hourly"]["precipitation"] for r in cities],float).reshape(len(CITIES),5,24)
+ctemp=np.array([r["hourly"]["temperature_2m"] for r in cities],float).reshape(len(CITIES),5,24)
+gust=np.array([r["hourly"]["wind_gusts_10m"] for r in cities],float).reshape(len(CITIES),5,24)
+assert np.isfinite(cityhour).all() and np.isfinite(ctemp).all()
+periods=[("madrugada",0,6),("manhã",6,12),("tarde",12,18),("noite",18,24)]
+short=["MADRUGADA","MANHÃ","TARDE","NOITE"]
+dayname=["segunda","terça","quarta","quinta","sexta"]
+cap=cityhour[0]
+hot=int(np.argmax(maxs[0])); peak=int(np.argmax(daily.max(axis=0)))
+best=int(np.argmin(daily[0]))
+notes=[]
 for j in range(5):
-    i=int(wet[j]); rain=round(daily[i,j]); lo=round(mins[-len(CITIES),j]); hi=round(maxs[0,j])
-    phrases.append(f"{NAMES[j].capitalize()}-feira, na capital, entre {lo} e {hi} graus. Entre as cidades analisadas, {CITIES[i][0]} tem o maior acumulado previsto, de {rain} milímetros.")
-phrases.append(f"O maior acumulado entre os pontos analisados aparece na {NAMES[peak].lower()}-feira. Siga o perfil e digite o nome da sua cidade para a previsão atualizada.")
+    i=int(wet[j]); rr=cityhour[i,j]; cr=cap[j]
+    p=np.array([rr[l:z].sum() for _,l,z in periods])
+    cp=np.array([cr[l:z].sum() for _,l,z in periods])
+    q=int(np.argmax(p)); cq=int(np.argmax(cp)); l,z=periods[q][1:]
+    peakhr=l+int(np.argmax(rr[l:z]))
+    # Hourly values represent the preceding hour. Show a broad window, not a promise of timing.
+    rain=float(daily[i,j]); caprain=float(daily[0,j]); delta=round(maxs[0,j]-maxs[0,j-1]) if j else 0
+    capchange=caprain-float(daily[0,j-1]) if j else 0
+    trend=("SEMANA COMEÇA" if j==0 else f"ESQUENTA {delta}°" if delta>=2 else f"REFRESCA {abs(delta)}°" if delta<=-2 else "TEMPERATURA ESTÁVEL")
+    raintrend=("CHUVA NA CAPITAL" if j==0 else "MAIS CHUVA NO RIO" if capchange>=2 else "MENOS CHUVA NO RIO" if capchange<=-2 else "CHUVA PARECIDA NO RIO")
+    morning=float(ctemp[0,j,6:10].min())
+    tip="LEVE GUARDA-CHUVA" if caprain>=2 else "ROUPA LEVE E ÁGUA" if maxs[0,j]>=30 else "CASACO LEVE CEDO" if morning<=19 else "CONFIRA ANTES DE SAIR"
+    clothing="casaco leve cedo" if morning<=19 else "roupa leve e água" if maxs[0,j]>=30 else ""
+    if caprain>=2 and clothing: tip="GUARDA-CHUVA + "+("CASACO LEVE" if morning<=19 else "ROUPA LEVE")
+    bestp=min([1,2],key=lambda k:cp[k])
+    driest=periods[bestp][0] if cp[bestp]<=.5 and caprain>=1 else ""
+    notes.append(dict(i=i,p=p.tolist(),cp=cp.tolist(),q=q,cq=cq,peakhr=peakhr,rain=rain,caprain=caprain,delta=delta,trend=trend,raintrend=raintrend,tip=tip,clothing=clothing,driest=driest))
+phrases=[f"Vai esquentar ou chover? No Rio, as máximas vão de {round(min(maxs[0]))} a {round(max(maxs[0]))} graus nesta semana."]
+for j,n in enumerate(notes):
+    i=n["i"]; delta=n["delta"]
+    change=("começa com" if j==0 else "esquenta, chegando a" if delta>=2 else "refresca, com" if delta<=-2 else "segue com")
+    base=f"{dayname[j].capitalize()}, o Rio {change} {round(maxs[0,j])} graus."
+    # Explicit location for rainfall and advice. Keep voice short enough for the 9.6s scene.
+    captext=(f" Na capital, chuva mais provável à {periods[n['cq']][0]}." if n["caprain"]>=2 else " Na capital, pouca chuva prevista.")
+    # correct grammar and avoid calling modeled amount a probability
+    captext=captext.replace("chuva mais provável à manhã","mais chuva pela manhã").replace("chuva mais provável à madrugada","mais chuva de madrugada").replace("chuva mais provável à tarde","mais chuva à tarde").replace("chuva mais provável à noite","mais chuva à noite")
+    if n["caprain"]>=2: advice=" Leve guarda-chuva."
+    elif n["clothing"]: advice=" "+("Use casaco leve cedo." if n["clothing"].startswith("casaco") else "Use roupa leve e beba água.")
+    else: advice=""
+    phrases.append(base+captext+advice+f" {CITIES[i][0]}: {round(n['rain'])} milímetros no dia.")
+phrases.append(f"Na capital, {dayname[hot]} é mais quente e {dayname[best]} tem menos chuva prevista. Siga e comente sua cidade!")
+(OUT/"analise.json").write_text(json.dumps({"notes":notes,"phrases":phrases},ensure_ascii=False,indent=2))
 model=Kokoro(*garantir_modelo())
 voices=["pm_alex:0.82+pm_santa:0.18","pf_dora:0.85+af_heart:0.15"]
-bounds=[0,6,15.6,25.2,34.8,44.4,54,60]
+bounds=[0,5.5,15.1,24.7,34.3,43.9,53.5,60]
 aud=[]
 for i,txt in enumerate(phrases):
     v,sr=model.create(normalizar_horario_para_voz(txt),voice=estilo(model,voices[i%2]),speed=1.04 if i%2==0 else 1.02,lang="pt-br")
@@ -76,7 +116,7 @@ F="/usr/share/fonts/truetype/dejavu/DejaVuSans"
 def font(n,b=True):return ImageFont.truetype(F+("-Bold.ttf" if b else ".ttf"),n)
 fonts={n:font(n) for n in (22,25,28,30,34,38,42,48,52,58,66,76)}
 def txt(d,xy,s,n=30,fill="#edf5fb",anchor=None):d.text(xy,s,font=fonts[n],fill=fill,anchor=anchor,stroke_width=0)
-M=840; MW=1080; MH=1150
+M=840; MW=1080; MH=1190
 xx=np.linspace(-45,-40.7,320); yy=np.linspace(-20.8,-23.6,230); X,Y=np.meshgrid(xx,yy)
 G=np.array([(x,y) for y,x in grid])
 hour=np.array([r["hourly"]["precipitation"] for r in data[:len(grid)]],float)
@@ -110,7 +150,7 @@ def layer(h):
         cache[h]=rain_layer(h)
         if len(cache)>5:del cache[next(iter(cache))]
     return cache[h]
-cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t","60","-movflags","+faststart",str(OUT/"PREVISAO_RJ_SEMANA.mp4")]
+cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t","60","-movflags","+faststart",str(OUT/"PREVISAO_RJ_SEMANA_V2.mp4")]
 proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 rng=np.random.default_rng(27); particles=rng.random((85,2))
 for frame in range(60*FPS):
@@ -120,49 +160,83 @@ for frame in range(60*FPS):
     m=Image.blend(layer(h),layer(nxt),hourpos-h) if nxt!=h else layer(h)
     # Pan and zoom are deterministic and synchronize with voice scene.
     ci=int(wet[j]); cx,cy=proj(CITIES[ci][2],CITIES[ci][1])
-    z=1+(.40*math.sin(math.pi*frac)**2 if 1<=seg<=5 else 0)
-    cw=BW/z;ch=BH/z; a=(z-1)/.4
+    z=1+(.68*math.sin(math.pi*frac)**2 if 1<=seg<=5 else 0)
+    cw=BW/z;ch=BH/z; a=(z-1)/.68
     centerx=BW/2+(cx-BW/2)*a;centery=BH/2+(cy-BH/2)*a
     left=np.clip(centerx-cw/2,0,BW-cw);top=np.clip(centery-ch/2,0,BH-ch)
     m=m.crop((int(left),int(top),int(left+cw),int(top+ch))).resize((MW,MH),Image.Resampling.BILINEAR)
-    im=Image.new("RGB",(W,H),"#091824");im.paste(m,(0,266));d=ImageDraw.Draw(im)
-    d.rectangle((0,0,W,266),fill="#101f2d");txt(d,(54,55),"PREVISÃO RJ  /  SEMANA",42,"#81d9ef")
-    txt(d,(54,114),"07 A 11 DE DEZEMBRO",58)
-    txt(d,(54,190),("VISÃO GERAL" if seg==0 else "RESUMO SEMANAL" if seg==6 else f"{NAMES[j]}  •  {7+j:02d}/12  •  {h%24:02d}h"),38,"#ffdc85")
-    def screen(x,y):return ((x-left)/cw*MW,(y-top)/ch*MH+266)
+    im=Image.new("RGB",(W,H),"#091824");im.paste(m,(0,220));d=ImageDraw.Draw(im)
+    d.rectangle((0,0,W,220),fill="#101f2d");txt(d,(54,24),"PREVISÃO RJ  /  SEMANA",42,"#81d9ef")
+    txt(d,(54,78),"07 A 11 DE DEZEMBRO",58)
+    txt(d,(54,155),("VISÃO GERAL" if seg==0 else "RESUMO SEMANAL" if seg==6 else f"{NAMES[j]}  •  {7+j:02d}/12  •  {h%24:02d}h"),38,"#ffdc85")
+    def screen(x,y):return ((x-left)/cw*MW,(y-top)/ch*MH+220)
     # Partículas seguem vetor do ponto de grade mais próximo; não representam raios.
     for k,(px,py) in enumerate(particles):
         gi=min(len(grid)-1,int(py*9)*13+int(px*13));row=data[gi]["hourly"]
         sp=row["wind_speed_10m"][h] or 0; dr=math.radians((row["wind_direction_10m"][h] or 0)+180)
         vx=math.sin(dr);vy=-math.cos(dr); f=t*sp*.0006
-        x=((px+vx*f)%1)*MW;y=266+((py+vy*f)%1)*MH
+        x=((px+vx*f)%1)*MW;y=220+((py+vy*f)%1)*MH
         d.line((x,y,x+vx*19,y+vy*19),fill="#a8b9c1",width=2)
     for idx,(name,lat,lon) in enumerate(CITIES):
         x,y=screen(*proj(lon,lat))
         if 45<x<1030 and 295<y<1370:
             # draw a subset to avoid overlaps, keep wettest always.
             if idx not in [0,3,5,6,8,9,10,11,ci]:continue
+            if idx==ci and 1<=seg<=5 and notes[j]["rain"]>=1:
+                ring=15+8*(1+math.sin(t*5))
+                d.ellipse((x-ring,y-ring,x+ring,y+ring),outline="#ffd17c",width=3)
             d.ellipse((x-5,y-5,x+5,y+5),fill="#ffdb81" if idx==ci else "#f5f9ff")
             d.text((x+9,y-7),name,font=fonts[22],fill="#ffffff",stroke_width=3,stroke_fill="#11212f")
+    # Map annotation tied to the actual modeled peak; distinguish city and capital.
+    if 1<=seg<=5:
+        n=notes[j]
+        d.rounded_rectangle((35,248,1045,345),radius=19,fill="#142b39")
+        txt(d,(55,263),n["trend"]+"  |  "+n["raintrend"],30,"#ffdc85")
+        txt(d,(55,305),f'{CITIES[ci][0]}: {round(n["rain"])} mm/dia',25)
+        # Time strip with current forecast hour and broad rain period.
+        d.rounded_rectangle((35,1232,1045,1315),radius=17,fill="#112331")
+        for k,(_,lo,hi) in enumerate(periods):
+            x=51+k*250
+            active=lo<=h%24<hi
+            d.rounded_rectangle((x,1244,x+237,1303),radius=10,fill="#28657d" if active else "#203b4a")
+            txt(d,(x+118,1250),short[k],22,anchor="mt")
+            txt(d,(x+118,1277),f'{n["p"][k]:.1f} mm',22,"#b9e7f1",anchor="mt")
     d.rounded_rectangle((35,1324,1045,1400),radius=17,fill="#112331")
     txt(d,(55,1341),"CHUVA PREVISTA (mm/h)",25)
     for k,val in enumerate([.5,1,2,5,10,20]):
         x=410+k*98;co=tuple(int(q) for q in colors[np.where(levels==val)[0][0]])
         d.rectangle((x,1340,x+80,1357),fill=co);txt(d,(x+40,1363),str(val),22,anchor="mt")
-    d.rectangle((0,1416,W,H),fill="#101f2d")
-    txt(d,(54,1450),("BIRA" if seg%2==0 else "BIA")+"  •  PREVISÃO RJ",34,"#81d9ef")
+    d.rectangle((0,1410,W,H),fill="#101f2d")
+    txt(d,(42,1424),("BIRA" if seg%2==0 else "BIA")+"  •  CAPITAL DO RIO",28,"#81d9ef")
     if 1<=seg<=5:
-        txt(d,(54,1510),f"RIO   {round(mins[0,j])}° / {round(maxs[0,j])}°",58)
-        txt(d,(54,1595),f"{CITIES[ci][0]}: {round(daily[ci,j])} mm no dia",38,"#ffdc85")
+        n=notes[j]
+        txt(d,(42,1470),f'{round(mins[0,j])}° / {round(maxs[0,j])}°',58)
+        txt(d,(480,1478),f'{n["caprain"]:.1f} mm no dia',38,"#bde8ff")
+        txt(d,(42,1546),n["tip"],38,"#ffdc85")
+        if n["caprain"]>=2:
+            extra="Mais chuva: "+periods[n["cq"]][0]
+            if n["driest"]:extra+="  |  Menos chuva: "+n["driest"]
+        else:extra="Pouca chuva prevista na capital"
+        txt(d,(42,1603),extra,30)
     else:
-        txt(d,(54,1510),"5 DIAS DE PREVISÃO",58)
-        txt(d,(54,1595),"Siga e comente sua cidade",38,"#ffdc85")
+        txt(d,(42,1470),f"MAIS QUENTE: {NAMES[hot]}  {round(maxs[0,hot])}°",38,"#ffdc85")
+        txt(d,(42,1525),f"MENOS CHUVA NO RIO: {NAMES[best]}",34,"#bde8ff")
+        txt(d,(42,1580),f"PICO REGIONAL: {NAMES[peak]}  {round(daily.max(axis=0)[peak])} mm",30)
+    # Compact animated trend graph and temperatures; does not cover the map.
+    gx=[115+210*k for k in range(5)]
+    low=float(min(mins[0]))-1; high=float(max(maxs[0]))+1
+    gy=lambda v:1747-(v-low)/(high-low)*77
+    for series,col in [(maxs[0],"#ffca75"),(mins[0],"#77caed")]:
+        pts=[(gx[k],gy(series[k])) for k in range(5)]
+        count=5 if seg in (0,6) else j+1
+        if count>1:d.line(pts[:count],fill=col,width=4)
+        for k,(x,y) in enumerate(pts):
+            d.ellipse((x-5,y-5,x+5,y+5),fill=col if k<count else "#50616e")
+            if series is not None and k<count:txt(d,(x,y-23),f'{round(series[k])}°',22,col,anchor="mt")
     for k,n in enumerate(NAMES):
-        x=43+k*200;fill="#24748f" if k==j and 1<=seg<=5 else "#213541"
-        d.rounded_rectangle((x,1680,x+191,1788),radius=14,fill=fill)
-        txt(d,(x+95,1697),n,22,anchor="mt");txt(d,(x+95,1734),f"{round(maxs[0,k])}°",38,anchor="mt")
-    txt(d,(54,1820),"ECMWF via Open-Meteo  •  limites IBGE",25)
-    txt(d,(54,1860),"Previsão de modelo, não radar  |  consulte INMET",22,"#a9c2cf")
+        txt(d,(gx[k],1766),n[:3],22,"#81d9ef" if k==j and 1<=seg<=5 else "#dce9f0",anchor="mt")
+    txt(d,(42,1810),"ECMWF via Open-Meteo • limites IBGE",25)
+    txt(d,(42,1850),"Tendência sujeita a mudanças • consulte INMET",22,"#a9c2cf")
     if frame==420:im.save(OUT/"preview.png")
     proc.stdin.write(im.tobytes())
 proc.stdin.close()
