@@ -91,23 +91,20 @@ phrases.append(f"Na capital, {dayname[hot]} é mais quente e {dayname[best]} tem
 (OUT/"analise.json").write_text(json.dumps({"notes":notes,"phrases":phrases},ensure_ascii=False,indent=2))
 model=Kokoro(*garantir_modelo())
 voices=["pm_alex:0.82+pm_santa:0.18","pf_dora:0.85+af_heart:0.15"]
-bounds=[0,5.5,15.1,24.7,34.3,43.9,53.5,60]
+# A duração acompanha as vozes naturais; 60s é meta editorial, não limite.
+bounds=[0.0]
 aud=[]
 for i,txt in enumerate(phrases):
     v,sr=model.create(normalizar_horario_para_voz(txt),voice=estilo(model,voices[i%2]),speed=1.04 if i%2==0 else 1.02,lang="pt-br")
     v=resample_44100(np.asarray(v,dtype=np.float32),sr)
-    n=int(round((bounds[i+1]-bounds[i])*SR))
-    if len(v)>n-int(.15*SR):
-        raw=OUT/f"audio{i}.wav"; fit=OUT/f"fit{i}.wav"
-        with wave.open(str(raw),"wb") as w:
-            w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(v,-1,1)*30000).astype(np.int16).tobytes())
-        factor=len(v)/(n-int(.15*SR))
-        filters=[]
-        while factor>2: filters.append("atempo=2");factor/=2
-        filters.append(f"atempo={factor:.6f}")
-        subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(raw),"-af",",".join(filters),str(fit)],check=True)
-        with wave.open(str(fit),"rb") as w:v=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768
-    aud.append(np.pad(v[:n],(0,max(0,n-len(v)))))
+    # Respiro natural e tempo mínimo de leitura do mapa, sem cortar ou acelerar a fala.
+    frames=max(int(math.ceil((len(v)/SR+.35)*FPS)),int((4.5 if i in (0,len(phrases)-1) else 7)*FPS))
+    n=frames*(SR//FPS)
+    aud.append(np.pad(v,(0,n-len(v))))
+    bounds.append(bounds[-1]+frames/FPS)
+TOTAL_FRAMES=sum(len(v) for v in aud)//(SR//FPS)
+DURATION=TOTAL_FRAMES/FPS
+print(f"Duração natural: {DURATION:.2f}s (referência editorial: 60s)")
 with wave.open(str(OUT/"narracao.wav"),"wb") as w:
     w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(np.concatenate(aud),-1,1)*30000).astype(np.int16).tobytes())
 (OUT/"roteiro.txt").write_text("\n".join(phrases),encoding="utf-8")
@@ -151,10 +148,10 @@ def layer(h):
         cache[h]=rain_layer(h)
         if len(cache)>5:del cache[next(iter(cache))]
     return cache[h]
-cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t","60","-movflags","+faststart",str(VIDEO)]
+cmd=["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(OUT/"narracao.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-t",f"{DURATION:.6f}","-movflags","+faststart",str(VIDEO)]
 proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
 rng=np.random.default_rng(27); particles=rng.random((85,2))
-for frame in range(60*FPS):
+for frame in range(TOTAL_FRAMES):
     t=frame/FPS; seg=min(6,int(np.searchsorted(bounds,t,side="right")-1));j=max(0,min(4,seg-1)); frac=np.clip((t-bounds[seg])/(bounds[seg+1]-bounds[seg]),0,1)
     hourpos=j*24+min(23,frac*23) if 1<=seg<=5 else (0 if seg==0 else 119)
     h=int(hourpos); nxt=min(119,h+1)
@@ -244,7 +241,7 @@ proc.stdin.close()
 if proc.wait()!=0:raise RuntimeError("ffmpeg falhou")
 assert VIDEO.is_file() and VIDEO.stat().st_size>100000, f"Arquivo ausente ou incompleto: {VIDEO}"
 probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_type,width,height","-of","json",str(VIDEO)]))
-assert abs(float(probe["format"]["duration"])-60)<0.15, "Duração inválida"
+assert abs(float(probe["format"]["duration"])-DURATION)<0.15, "Duração inválida"
 assert any(x["codec_type"]=="video" and x["width"]==1080 and x["height"]==1920 for x in probe["streams"]), "Resolução inválida"
 assert any(x["codec_type"]=="audio" for x in probe["streams"]), "Áudio ausente"
 print(json.dumps({"video":str(VIDEO),"bytes":VIDEO.stat().st_size,"probe":probe},ensure_ascii=False))
