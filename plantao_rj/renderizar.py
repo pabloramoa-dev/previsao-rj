@@ -46,6 +46,8 @@ def consolidar(eventos, agora):
         if e.get("severidade") not in niveis or not e.get("url"):
             raise ValueError("Aviso oficial sem severidade ou fonte verificável")
         avisos.append(e)
+    maior=max(niveis[e["severidade"]] for e in avisos)
+    avisos=[e for e in avisos if niveis[e["severidade"]]==maior]
     cidades=sorted(filtrar_cidades([n for e in avisos for n in e["cidades"]]),key=normal)
     if not cidades: raise ValueError("Nenhum município elegível")
     avisos.sort(key=lambda e:(-niveis[e["severidade"]],e["tipo"],e["fim"],e["fonte"],str(e.get("aviso_id"))))
@@ -147,6 +149,9 @@ def roteiro(rel, e):
 def roteiro_consolidado(rel,e):
     from plantao_rj.coletar import normal, filtrar_cidades, SULFLU
     cidades=e["cidades"]
+    prioridade={normal(n):i for i,n in enumerate(["Rio de Janeiro","São Gonçalo","Duque de Caxias","Nova Iguaçu","Niterói","Belford Roxo","São João de Meriti","Petrópolis","Magé","Itaboraí","Cabo Frio","Maricá","Teresópolis","Campos dos Goytacazes"])}
+    principais=sorted(cidades,key=lambda n:(prioridade.get(normal(n),len(prioridade)),normal(n)))[:10]
+    narrados=set()
     nivel=NIVEIS[e["severidade"]]
     fonte=e["fonte"]
     ordem={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
@@ -171,6 +176,8 @@ def roteiro_consolidado(rel,e):
     for idx,((_,severidade),avisos) in enumerate(grupos):
         evento=avisos[0]["evento"].strip()
         nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
+        selecionados=[n for n in principais if n in nomes and n not in narrados]
+        narrados.update(selecionados)
         quantidade=len(nomes)
         grau=NIVEIS[severidade].split(" · ")[0]
         rotulo=("nível "+grau.lower()) if severidade!="Minor" else "aviso oficial"
@@ -180,17 +187,15 @@ def roteiro_consolidado(rel,e):
         validade=validade_fala(avisos)+"."
         complemento=("" if fonte_comum else " Fonte: "+fontes+".")+("" if validade_comum else " "+validade)
         destino=bia if idx%2==0 else bira
-        prefixo=("Atenção, Rio de Janeiro! " if idx==0 else "")+f"{evento.capitalize()}, {rotulo}"
+        prefixo=("Atenção, Rio de Janeiro! " if idx==0 else "")+evento.capitalize()+(f", {rotulo}" if not bia and not bira else "")
         tema=temas.get(avisos[0]["tipo"],"")
-        if quantidade<=10:
-            for i in range(0,quantidade,4):
-                parte=nomes[i:i+4]
+        if selecionados:
+            for i in range(0,len(selecionados),4):
+                parte=selecionados[i:i+4]
                 lista=", ".join(parte[:-1])+" e "+parte[-1] if len(parte)>1 else parte[0]
                 fala=(prefixo+": " if i==0 else "Em ")+lista+"."
-                if i+4>=quantidade: fala+=complemento
+                if i+4>=len(selecionados): fala+=complemento
                 add(destino,fala,evento," · ".join(parte),grau,tema)
-        else:
-            add(destino,prefixo+f", em {quantidade} municípios."+complemento,evento,f"{quantidade} municípios",grau,tema)
         detalhes.append(f"{evento} | {grau} | "+(", ".join(nomes) if quantidade<=10 else f"{quantidade} municípios")+f" | {fontes} | até {validade_precisa(fim)}"+(f" a {validade_precisa(ultimo)}" if fim!=ultimo else ""))
     # Fonte e validade comuns aparecem uma única vez; quando divergentes, cada
     # grupo mantém sua identificação. Não eliminar nenhum risco para cortar tempo.
@@ -312,7 +317,13 @@ def roteiro_painel(rel,e):
     if comentarios: chamada="Confira sua cidade na descrição e os avisos nos comentários."
     ultimo["fala"]=ultimo["fala"].replace("Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.",chamada+" Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.")
     ultimo["legenda"]=ultimo["fala"]
-    ultimo["dados"]["detalhe"]="Lista de municípios na descrição"
+    ultimo["fala"] += " Siga nosso perfil e envie para alguém da região."
+    ultimo["legenda"]=ultimo["fala"]
+    ultimo["dados"]["detalhe"]="O QUE FAZER: "+ultimo["fala"].split("Emergência:")[0].split("Fonte:")[-1].strip()
+    # Orientações e convite na legenda sem exceder o limite do Instagram.
+    orient="\nO que fazer: "+("Não atravesse áreas alagadas. " if any(a["tipo"] in {"chuva","inundacao","alagamento","enxurrada","temporal"} for a in e["avisos"]) else "")+("Procure abrigo seguro. " if any(a["tipo"] in {"vento","granizo","ciclone","tornado","temporal"} for a in e["avisos"]) else "")+"Siga as orientações oficiais. Sua cidade está na lista? Siga @previsaorj e envie para alguém da região."
+    if len(legenda+orient)<=2200: legenda+=orient
+    else: comentarios.append(orient.strip())
     ultimo["dados"]["extras_painel"]=[("EMERGÊNCIA","Defesa Civil 199 · Bombeiros 193")]
     return bia,bira,legenda,nivel,fonte,comentarios,lista
 
