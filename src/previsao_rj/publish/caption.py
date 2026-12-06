@@ -271,7 +271,7 @@ def _legenda_antiga(snapshot: dict) -> str:
             f"{HASHTAGS_PADRAO}")
 
 
-def build_caption(snapshot: dict, item: dict | None = None) -> str:
+def _build_caption_original(snapshot: dict, item: dict | None = None) -> str:
     """Legenda do Reel. Com `item`, o texto segue a pauta que foi renderizada.
 
     Se a pauta nao sustentar nenhuma linha com dado — coleta incompleta, por
@@ -304,3 +304,14 @@ def build_caption(snapshot: dict, item: dict | None = None) -> str:
               '',
               HASHTAGS.get(formato, HASHTAGS_PADRAO)]
     return '\n'.join(partes)
+
+
+def build_caption(snapshot: dict, item: dict | None = None) -> str:
+    legenda = _build_caption_original(snapshot, item)
+    chamada = "Qual é a sua cidade ou bairro? Comente para receber a previsão atualizada. Siga @previsaorj e compartilhe com alguém da região."
+    # Inserir antes das hashtags para preservar a marca e o limite Meta.
+    linhas = legenda.splitlines()
+    indice = next((i for i, linha in enumerate(linhas) if linha.startswith("#")), len(linhas))
+    linhas[indice:indice] = ["", chamada, ""]
+    resultado = "\n".join(linhas)
+    return resultado if len(resultado) <= 2200 else chamada + "\n\n" + legenda[:2198-len(chamada)]
