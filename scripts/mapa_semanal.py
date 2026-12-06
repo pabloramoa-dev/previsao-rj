@@ -30,7 +30,7 @@ def get(url,params=None):
 data=[]
 for i in range(0,len(points),25):
     chunk=points[i:i+25]
-    p=dict(latitude=",".join(str(y) for y,x in chunk),longitude=",".join(str(x) for y,x in chunk),hourly="precipitation,wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,wind_gusts_10m",daily="temperature_2m_min,temperature_2m_max,precipitation_sum",timezone="America/Sao_Paulo",start_date=DAYS[0],end_date=DAYS[-1],models="ecmwf_ifs025")
+    p=dict(latitude=",".join(str(y) for y,x in chunk),longitude=",".join(str(x) for y,x in chunk),hourly="precipitation,wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,wind_gusts_10m,cloud_cover",daily="temperature_2m_min,temperature_2m_max,precipitation_sum",timezone="America/Sao_Paulo",start_date=DAYS[0],end_date=DAYS[-1],models="ecmwf_ifs025")
     rows=get("https://api.open-meteo.com/v1/forecast",p)
     data.extend(rows if isinstance(rows,list) else [rows])
 assert len(data)==len(points)
@@ -57,7 +57,8 @@ wet=np.argmax(daily,axis=0); peak=int(np.argmax(daily.max(axis=0)))
 cityhour=np.array([r["hourly"]["precipitation"] for r in cities],float).reshape(len(CITIES),5,24)
 ctemp=np.array([r["hourly"]["temperature_2m"] for r in cities],float).reshape(len(CITIES),5,24)
 gust=np.array([r["hourly"]["wind_gusts_10m"] for r in cities],float).reshape(len(CITIES),5,24)
-assert np.isfinite(cityhour).all() and np.isfinite(ctemp).all()
+cloud=np.array([r["hourly"]["cloud_cover"] for r in cities],float).reshape(len(CITIES),5,24)
+assert np.isfinite(cityhour).all() and np.isfinite(ctemp).all() and np.isfinite(cloud).all()
 periods=[("madrugada",0,6),("manhã",6,12),("tarde",12,18),("noite",18,24)]
 short=["MADRUGADA","MANHÃ","TARDE","NOITE"]
 dayname=["segunda","terça","quarta","quinta","sexta"]
@@ -82,7 +83,9 @@ for j in range(5):
     if caprain>=2 and clothing: tip="GUARDA-CHUVA + "+("CASACO LEVE" if morning<=19 else "ROUPA LEVE")
     bestp=min([1,2],key=lambda k:cp[k])
     driest=periods[bestp][0] if cp[bestp]<=.5 and caprain>=1 else ""
-    notes.append(dict(i=i,p=p.tolist(),cp=cp.tolist(),q=q,cq=cq,peakhr=peakhr,rain=rain,caprain=caprain,delta=delta,trend=trend,raintrend=raintrend,tip=tip,clothing=clothing,driest=driest))
+    sunny=[h for h in range(7,18) if cloud[0,j,h]<=35 and cr[h]<.1]
+    sunperiod="pela manhã" if sum(h<12 for h in sunny)>=sum(h>=12 for h in sunny) else "à tarde"
+    notes.append(dict(sunperiod=sunperiod if len(sunny)>=3 else "",i=i,p=p.tolist(),cp=cp.tolist(),q=q,cq=cq,peakhr=peakhr,rain=rain,caprain=caprain,delta=delta,trend=trend,raintrend=raintrend,tip=tip,clothing=clothing,driest=driest))
 phrases=[f"Vai esquentar ou chover? No Rio, as máximas vão de {round(min(maxs[0]))} a {round(max(maxs[0]))} graus nesta semana."]
 for j,n in enumerate(notes):
     i=n["i"]; delta=n["delta"]
@@ -95,6 +98,7 @@ for j,n in enumerate(notes):
     if n["caprain"]>=2: advice=" Leve guarda-chuva."
     elif n["clothing"]: advice=" "+("Use casaco leve cedo." if n["clothing"].startswith("casaco") else "Use roupa leve e beba água.")
     else: advice=""
+    if n["sunperiod"]: captext+=" Sol "+n["sunperiod"]+"."
     phrases.append(base+captext+advice+f" {CITIES[i][0]}: {round(n['rain'])} milímetros no dia.")
 phrases.append(f"Na capital, {dayname[hot]} é mais quente e {dayname[best]} tem menos chuva prevista. Siga o perfil e digite o nome da sua cidade para receber a previsão atualizada!")
 (OUT/"analise.json").write_text(json.dumps({"notes":notes,"phrases":phrases},ensure_ascii=False,indent=2))
@@ -123,6 +127,36 @@ F="/usr/share/fonts/truetype/dejavu/DejaVuSans"
 def font(n,b=True):return ImageFont.truetype(F+("-Bold.ttf" if b else ".ttf"),n)
 fonts={n:font(n) for n in (22,25,28,30,34,38,42,48,52,58,66,76)}
 def txt(d,xy,s,n=30,fill="#edf5fb",anchor=None):d.text(xy,s,font=fonts[n],fill=fill,anchor=anchor,stroke_width=0)
+# Pictograms drawn as vectors, with a subtle animated pulse; no external asset.
+def pictogram(d,x,y,kind,t):
+    d.rounded_rectangle((x-49,y-49,x+49,y+49),radius=20,fill="#183344",outline="#456678",width=2)
+    if kind=="sol":
+        r=17+1.5*math.sin(t*3)
+        d.ellipse((x-r,y-r,x+r,y+r),fill="#ffd365")
+        for k in range(8):
+            a=k*math.pi/4+t*.2
+            d.line((x+24*math.cos(a),y+24*math.sin(a),x+34*math.cos(a),y+34*math.sin(a)),fill="#ffd365",width=4)
+    elif kind=="chuva":
+        for dx,dy,rr in [(-20,-8,12),(0,-17,19),(21,-6,13)]:
+            d.ellipse((x+dx-rr,y+dy-rr,x+dx+rr,y+dy+rr),fill="#d4e7f1")
+        d.rounded_rectangle((x-32,y-10,x+33,y+9),radius=8,fill="#d4e7f1")
+        for k in range(3):
+            dy=(t*25+k*5)%10
+            d.line((x-19+k*19,y+16+dy,x-24+k*19,y+28+dy),fill="#61d3ff",width=5)
+    elif kind in ("quente","frio"):
+        col="#ffb65f" if kind=="quente" else "#7cdbff"
+        d.rounded_rectangle((x-24,y-31,x-8,y+20),radius=8,outline="#edf5fb",width=3)
+        d.ellipse((x-28,y+12,x-4,y+36),fill=col)
+        dy= -22+int(4*math.sin(t*3)) if kind=="quente" else 5+int(3*math.sin(t*3))
+        d.line((x-16,y+20,x-16,y+dy),fill=col,width=7)
+        sign=-1 if kind=="quente" else 1
+        d.line((x+20,y-22,x+20,y+22),fill=col,width=6)
+        end=y+sign*22
+        d.line((x+7,end-sign*13,x+20,end,x+33,end-sign*13),fill=col,width=5)
+    else:
+        for dx,dy,rr in [(-20,-2,12),(0,-13,19),(21,0,13)]:
+            d.ellipse((x+dx-rr,y+dy-rr,x+dx+rr,y+dy+rr),fill="#c0d5e0")
+        d.rounded_rectangle((x-32,y-5,x+33,y+15),radius=8,fill="#c0d5e0")
 M=840; MW=1080; MH=1190
 xx=np.linspace(-45,-40.7,320); yy=np.linspace(-20.8,-23.6,230); X,Y=np.meshgrid(xx,yy)
 G=np.array([(x,y) for y,x in grid])
@@ -200,6 +234,16 @@ for frame in range(TOTAL_FRAMES):
         d.rounded_rectangle((35,248,1045,345),radius=19,fill="#142b39")
         txt(d,(55,263),n["trend"]+"  |  "+n["raintrend"],30,"#ffdc85")
         txt(d,(55,305),f'{CITIES[ci][0]}: {round(n["rain"])} mm/dia',25)
+        # Weather at the capital in the map's current hour, with separate thermal trend.
+        hh=h%24
+        condition="chuva" if cap[j,hh]>=.2 else "sol" if 7<=hh<18 and cloud[0,j,hh]<=35 else "nuvem"
+        # Do not imply sun at night or confuse warming with clear sky.
+        if condition=="chuva" or 7<=hh<18:
+            pictogram(d,977,405,condition,t)
+            txt(d,(977,465),{"chuva":"CHUVA","sol":"SOL","nuvem":"NUVENS"}[condition],22,anchor="mt")
+        if n["delta"]>=2 or n["delta"]<=-2:
+            pictogram(d,860,405,"quente" if n["delta"]>=2 else "frio",t)
+            txt(d,(860,465),"AQUECE" if n["delta"]>=2 else "REFRESCA",22,anchor="mt")
         # Time strip with current forecast hour and broad rain period.
         d.rounded_rectangle((35,1232,1045,1315),radius=17,fill="#112331")
         for k,(_,lo,hi) in enumerate(periods):
