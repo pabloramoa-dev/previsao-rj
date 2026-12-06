@@ -51,7 +51,11 @@ class Recorte(unittest.TestCase):
         self.assertEqual(set(e["cidades"]), {"Niterói", "Cabo Frio"})
         self.assertEqual({aviso["severidade"] for aviso in e["avisos"]}, {"Extreme"})
         self.assertFalse(any("chuvas intensas" in q.lower() or "nível amarelo" in q.lower() for q in falas))
-        self.assertTrue(all(n not in " ".join(falas) for n in nomes if n not in e["cidades"]))
+        # A saudação ao estado não identifica um município sob alerta.
+        texto=" ".join(falas).replace("Atenção, Rio de Janeiro! ", "", 1)
+        self.assertTrue(all(n not in texto for n in nomes if n not in e["cidades"]))
+        cidades_cards={n for q in x+y if q["dados"].get("grau_alerta") for n in q["dados"]["detalhe"].split(" · ")}
+        self.assertEqual(cidades_cards, set(e["cidades"]))
         self.assertNotIn("%", str([x,y,l]))
         self.assertNotIn("por cento",str([x,y,l]).lower())
         self.assertNotIn("recorte",str([x,y,l]).lower())
@@ -69,7 +73,10 @@ class Recorte(unittest.TestCase):
         # Com onze municípios na maior gravidade, narrar exatamente dez prioritários.
         grande=consolidar([a],datetime.fromisoformat("2026-11-29T23:00:00-03:00"))
         gx,gy,gl,_,_=roteiro({},grande)
-        narracao=" ".join(q["fala"] for q in gx+gy)
+        narracao=" ".join(q["fala"] for q in gx+gy).replace("Atenção, Rio de Janeiro! ", "", 1)
+        cidades_cards={n for q in gx+gy if q["dados"].get("grau_alerta") for n in q["dados"]["detalhe"].split(" · ")}
+        self.assertEqual(len(cidades_cards),10)
+        self.assertTrue(cidades_cards <= set(nomes))
         self.assertEqual(sum(n in narracao for n in nomes),10)
         self.assertIn("Rio de Janeiro",narracao)
         self.assertIn("Niterói",narracao)
