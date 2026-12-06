@@ -85,3 +85,12 @@ def test_card_de_seguir_e_da_conta_do_rio():
 def test_palavras_dentro_da_fala():
     ws = tempos_das_palavras('Amanhã, o tempo no Rio fica assim.', 1.0, 3.0)
     assert ws[0]['s'] == 1.0 and ws[-1]['e'] <= 3.0 + 1e-6
+
+
+def test_ticker_renderizado_usa_transform_linear():
+    html = compor(pacote())
+    tween = next(l for l in html.splitlines() if "tl.fromTo(trilho," in l)
+    assert "x: 0" in tween and "x: -tickerDistancia" in tween
+    assert "left:" not in tween and "snap:" not in tween
+    assert 'ease: "none"' in tween
+    assert "tickerMaxPxPorSegundo = 30" in html

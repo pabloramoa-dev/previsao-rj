@@ -12,6 +12,17 @@ hf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hf)
 
 class HyperFramesTests(unittest.TestCase):
+    def test_ticker_usa_transform_sem_animar_layout(self):
+        # Executa também no CI enxuto, sem as dependências de render.
+        compositor = (ROOT / "hyperframes/compor.py").read_text(encoding="utf-8")
+        tween = next(l for l in compositor.splitlines() if "tl.fromTo(trilho," in l)
+        self.assertIn("x: 0", tween)
+        self.assertIn("x: -tickerDistancia", tween)
+        self.assertIn('ease: "none"', tween)
+        self.assertNotIn("left:", tween)
+        self.assertNotIn("snap:", tween)
+        self.assertIn("tickerMaxPxPorSegundo = 30", compositor)
+
     def test_invalid_times_rejected(self):
         for duration, cuts in [(0, []), (math.nan, []), (2, [-1]), (2, [2]), (2, [math.inf])]:
             with self.assertRaises(ValueError):
