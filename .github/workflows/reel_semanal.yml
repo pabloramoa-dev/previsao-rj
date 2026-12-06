@@ -1,0 +1,145 @@
+name: O Tempo da Semana — Previsão RJ
+on:
+  schedule:
+    - cron: '35 21 * * 0'
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar no Instagram? Desmarcado = somente teste'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/mapa_semanal.py'
+      - '.github/workflows/reel_semanal.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previsao-rj-semanal
+  cancel-in-progress: false
+
+jobs:
+  semanal:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      PUBLICAR: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publicar == true) }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verificar semana e janela de publicação
+        id: gate
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime, os, json
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          now=datetime.datetime.now(ZoneInfo("America/Sao_Paulo"))
+          week=(now.date()+datetime.timedelta(days=(7-now.weekday())%7)).isoformat()
+          f=Path("data/semanal_publicacoes.json")
+          items=json.loads(f.read_text()) if f.exists() else []
+          old=next((x for x in items if x.get("dedupe_key")=="semanal-"+week),{})
+          publish=os.environ["PUBLICAR"]=="true"
+          if publish and (now.weekday()!=6 or now.hour>=23):
+              raise SystemExit("Publicação semanal permitida apenas no domingo antes das 23h")
+          if publish and old.get("status") in ("unknown","publishing"):
+              raise SystemExit("Publicação anterior incerta: conferir a Meta antes de repetir")
+          skip=publish and old.get("status")=="published"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as o:
+              o.write(f"skip={str(skip).lower()}\nweek={week}\n")
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          python-version: '3.12'
+      - name: Dependências
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng fonts-dejavu-core
+          pip install numpy scipy pillow requests kokoro-onnx soundfile
+      - name: Gerar previsão semanal real
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python -m scripts.mapa_semanal
+          test "$(cat output/weekly/week.txt)" = "${{ steps.gate.outputs.week }}"
+          ffmpeg -y -v error -ss 1 -i output/weekly/REEL.mp4 -frames:v 1 -q:v 2 output/weekly/CAPA.jpg
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          name: previsao-rj-semanal-${{ steps.gate.outputs.week }}
+          path: output/weekly/
+          retention-days: 7
+      - name: Aguardar 19h de Brasília
+        if: steps.gate.outputs.skip != 'true' && env.PUBLICAR == 'true' && github.event_name == 'schedule'
+        run: python -m scripts.aguardar_horario publicar --alvo 19:00
+      - name: Verificar conta e preparar fila semanal
+        if: steps.gate.outputs.skip != 'true' && env.PUBLICAR == 'true'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
+          EXPECTED_IG_USERNAME: previsaorj
+          WEEK: ${{ steps.gate.outputs.week }}
+        run: |
+          python - <<'PY'
+          import os, datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from src.previsao_rj.publish import state
+          from src.previsao_rj.publish.instagram import verify_destination, already_published_caption
+          now=datetime.datetime.now(ZoneInfo("America/Sao_Paulo"))
+          if now.weekday()!=6 or now.hour>=23: raise SystemExit("Janela de publicação encerrada")
+          verify_destination()
+          cap=Path("output/weekly/LEGENDA.txt").read_text()
+          if already_published_caption(cap): raise SystemExit("Duplicata bloqueada pela Meta")
+          p=Path("data/semanal_publicacoes.json"); items=state.load(p)
+          key="semanal-"+os.environ["WEEK"]
+          old=state.find(items,key)
+          if old and old.get("status")!="ready": raise SystemExit("Estado não publicável")
+          if old is None:
+              items.append(dict(dedupe_key=key,status="ready",format="mapa_semanal",expires_at=now.replace(hour=23,minute=0,second=0,microsecond=0).isoformat()))
+              state.save(p,items)
+          PY
+      - name: Hospedar MP4 temporariamente
+        if: steps.gate.outputs.skip != 'true' && env.PUBLICAR == 'true'
+        id: media
+        run: |
+          test "$(gh repo view "${{ github.repository }}" --json visibility -q .visibility)" = PUBLIC
+          TAG="reel-semanal-${{ github.run_id }}-${{ github.run_attempt }}"
+          gh release create "$TAG" output/weekly/REEL.mp4 output/weekly/CAPA.jpg output/weekly/LEGENDA.txt --title "$TAG" --notes "Boletim semanal @previsaorj"
+          echo "url=https://github.com/${{ github.repository }}/releases/download/$TAG/REEL.mp4" >> "$GITHUB_OUTPUT"
+          echo "capa=https://github.com/${{ github.repository }}/releases/download/$TAG/CAPA.jpg" >> "$GITHUB_OUTPUT"
+      - name: Publicar Reel semanal
+        if: steps.gate.outputs.skip != 'true' && env.PUBLICAR == 'true'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
+          EXPECTED_IG_USERNAME: previsaorj
+          PREVISAO_RJ_CAPA_URL: ${{ steps.media.outputs.capa }}
+        run: |
+          python -m src.previsao_rj.publish.cli --video-url "${{ steps.media.outputs.url }}" --caption-file output/weekly/LEGENDA.txt --queue data/semanal_publicacoes.json --dedupe-key "semanal-${{ steps.gate.outputs.week }}" --publish
+      - name: Persistir estado semanal
+        if: always() && env.PUBLICAR == 'true' && steps.gate.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          test -f data/semanal_publicacoes.json || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/semanal_publicacoes.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Estado do boletim semanal ${{ steps.gate.outputs.week }}"
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
