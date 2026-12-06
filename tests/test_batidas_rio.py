@@ -103,7 +103,7 @@ def test_temperatura_uniforme_nao_vira_gancho_de_contraste(snapshot):
 @pytest.mark.parametrize('formato', ['rio_antes_de_sair', 'amanha_no_rio'])
 def test_convite_fixo_cidade_ou_bairro_no_encerramento(snapshot, formato):
     beats = prepare(snapshot, formato)['beats']
-    esperado = 'Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.'
+    esperado = 'Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.'
     assert beats[-1]['tipo'] == 'cta'
     assert beats[-1]['fala'] == esperado
     assert sum(b['fala'] == esperado for b in beats) == 1

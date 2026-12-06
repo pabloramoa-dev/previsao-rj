@@ -247,4 +247,4 @@ def test_rodizio_de_retencao_e_convite_fixo():
         ganchos.add(fala)
         ctas.add(engajamento_rotativo(alvo, quando, canal='teste'))
     assert len(ganchos) >= 12
-    assert ctas == {'Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.'}
+    assert ctas == {'Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.'}
