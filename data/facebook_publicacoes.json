@@ -76,6 +76,16 @@
     "video_id": "1738806824533052",
     "video_url": "https://github.com/pabloramoa-dev/previsao-rj/releases/download/reel-noite-47564298075/REEL.mp4"
   },
+  "pabloramoa-dev/previsao-rj|facebook|1370804469458991|reel|3cf8a81e85fb4ca2ebc4d6cdfd6e8b9ee3d7d466dd0fe6f15a6728d08cd66797": {
+    "attempts": 1,
+    "caption_sha": "61ab9e29ab798f69",
+    "error": "confirmação: ID/PARÂMETRO: HTTP 400 code=100 sub=33 GraphMethodException: Unsupported get request. Object with ID '1028796630299336' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api",
+    "page": "Previsão RJ",
+    "status": "unknown",
+    "updated_at": "2026-12-08T07:35:19-03:00",
+    "video_id": "1028796630299336",
+    "video_url": "https://github.com/pabloramoa-dev/previsao-rj/releases/download/reel-48017819540/REEL.mp4"
+  },
   "pabloramoa-dev/previsao-rj|facebook|1370804469458991|reel|4e33713ac43af507f94069c15791eff734e0b07034459216767e01fe3f21cbb0": {
     "attempts": 1,
     "caption_sha": "07ae1826a71c90f7",
