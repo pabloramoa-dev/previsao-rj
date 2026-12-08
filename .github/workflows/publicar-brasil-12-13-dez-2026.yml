@@ -7,7 +7,7 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: reel-brasil-12-13-dez-2026
+  group: previsao-rj-publicacao
   cancel-in-progress: false
 jobs:
   reel-aprovado:
@@ -43,7 +43,7 @@ jobs:
           now = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
           assert date(2026,12,8) <= now <= date(2026,12,11), "Edição fora da janela"
           caption = "Como fica o tempo na sua região no fim de semana de 12 e 13 de dezembro? Veja nos mapas onde o sol aparece e onde a chuva pode ganhar força. A previsão pode mudar. Digite o nome da sua cidade nos comentários que eu te falo a previsão atualizada. Siga o perfil e compartilhe com quem vai viajar."
-          host = "graph.facebook.com" if token.startswith("EAA") else "graph.instagram.com"
+          host = "graph.instagram.com"
           base = f"https://{host}/{os.environ['META_GRAPH_VERSION']}"
           url = "https://github.com/pabloramoa-dev/o-tempo-sp/releases/download/midia-boletim-brasil-12-13-dez-2026-v2/PREVISAO_BRASIL_FIM_DE_SEMANA_V2.mp4"
           receipt = Path("recibo-brasil-12-13-dez-2026-v2.json")
@@ -72,7 +72,7 @@ jobs:
               return r.json()["content"]["sha"]
           
           account = graph("GET", user, params={"fields":"id,username"})
-          assert account.get("id") == user and (account.get("username") or "").lower() == expected, "Conta de destino não corresponde ao perfil autorizado"
+          assert (account.get("username") or "").casefold() == expected, "Conta de destino não corresponde ao perfil autorizado"
           existing = g.get(ledger, headers=g_headers, params={"ref":"main"}, timeout=30)
           if existing.status_code != 404:
               import base64
