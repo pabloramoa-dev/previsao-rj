@@ -86189,7 +86189,7 @@
     "created_at": "2026-12-09T05:20:14.521557-03:00",
     "expires_at": "2026-12-09T07:20:14-03:00",
     "vetoes": [],
-    "status": "ready",
+    "status": "expired",
     "confidence": 52.5,
     "language": "forecast"
   },
@@ -86237,7 +86237,7 @@
     "vetoes": [
       "balneabilidade_oficial_indisponivel"
     ],
-    "status": "blocked",
+    "status": "expired",
     "confidence": 52.5,
     "language": "forecast"
   },
@@ -86364,7 +86364,7 @@
     "created_at": "2026-12-09T05:20:14.521557-03:00",
     "expires_at": "2026-12-09T07:20:14-03:00",
     "vetoes": [],
-    "status": "ready",
+    "status": "expired",
     "confidence": 52.5,
     "language": "forecast"
   },
@@ -86520,7 +86520,7 @@
     "created_at": "2026-12-09T05:20:14.521557-03:00",
     "expires_at": "2026-12-09T07:20:14-03:00",
     "vetoes": [],
-    "status": "ready",
+    "status": "expired",
     "confidence": 52.5,
     "language": "forecast"
   },
@@ -86674,8 +86674,910 @@
     "created_at": "2026-12-09T05:20:14.521557-03:00",
     "expires_at": "2026-12-09T07:20:14-03:00",
     "vetoes": [],
-    "status": "ready",
+    "status": "expired",
     "confidence": 52.5,
     "language": "forecast"
+  },
+  {
+    "format": "fim_de_semana",
+    "topic": "fim_de_semana",
+    "location_ids": [
+      "araruama",
+      "armacao_dos_buzios",
+      "arraial_do_cabo",
+      "barra_da_tijuca",
+      "cabo_frio",
+      "campo_grande",
+      "casimiro_de_abreu",
+      "centro_rio",
+      "copacabana",
+      "duque_de_caxias",
+      "icarai",
+      "iguaba_grande",
+      "madureira",
+      "marica",
+      "meier",
+      "nova_iguacu",
+      "rio_das_ostras",
+      "sao_goncalo",
+      "sao_pedro_da_aldeia",
+      "saquarema",
+      "tijuca"
+    ],
+    "facts": {
+      "araruama": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "armacao_dos_buzios": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "arraial_do_cabo": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "barra_da_tijuca": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "cabo_frio": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "campo_grande": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 32
+      },
+      "casimiro_de_abreu": {
+        "max_c": 30,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "centro_rio": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "copacabana": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "duque_de_caxias": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "icarai": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 34
+      },
+      "iguaba_grande": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "madureira": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "marica": {
+        "max_c": 30,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 45
+      },
+      "meier": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "nova_iguacu": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "rio_das_ostras": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "sao_goncalo": {
+        "max_c": 31,
+        "rain_probability_pct": 5,
+        "wind_gust_max_kmh": 34
+      },
+      "sao_pedro_da_aldeia": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "saquarema": {
+        "max_c": 29,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 39
+      },
+      "tijuca": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      }
+    },
+    "parts": {
+      "utility": 4,
+      "urgency": 3,
+      "contrast": 3,
+      "shareability": 5,
+      "novelty": 5
+    },
+    "extra": {
+      "dates": [
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "forecast": {
+        "2026-12-12": [
+          {
+            "id": "araruama",
+            "max_c": 30,
+            "rain_probability_pct": 25,
+            "wind_gust_max_kmh": 25
+          },
+          {
+            "id": "armacao_dos_buzios",
+            "max_c": 33,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 18
+          },
+          {
+            "id": "arraial_do_cabo",
+            "max_c": 32,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 23
+          },
+          {
+            "id": "barra_da_tijuca",
+            "max_c": 32,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "cabo_frio",
+            "max_c": 32,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 23
+          },
+          {
+            "id": "campo_grande",
+            "max_c": 32,
+            "rain_probability_pct": 45,
+            "wind_gust_max_kmh": 28
+          },
+          {
+            "id": "casimiro_de_abreu",
+            "max_c": 34,
+            "rain_probability_pct": 49,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "centro_rio",
+            "max_c": 36,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "copacabana",
+            "max_c": 32,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "duque_de_caxias",
+            "max_c": 35,
+            "rain_probability_pct": 52,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "icarai",
+            "max_c": 33,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "iguaba_grande",
+            "max_c": 31,
+            "rain_probability_pct": 25,
+            "wind_gust_max_kmh": 28
+          },
+          {
+            "id": "madureira",
+            "max_c": 35,
+            "rain_probability_pct": 55,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "marica",
+            "max_c": 33,
+            "rain_probability_pct": 38,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "meier",
+            "max_c": 35,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "nova_iguacu",
+            "max_c": 36,
+            "rain_probability_pct": 52,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "rio_das_ostras",
+            "max_c": 36,
+            "rain_probability_pct": 38,
+            "wind_gust_max_kmh": 18
+          },
+          {
+            "id": "sao_goncalo",
+            "max_c": 33,
+            "rain_probability_pct": 49,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "sao_pedro_da_aldeia",
+            "max_c": 32,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 23
+          },
+          {
+            "id": "saquarema",
+            "max_c": 32,
+            "rain_probability_pct": 33,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "tijuca",
+            "max_c": 35,
+            "rain_probability_pct": 48,
+            "wind_gust_max_kmh": 27
+          }
+        ],
+        "2026-12-13": [
+          {
+            "id": "araruama",
+            "max_c": 28,
+            "rain_probability_pct": 20,
+            "wind_gust_max_kmh": 31
+          },
+          {
+            "id": "armacao_dos_buzios",
+            "max_c": 29,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "arraial_do_cabo",
+            "max_c": 29,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "barra_da_tijuca",
+            "max_c": 30,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "cabo_frio",
+            "max_c": 29,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "campo_grande",
+            "max_c": 29,
+            "rain_probability_pct": 34,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "casimiro_de_abreu",
+            "max_c": 31,
+            "rain_probability_pct": 50,
+            "wind_gust_max_kmh": 25
+          },
+          {
+            "id": "centro_rio",
+            "max_c": 32,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "copacabana",
+            "max_c": 30,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "duque_de_caxias",
+            "max_c": 32,
+            "rain_probability_pct": 59,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "icarai",
+            "max_c": 30,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "iguaba_grande",
+            "max_c": 29,
+            "rain_probability_pct": 20,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "madureira",
+            "max_c": 32,
+            "rain_probability_pct": 45,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "marica",
+            "max_c": 30,
+            "rain_probability_pct": 34,
+            "wind_gust_max_kmh": 35
+          },
+          {
+            "id": "meier",
+            "max_c": 32,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "nova_iguacu",
+            "max_c": 33,
+            "rain_probability_pct": 59,
+            "wind_gust_max_kmh": 29
+          },
+          {
+            "id": "rio_das_ostras",
+            "max_c": 29,
+            "rain_probability_pct": 33,
+            "wind_gust_max_kmh": 26
+          },
+          {
+            "id": "sao_goncalo",
+            "max_c": 30,
+            "rain_probability_pct": 56,
+            "wind_gust_max_kmh": 32
+          },
+          {
+            "id": "sao_pedro_da_aldeia",
+            "max_c": 29,
+            "rain_probability_pct": 10,
+            "wind_gust_max_kmh": 27
+          },
+          {
+            "id": "saquarema",
+            "max_c": 29,
+            "rain_probability_pct": 43,
+            "wind_gust_max_kmh": 34
+          },
+          {
+            "id": "tijuca",
+            "max_c": 32,
+            "rain_probability_pct": 36,
+            "wind_gust_max_kmh": 32
+          }
+        ]
+      }
+    },
+    "total": 20,
+    "classification": "story",
+    "turno": "manha",
+    "character": "bira",
+    "hook_key": "8e1291077fb14f11ab5b",
+    "dedupe_key": "47521294c53f4605501259a45f10cec48094e38b3e8f46c11922fda4c243fb7e",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [],
+    "status": "ready",
+    "confidence": 41.6,
+    "language": "probabilistic"
+  },
+  {
+    "format": "vai_dar_praia",
+    "topic": "praia",
+    "location_ids": [
+      "barra_da_tijuca",
+      "copacabana",
+      "icarai"
+    ],
+    "facts": {
+      "barra_da_tijuca": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "copacabana": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "icarai": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 34
+      }
+    },
+    "parts": {
+      "utility": 4,
+      "urgency": 3,
+      "contrast": 3,
+      "shareability": 5,
+      "novelty": 5
+    },
+    "extra": {},
+    "total": 20,
+    "classification": "story",
+    "turno": "manha",
+    "character": "bira",
+    "hook_key": "83af244e510d47efd9c6",
+    "dedupe_key": "66956e623742ca5fce61f60687d6e8e21b6ef1c026a61d9c93a9dec7f3a3a565",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [
+      "balneabilidade_oficial_indisponivel"
+    ],
+    "status": "blocked",
+    "confidence": 41.6,
+    "language": "probabilistic"
+  },
+  {
+    "format": "chove_onde",
+    "topic": "temperatura",
+    "location_ids": [
+      "armacao_dos_buzios",
+      "icarai"
+    ],
+    "facts": {
+      "armacao_dos_buzios": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "icarai": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 34
+      }
+    },
+    "parts": {
+      "utility": 5,
+      "urgency": 2,
+      "contrast": 3,
+      "shareability": 3,
+      "novelty": 5
+    },
+    "extra": {
+      "contrast": {
+        "spread": 4.0,
+        "threshold": 4,
+        "relevant": true,
+        "crosses_gust_threshold": false,
+        "low": {
+          "id": "armacao_dos_buzios",
+          "name": "Armação dos Búzios",
+          "value": 27.0
+        },
+        "high": {
+          "id": "icarai",
+          "name": "Icaraí",
+          "value": 31.0
+        },
+        "available_locations": 21
+      }
+    },
+    "total": 18,
+    "classification": "story",
+    "turno": "manha",
+    "character": "bira",
+    "hook_key": "9a24dcd3361bace1487d",
+    "dedupe_key": "4b74e53b4ebd56af4d598dc738e8efc174e308e1021ce9d5071407bce98aafc7",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [],
+    "status": "ready",
+    "confidence": 41.6,
+    "language": "probabilistic"
+  },
+  {
+    "format": "chove_onde",
+    "topic": "vento",
+    "location_ids": [
+      "armacao_dos_buzios",
+      "marica"
+    ],
+    "facts": {
+      "armacao_dos_buzios": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "marica": {
+        "max_c": 30,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 45
+      }
+    },
+    "parts": {
+      "utility": 5,
+      "urgency": 4,
+      "contrast": 3,
+      "shareability": 3,
+      "novelty": 3
+    },
+    "extra": {
+      "contrast": {
+        "spread": 15.0,
+        "threshold": 15,
+        "relevant": true,
+        "crosses_gust_threshold": true,
+        "low": {
+          "id": "armacao_dos_buzios",
+          "name": "Armação dos Búzios",
+          "value": 30.0
+        },
+        "high": {
+          "id": "marica",
+          "name": "Maricá",
+          "value": 45.0
+        },
+        "available_locations": 21
+      }
+    },
+    "total": 18,
+    "classification": "story",
+    "turno": "manha",
+    "character": "bira",
+    "hook_key": "37e66555a9da0c3e118d",
+    "dedupe_key": "ae6e3acd1652f560ca92a72836c0f9fed70c3be1f688bf1321515be9aa160a9a",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [],
+    "status": "ready",
+    "confidence": 41.6,
+    "language": "probabilistic"
+  },
+  {
+    "format": "amanha_no_rio",
+    "topic": "amanha",
+    "location_ids": [
+      "araruama",
+      "armacao_dos_buzios",
+      "arraial_do_cabo",
+      "barra_da_tijuca",
+      "cabo_frio",
+      "campo_grande",
+      "casimiro_de_abreu",
+      "centro_rio",
+      "copacabana",
+      "duque_de_caxias",
+      "icarai",
+      "iguaba_grande",
+      "madureira",
+      "marica",
+      "meier",
+      "nova_iguacu",
+      "rio_das_ostras",
+      "sao_goncalo",
+      "sao_pedro_da_aldeia",
+      "saquarema",
+      "tijuca"
+    ],
+    "facts": {
+      "araruama": {
+        "max_c": 32,
+        "rain_probability_pct": 15,
+        "wind_gust_max_kmh": 31
+      },
+      "armacao_dos_buzios": {
+        "max_c": 30,
+        "rain_probability_pct": 10,
+        "wind_gust_max_kmh": 37
+      },
+      "arraial_do_cabo": {
+        "max_c": 30,
+        "rain_probability_pct": 10,
+        "wind_gust_max_kmh": 39
+      },
+      "barra_da_tijuca": {
+        "max_c": 36,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 27
+      },
+      "cabo_frio": {
+        "max_c": 30,
+        "rain_probability_pct": 10,
+        "wind_gust_max_kmh": 39
+      },
+      "campo_grande": {
+        "max_c": 36,
+        "rain_probability_pct": 35,
+        "wind_gust_max_kmh": 35
+      },
+      "casimiro_de_abreu": {
+        "max_c": 36,
+        "rain_probability_pct": 10,
+        "wind_gust_max_kmh": 30
+      },
+      "centro_rio": {
+        "max_c": 36,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 27
+      },
+      "copacabana": {
+        "max_c": 36,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 27
+      },
+      "duque_de_caxias": {
+        "max_c": 36,
+        "rain_probability_pct": 38,
+        "wind_gust_max_kmh": 27
+      },
+      "icarai": {
+        "max_c": 35,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 20
+      },
+      "iguaba_grande": {
+        "max_c": 32,
+        "rain_probability_pct": 15,
+        "wind_gust_max_kmh": 32
+      },
+      "madureira": {
+        "max_c": 36,
+        "rain_probability_pct": 43,
+        "wind_gust_max_kmh": 27
+      },
+      "marica": {
+        "max_c": 35,
+        "rain_probability_pct": 25,
+        "wind_gust_max_kmh": 37
+      },
+      "meier": {
+        "max_c": 36,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 27
+      },
+      "nova_iguacu": {
+        "max_c": 37,
+        "rain_probability_pct": 38,
+        "wind_gust_max_kmh": 28
+      },
+      "rio_das_ostras": {
+        "max_c": 35,
+        "rain_probability_pct": 8,
+        "wind_gust_max_kmh": 34
+      },
+      "sao_goncalo": {
+        "max_c": 35,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 20
+      },
+      "sao_pedro_da_aldeia": {
+        "max_c": 30,
+        "rain_probability_pct": 10,
+        "wind_gust_max_kmh": 39
+      },
+      "saquarema": {
+        "max_c": 34,
+        "rain_probability_pct": 43,
+        "wind_gust_max_kmh": 30
+      },
+      "tijuca": {
+        "max_c": 36,
+        "rain_probability_pct": 28,
+        "wind_gust_max_kmh": 27
+      }
+    },
+    "parts": {
+      "utility": 5,
+      "urgency": 3,
+      "contrast": 3,
+      "shareability": 4,
+      "novelty": 3
+    },
+    "extra": {
+      "date": "2026-12-10"
+    },
+    "total": 18,
+    "classification": "story",
+    "turno": "noite",
+    "character": "bia",
+    "hook_key": "17954b3fb78445bda631",
+    "dedupe_key": "f3116f2fe37fa109c7212d359b125d1956d713f72e285d48f632903c2ce29e98",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [],
+    "status": "published",
+    "confidence": 41.6,
+    "language": "probabilistic",
+    "claimed_at": "2026-12-09T18:00:08-03:00",
+    "published_at": "2026-12-09T18:01:50-03:00",
+    "media_id": "17958739770320074",
+    "retencao": {
+      "versao": "gancho_factual_v2",
+      "gancho": "Centro: máxima de 36 graus amanhã.",
+      "tema": "calor",
+      "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+      "duracao_s": 36.47,
+      "capa_s": 0.55
+    }
+  },
+  {
+    "format": "rio_antes_de_sair",
+    "topic": "resumo",
+    "location_ids": [
+      "araruama",
+      "armacao_dos_buzios",
+      "arraial_do_cabo",
+      "barra_da_tijuca",
+      "cabo_frio",
+      "campo_grande",
+      "casimiro_de_abreu",
+      "centro_rio",
+      "copacabana",
+      "duque_de_caxias",
+      "icarai",
+      "iguaba_grande",
+      "madureira",
+      "marica",
+      "meier",
+      "nova_iguacu",
+      "rio_das_ostras",
+      "sao_goncalo",
+      "sao_pedro_da_aldeia",
+      "saquarema",
+      "tijuca"
+    ],
+    "facts": {
+      "araruama": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "armacao_dos_buzios": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "arraial_do_cabo": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "barra_da_tijuca": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "cabo_frio": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "campo_grande": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 32
+      },
+      "casimiro_de_abreu": {
+        "max_c": 30,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "centro_rio": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "copacabana": {
+        "max_c": 29,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 39
+      },
+      "duque_de_caxias": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "icarai": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 34
+      },
+      "iguaba_grande": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 34
+      },
+      "madureira": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "marica": {
+        "max_c": 30,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 45
+      },
+      "meier": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "nova_iguacu": {
+        "max_c": 31,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      },
+      "rio_das_ostras": {
+        "max_c": 28,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 30
+      },
+      "sao_goncalo": {
+        "max_c": 31,
+        "rain_probability_pct": 5,
+        "wind_gust_max_kmh": 34
+      },
+      "sao_pedro_da_aldeia": {
+        "max_c": 27,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 32
+      },
+      "saquarema": {
+        "max_c": 29,
+        "rain_probability_pct": 0,
+        "wind_gust_max_kmh": 39
+      },
+      "tijuca": {
+        "max_c": 30,
+        "rain_probability_pct": 3,
+        "wind_gust_max_kmh": 35
+      }
+    },
+    "parts": {
+      "utility": 3,
+      "urgency": 3,
+      "contrast": 3,
+      "shareability": 3,
+      "novelty": 3
+    },
+    "extra": {},
+    "total": 15,
+    "classification": "story",
+    "turno": "manha",
+    "character": "bira",
+    "hook_key": "da3d937af204399491c0",
+    "dedupe_key": "e313adb57ec5be24aef784d7d0cef40f962fa0a9f84498a894f5a646e0da96bb",
+    "created_at": "2026-12-09T17:20:11.104336-03:00",
+    "expires_at": "2026-12-09T19:20:10-03:00",
+    "vetoes": [],
+    "status": "ready",
+    "confidence": 41.6,
+    "language": "probabilistic"
   }
 ]
