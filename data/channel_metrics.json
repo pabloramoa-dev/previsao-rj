@@ -5214,11 +5214,476 @@
           "follows"
         ]
       }
+    },
+    {
+      "media_id": "17917607571288429",
+      "window": "24h",
+      "age_hours": 28.29,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 322,
+        "shares": 0,
+        "saved": 1,
+        "likes": 7,
+        "comments": 4,
+        "shares_per_1000_reached": 0.0,
+        "views": 404,
+        "follows": null,
+        "ig_reels_avg_watch_time": 6287,
+        "ig_reels_video_view_total_time": 2081107,
+        "reels_skip_rate": 58.8,
+        "likes_per_1000_reached": 21.74,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 3.11,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Casimiro de Abreu: 88 por cento de chance de chuva amanhã.",
+        "tema": "chuva",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 31.41,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18111217289636948",
+      "window": "24h",
+      "age_hours": 40.3,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 513,
+        "shares": 1,
+        "saved": 1,
+        "likes": 12,
+        "comments": 2,
+        "shares_per_1000_reached": 1.95,
+        "views": 666,
+        "follows": null,
+        "ig_reels_avg_watch_time": 7174,
+        "ig_reels_video_view_total_time": 3673463,
+        "reels_skip_rate": 55.1,
+        "likes_per_1000_reached": 23.39,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.95,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Casimiro de Abreu, rajadas de 19 quilômetros por hora.",
+        "tema": "vento",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 24.84,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18031139561866490",
+      "window": "72h",
+      "age_hours": 76.3,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 407,
+        "shares": 0,
+        "saved": 0,
+        "likes": 16,
+        "comments": 12,
+        "shares_per_1000_reached": 0.0,
+        "views": 529,
+        "follows": null,
+        "ig_reels_avg_watch_time": 7278,
+        "ig_reels_video_view_total_time": 3195165,
+        "reels_skip_rate": 59.2,
+        "likes_per_1000_reached": 39.31,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Quanto faz em Icaraí amanhã? Até 25 graus.",
+        "tema": "temperatura",
+        "cta": "Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.",
+        "duracao_s": 33.49,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18081258017444497",
+      "window": "72h",
+      "age_hours": 77.75,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 197,
+        "shares": 0,
+        "saved": 0,
+        "likes": 1,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 262,
+        "follows": null,
+        "ig_reels_avg_watch_time": 4139,
+        "ig_reels_video_view_total_time": 848691,
+        "reels_skip_rate": 76.5,
+        "likes_per_1000_reached": 5.08,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18080804981733101",
+      "window": "72h",
+      "age_hours": 77.81,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 205,
+        "shares": 0,
+        "saved": 0,
+        "likes": 3,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 265,
+        "follows": null,
+        "ig_reels_avg_watch_time": 4811,
+        "ig_reels_video_view_total_time": 1063322,
+        "reels_skip_rate": 70,
+        "likes_per_1000_reached": 14.63,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17902327461611187",
+      "window": "72h",
+      "age_hours": 77.84,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 194,
+        "shares": 0,
+        "saved": 0,
+        "likes": 5,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 241,
+        "follows": null,
+        "ig_reels_avg_watch_time": 5947,
+        "ig_reels_video_view_total_time": 1213333,
+        "reels_skip_rate": 67.6,
+        "likes_per_1000_reached": 25.77,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17958078588302137",
+      "window": "72h",
+      "age_hours": 77.91,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 646,
+        "shares": 2,
+        "saved": 2,
+        "likes": 34,
+        "comments": 0,
+        "shares_per_1000_reached": 3.1,
+        "views": 793,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9437,
+        "ig_reels_video_view_total_time": 6266570,
+        "reels_skip_rate": 57.4,
+        "likes_per_1000_reached": 52.63,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 3.1,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18120813674605130",
+      "window": "72h",
+      "age_hours": 78.03,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 211,
+        "shares": 0,
+        "saved": 0,
+        "likes": 7,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 265,
+        "follows": null,
+        "ig_reels_avg_watch_time": 5336,
+        "ig_reels_video_view_total_time": 1152656,
+        "reels_skip_rate": 64.4,
+        "likes_per_1000_reached": 33.18,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18124738301065721",
+      "window": "72h",
+      "age_hours": 78.11,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 343,
+        "shares": 2,
+        "saved": 0,
+        "likes": 13,
+        "comments": 0,
+        "shares_per_1000_reached": 5.83,
+        "views": 445,
+        "follows": null,
+        "ig_reels_avg_watch_time": 5855,
+        "ig_reels_video_view_total_time": 2037699,
+        "reels_skip_rate": 66,
+        "likes_per_1000_reached": 37.9,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17969613159208794",
+      "window": "72h",
+      "age_hours": 78.12,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 239,
+        "shares": 0,
+        "saved": 0,
+        "likes": 5,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 292,
+        "follows": null,
+        "ig_reels_avg_watch_time": 5186,
+        "ig_reels_video_view_total_time": 1249935,
+        "reels_skip_rate": 60.4,
+        "likes_per_1000_reached": 20.92,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18106617932455210",
+      "window": "72h",
+      "age_hours": 78.2,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 250,
+        "shares": 2,
+        "saved": 1,
+        "likes": 13,
+        "comments": 2,
+        "shares_per_1000_reached": 8.0,
+        "views": 331,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8153,
+        "ig_reels_video_view_total_time": 2185101,
+        "reels_skip_rate": 61,
+        "likes_per_1000_reached": 52.0,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 4.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18110121197526954",
+      "window": "72h",
+      "age_hours": 78.23,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 204,
+        "shares": 0,
+        "saved": 0,
+        "likes": 10,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 259,
+        "follows": null,
+        "ig_reels_avg_watch_time": 4653,
+        "ig_reels_video_view_total_time": 986642,
+        "reels_skip_rate": 70.3,
+        "likes_per_1000_reached": 49.02,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18147461797522918",
+      "window": "72h",
+      "age_hours": 78.31,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 384,
+        "shares": 2,
+        "saved": 1,
+        "likes": 15,
+        "comments": 0,
+        "shares_per_1000_reached": 5.21,
+        "views": 517,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10221,
+        "ig_reels_video_view_total_time": 3986231,
+        "reels_skip_rate": 53.3,
+        "likes_per_1000_reached": 39.06,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.6,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18067715450795132",
+      "window": "72h",
+      "age_hours": 78.32,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 327,
+        "shares": 0,
+        "saved": 0,
+        "likes": 17,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 402,
+        "follows": null,
+        "ig_reels_avg_watch_time": 6079,
+        "ig_reels_video_view_total_time": 2073272,
+        "reels_skip_rate": 61.8,
+        "likes_per_1000_reached": 51.99,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18172548328489630",
+      "window": "72h",
+      "age_hours": 78.58,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 537,
+        "shares": 0,
+        "saved": 1,
+        "likes": 20,
+        "comments": 2,
+        "shares_per_1000_reached": 0.0,
+        "views": 706,
+        "follows": null,
+        "ig_reels_avg_watch_time": 11197,
+        "ig_reels_video_view_total_time": 6371134,
+        "reels_skip_rate": 49.2,
+        "likes_per_1000_reached": 37.24,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.86,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17954842713346712",
+      "window": "72h",
+      "age_hours": 82.95,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 2288,
+        "shares": 8,
+        "saved": 5,
+        "likes": 97,
+        "comments": 6,
+        "shares_per_1000_reached": 3.5,
+        "views": 2860,
+        "follows": null,
+        "ig_reels_avg_watch_time": 11968,
+        "ig_reels_video_view_total_time": 28555753,
+        "reels_skip_rate": 50.8,
+        "likes_per_1000_reached": 42.4,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.19,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18104074358413031",
+      "window": "72h",
+      "age_hours": 88.3,
+      "collected_at": "2026-12-09T01:18:41.461993+00:00",
+      "metrics": {
+        "reach": 912,
+        "shares": 1,
+        "saved": 3,
+        "likes": 26,
+        "comments": 2,
+        "shares_per_1000_reached": 1.1,
+        "views": 1117,
+        "follows": null,
+        "ig_reels_avg_watch_time": 7054,
+        "ig_reels_video_view_total_time": 6701848,
+        "reels_skip_rate": 55,
+        "likes_per_1000_reached": 28.51,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 3.29,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Armação dos Búzios, probabilidade de chuva no dia de 33 por cento.",
+        "tema": "chuva",
+        "cta": "Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão.",
+        "duracao_s": 35.67,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-08T04:23:42.449165+00:00",
+  "updated_at": "2026-12-09T01:18:41.461993+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -5260,23 +5725,23 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 3.44,
+          "mediana": 0.0,
           "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 38.95,
+          "mediana": 26.95,
           "n": 3
         },
         "saved_per_1000_reached": {
-          "mediana": 1.15,
+          "mediana": 2.46,
           "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 7826,
+          "mediana": 6287,
           "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 50.3,
+          "mediana": 55.5,
           "n": 3
         }
       }
@@ -5286,28 +5751,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 3,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 3.42,
-          "n": 3
+          "mediana": 1.84,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 38.72,
-          "n": 3
+          "mediana": 34.67,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 1.14,
-          "n": 3
+          "mediana": 1.23,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 7810,
-          "n": 3
+          "mediana": 6711.0,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 50.3,
-          "n": 3
+          "mediana": 52.85,
+          "n": 2
         }
       }
     },
@@ -5316,28 +5781,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 3,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.12,
-          "n": 3
+          "mediana": 3.83,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 36.18,
-          "n": 3
+          "mediana": 32.62,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 2.76,
-          "n": 3
+          "mediana": 3.05,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 10666,
-          "n": 3
+          "mediana": 8923.0,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 49.4,
-          "n": 3
+          "mediana": 44.85,
+          "n": 2
         }
       }
     },
@@ -5350,23 +5815,23 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 3.26,
+          "mediana": 3.81,
           "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 44.91,
+          "mediana": 32.36,
           "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 1.28,
+          "mediana": 2.93,
           "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 10768.0,
+          "mediana": 8847.0,
           "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 42.5,
+          "mediana": 45.05,
           "n": 2
         }
       }
@@ -5466,28 +5931,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 1,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
           "mediana": 0.0,
-          "n": 1
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 35.71,
-          "n": 1
+          "mediana": 37.51,
+          "n": 2
         },
         "saved_per_1000_reached": {
           "mediana": 0.0,
-          "n": 1
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 7381,
-          "n": 1
+          "mediana": 7329.5,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 47.6,
-          "n": 1
+          "mediana": 53.4,
+          "n": 2
         }
       }
     },
@@ -5556,28 +6021,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 1,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 0.0,
-          "n": 1
+          "mediana": 0.97,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 24.15,
-          "n": 1
+          "mediana": 23.77,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 2.42,
-          "n": 1
+          "mediana": 2.19,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 7914,
-          "n": 1
+          "mediana": 7544.0,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 58.6,
-          "n": 1
+          "mediana": 56.85,
+          "n": 2
         }
       }
     }
