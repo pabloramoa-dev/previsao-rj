@@ -433,5 +433,39 @@ def main():
         "avisos":e.get("avisos",[])}, ensure_ascii=False, indent=2))
     print("Plantão HyperFrames Bia + Bira:", final)
 
+# --- Política de alertas (10/12/2026): roteiro curto de 3 falas -----------------
+# Nível e significado; quando começa/termina e o que esperar; uma orientação.
+# Legenda, recorte (sem Sul Fluminense) e painéis continuam os de cima.
+_roteiro_consolidado_original = roteiro_consolidado
+
+
+def roteiro_consolidado(rel, e):
+    bia, bira, legenda, nivel, fonte = _roteiro_consolidado_original(rel, e)
+    try:
+        from politica_alertas import refazer_falas
+        from plantao_rj.coletar import filtrar_cidades
+        ordem = sorted(bia + bira, key=lambda b: b.get("ordem_alerta", 0))
+        cidades = []
+        for b in ordem:
+            if b["dados"].get("titulo") != "ORIENTAÇÕES":
+                cidades += [c.strip() for c in str(b["dados"].get("detalhe", "")).split(" · ") if c.strip()]
+        d0 = ordem[0]["dados"]
+        orig = [{"dados": {"fonte_painel": fonte, "detalhe": ", ".join(cidades), "titulo": d0.get("titulo"),
+                           "grau_alerta": d0.get("grau_alerta", ""), "tema": d0.get("tema", "")}}]
+        avisos = [dict(a, cidades=filtrar_cidades(a.get("cidades") or [])) for a in e.get("avisos", [])]
+        novos = refazer_falas(orig, avisos, datetime.now(TZ), TZ)
+        if len(novos) == 3:
+            bia, bira = [], []
+            for i, b in enumerate(novos):
+                d = b["dados"]
+                dd = {"titulo": d.get("titulo"), "detalhe": d.get("detalhe"),
+                      "grau_alerta": d.get("grau_alerta", ""), "tema": d.get("tema", "")}
+                (bia if b["quem"] == "bia" else bira).append(
+                    {"tipo": "alerta", "fala": b["fala"], "legenda": b["fala"], "ordem_alerta": i, "dados": dd})
+    except Exception as exc:  # pragma: no cover
+        print("[politica_alertas] falas antigas:", repr(exc))
+    return bia, bira, legenda, nivel, fonte
+
+
 if __name__ == "__main__":
     main()

@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import requests
+from politica_alertas import filtrar_oficiais as _pol_oficiais, filtrar_modelos as _pol_modelos
 
 TZ = ZoneInfo("America/Sao_Paulo")
 REGIOES = [
@@ -238,7 +239,7 @@ def verificar():
     except Exception as exc:
         inmet=[]
         situacao_inmet="indisponivel:"+type(exc).__name__
-    oficiais=dc+inmet
+    oficiais,_motivo_politica=_pol_oficiais(dc+inmet,agora)
     # Um aviso oficial é suficiente. Consultar ambas as fontes, sem exigir modelos.
     if oficiais:
         niveis={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
@@ -269,6 +270,7 @@ def verificar():
                 eventos.append(dict(e,local=local,fonte="ICON + GFS",
                                     valor=min(e["valor"],b["valor"])))
     eventos.sort(key=lambda e:(-PRIORIDADE[e["tipo"]],-e["valor"],e["inicio"]))
+    eventos=_pol_modelos(eventos,agora)
     return salvar_relatorio(agora,eventos,oficiais,defesa,list(MODELOS),situacao_inmet)
 
 def salvar_relatorio(agora,eventos,oficiais,defesa,modelos,inmet="ok"):
