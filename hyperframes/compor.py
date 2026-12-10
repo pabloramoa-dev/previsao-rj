@@ -367,6 +367,24 @@ def cena_numero(p, cena, bat):
     return _scene(cena, p, bg, miolo)
 
 
+def _metricas_util(c, metric):
+    """Quadro do boletim útil: sensação (se houver) e chuva com a hora."""
+    partes = []
+    if c.get("sensacao") is not None:
+        partes.append(f'<span>SENSAÇÃO <b>{metric(c, "sensacao", "°")}</b></span>')
+    if c.get("prob_chuva") is not None:
+        chuva = metric(c, "prob_chuva", "%")
+    elif isinstance(c.get("chuva_mm"), (int, float)):
+        chuva = "SEM CHUVA" if c["chuva_mm"] < 1 else metric(c, "chuva_mm", " mm", 0)
+    else:
+        chuva = "—"
+    if c.get("hora_chuva"):
+        chuva += " · " + str(c["hora_chuva"]).upper()
+    rotulo = "" if chuva == "SEM CHUVA" else "CHUVA "
+    partes.append(f'<span>{rotulo}<b>{esc(chuva)}</b></span>')
+    return "".join(partes)
+
+
 def cena_quadro(p, cena, bat):
     res = bat[cena["batidas"][0]]
     cidades = res["dados"]["cidades"]
@@ -383,7 +401,7 @@ def cena_quadro(p, cena, bat):
    <div class="qd-barra"></div>
    <div class="qd-main"><div class="qd-cidade">{icone_local(c)} {esc(c["nome"].upper())}</div>
    <div class="qd-cels"><span class="qd-min">{metric(c, "min", "°")}</span><span class="qd-max">{metric(c, "max", "°")}</span></div></div>
-   <div class="qd-metrics"><span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span></div>
+   <div class="qd-metrics">{_metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div>
   </div>''')
     miolo = f'''{paisagem(p["ceu"], "qd")}
  <div class="qd-veu"></div>
@@ -477,6 +495,9 @@ def legenda_html(p):
 
 # ------------------------------------------------------------- página ---
 def compor(p):
+    css_util = (".qd-painel { top: 330px !important; padding-top: 14px !important; } "
+                ".qd-linha { height: 80px !important; padding-top: 4px !important; padding-bottom: 4px !important; } "
+                ".qd-dicas { display: none !important; }") if p.get("boletim_util") else ""
     dur = p["dur"]
     bat = p["batidas"]
     cenas = p["cenas"]
@@ -609,6 +630,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 #vinheta {{ position: absolute; inset: 0; z-index: 910; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%); }}
 #glitch {{ position: absolute; inset: 0; z-index: 915; opacity: 0; pointer-events: none; mix-blend-mode: screen; background-image: repeating-linear-gradient(0deg, rgba(255,0,60,0.55) 0 14px, rgba(0,0,0,0) 14px 46px, rgba(0,220,255,0.5) 46px 58px, rgba(0,0,0,0) 58px 120px); }}
 #flash {{ position: absolute; inset: 0; z-index: 920; background-color: #ffffff; opacity: 0; pointer-events: none; }}
+{css_util}
 </style>
 </head>
 <body>
