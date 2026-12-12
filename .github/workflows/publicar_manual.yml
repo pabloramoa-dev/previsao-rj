@@ -37,7 +37,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: previsao-rj-publicacao
+  group: ${{ inputs.turno == 'noite' && 'previsao-rj-publicacao' || 'previsao-rj-publicacao-manha' }}
   cancel-in-progress: false
 
 jobs:
