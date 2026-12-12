@@ -50,9 +50,11 @@ def test_reel_diario_trava_segunda_publicacao_no_mesmo_dia():
 
 
 def test_publicadores_compartilham_a_mesma_concorrencia():
-    """Diário e manual publicam na mesma conta: nunca os dois ao mesmo tempo."""
+    """Manual usa a fila do turno escolhido, sem bloquear o outro turno."""
     grupo = carregar(MANHA)['concurrency']['group']
-    assert grupo == carregar(MANUAL)['concurrency']['group']
+    manual = carregar(MANUAL)['concurrency']['group']
+    assert grupo == 'previsao-rj-publicacao-manha'
+    assert manual == "${{ inputs.turno == 'noite' && 'previsao-rj-publicacao' || 'previsao-rj-publicacao-manha' }}"
     assert carregar(MANHA)['concurrency']['cancel-in-progress'] is False
 
 
