@@ -59,9 +59,10 @@ env:
   PREPARO_MIN: "40"
   PRAZO: "10:00"
 
-# Mesmo grupo do publicar_manual.yml: nunca dois publicadores ao mesmo tempo.
+# Fila da manhã independente: a espera da noite não pode bloquear 06h.
+# As travas de publicação do turno continuam impedindo duplicidade.
 concurrency:
-  group: previsao-rj-publicacao
+  group: previsao-rj-publicacao-manha
   cancel-in-progress: false
 
 jobs:
