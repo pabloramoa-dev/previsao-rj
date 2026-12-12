@@ -129,7 +129,8 @@ def test_workflow_da_noite_tem_travas_e_horario_da_tarde():
     noite = carregar(NOITE)
     assert noite['jobs']['trava']['if'] == "vars.AUTOMATION_ENABLED == 'true'"
     assert noite['jobs']['reel']['if'] == "needs.trava.outputs.pular != 'sim'"
-    assert noite['concurrency'] == carregar(MANHA)['concurrency']
+    assert noite['concurrency']['group'] != carregar(MANHA)['concurrency']['group']
+    assert noite['concurrency']['cancel-in-progress'] is False
     horas = {int(c['cron'].split()[1]) for c in noite[True]['schedule']}
     # Reservas entre 12h e 15h de Brasília (UTC-3): depois do meio-dia e com
     # folga de horas antes do preparo das 17:20.
