@@ -14,6 +14,21 @@ BASE_OUT=Path("output/plantao_rj")
 STATE=Path("data/plantao_rj_publicacoes.json")
 TZ=ZoneInfo("America/Sao_Paulo")
 
+def _create_with_retry(url, **kwargs):
+    """Retry container creation only; never retry media_publish blindly."""
+    for attempt in range(5):
+        response = requests.post(url, **kwargs)
+        try:
+            error = response.json().get("error", {})
+        except (ValueError, AttributeError):
+            error = {}
+        code = error.get("code")
+        auth = response.status_code in (401, 403) or code in (10, 102, 190, 200, 3)
+        transient = response.status_code in (429, 500, 502, 503, 504) or code in (1, 2, 4, 17, 32, 613)
+        if auth or not transient or attempt == 4:
+            return response
+        time.sleep((5, 15, 30, 60)[attempt])
+
 def api_obj(resp):
     try:data=resp.json()
     except ValueError:raise RuntimeError("Meta não respondeu com JSON")
@@ -59,7 +74,8 @@ def publicar(url):
     def get(path,fields):
         return api_obj(requests.get(f"{base}/{path}",params={"fields":fields,"access_token":token},timeout=35))
     def post(path,form):
-        return api_obj(requests.post(f"{base}/{path}",data={**form,"access_token":token},timeout=80))
+        send = _create_with_retry if path.endswith("/media") else requests.post
+        return api_obj(send(f"{base}/{path}",data={**form,"access_token":token},timeout=80))
     conta=get(uid,"id,username")
     if conta.get("username","").casefold()!="previsaorj":
         raise ValueError("Conta da Meta não corresponde a @previsaorj")
