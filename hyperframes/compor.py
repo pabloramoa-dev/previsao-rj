@@ -56,6 +56,17 @@ def esc(s):
 
 
 # ------------------------------------------------------- Bira / Bia (SVG) ---
+# Coordenadas no SVG: cotovelo, mão e ponta do indicador. O ombro (353,428)
+# é fixo. A interpolação sem overshoot mantém o braço do lado direito, fora
+# da cabeça e do pescoço. A pose neutra tem o antebraço para baixo.
+BRACO_D_POSES = {
+    "repouso": (381, 484, 399, 546, 399, 546),
+    "alto": (411, 474, 453, 414, 484, 382),
+    "medio": (414, 475, 470, 434, 510, 415),
+    "baixo": (414, 482, 478, 457, 516, 463),
+}
+
+
 def apresentador_svg(nome):
     """Bira / Bia redesenhados em SVG a partir do rj_cast.py
     (Manim): 1 unidade = 150 px, cabeça centrada em (260, 230)."""
@@ -113,16 +124,17 @@ def apresentador_svg(nome):
                        f'<line x1="{ox:.1f}" y1="{oy:.1f}" x2="{mx:.1f}" y2="{my:.1f}" '
                        f'stroke="{camisa}" stroke-width="30" stroke-linecap="round"/>'
                        f'{circ(s * 1.05, -.73, .22, pele)}</g>')
-    # Braço direito do piloto aprovado no canal do Sul Fluminense (10/12/2026): cotovelo
-    # dobrado, antebraço erguido e dedo indicador que gira para apontar cada
-    # cidade do quadro (#ap-dedo, origem na mão em 480 270).
-    braco['D'] = (f'<g id="ap-bracoD"><path d="M353 428 Q430 474 480 410 L480 280" fill="none" '
-                  f'stroke="{INK}" stroke-width="44" stroke-linecap="round"/>'
-                  f'<path d="M353 428 Q430 474 480 410 L480 280" fill="none" stroke="{camisa}" '
-                  f'stroke-width="30" stroke-linecap="round"/>'
-                  f'<g id="ap-dedo"><path d="M480 270 L480 225" stroke="{INK}" stroke-width="22" stroke-linecap="round"/>'
-                  f'<path d="M480 270 L480 225" stroke="{pele}" stroke-width="13" stroke-linecap="round"/></g>'
-                  f'<circle cx="480" cy="270" r="24" fill="{pele}" stroke="{INK}" stroke-width="7"/></g>')
+    # Cotovelo articulado e indicador: nunca girar o grupo inteiro.
+    ex, ey, hx, hy, fx, fy = BRACO_D_POSES["repouso"]
+    caminho = f"M353 428 L{ex} {ey} L{hx} {hy}"
+    dedo = f"M{hx} {hy} L{fx} {fy}"
+    braco['D'] = (f'<g id="ap-bracoD"><path class="ap-segmentoD" d="{caminho}" fill="none" '
+                  f'stroke="{INK}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>'
+                  f'<path class="ap-segmentoD" d="{caminho}" fill="none" stroke="{camisa}" '
+                  f'stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>'
+                  f'<g id="ap-dedo" opacity="0"><path class="ap-indicadorD" d="{dedo}" stroke="{INK}" stroke-width="22" stroke-linecap="round"/>'
+                  f'<path class="ap-indicadorD" d="{dedo}" stroke="{pele}" stroke-width="13" stroke-linecap="round"/></g>'
+                  f'<circle id="ap-maoD" cx="{hx}" cy="{hy}" r="24" fill="{pele}" stroke="{INK}" stroke-width="7"/></g>')
     ombro_d = f'{X(.62):.1f} {Y(.18):.1f}'
     mx, my = X(0), Y(1.04)
     return f'''
@@ -533,6 +545,7 @@ def compor(p):
                   for k, c in enumerate(cenas)],
         "batidas": [{"tipo": b["tipo"], "ini": b["ini"], "fim": b["fim"]} for b in bat],
         "direcao": p.get("direcao", []),
+        "bracoD": BRACO_D_POSES,
         "boca": [[t, MOUTH.get(v, 0.3)] for t, v in p["boca"]],
         "palavras": [[w["s"], w["e"], w["w"]] for w in p["palavras"]],
         "tSiga": t_siga,
@@ -836,8 +849,18 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 
   // 10) APRESENTADOR — respiração, piscadas, sobrancelhas, aponta pro telão
   var svg = document.getElementById("ap-svg");
-  var ombro = svg.getAttribute("data-ombro");
   var ombroE = svg.getAttribute("data-ombro-e");
+  // Cada pose usa os mesmos pontos SVG; o GSAP interpola somente coordenadas.
+  // Easing monotônico evita que mão e cotovelo ultrapassem a zona segura.
+  function posarBracoD(nome, t, duracao) {{
+    var p = D.bracoD[nome];
+    var caminho = "M353 428 L" + p[0] + " " + p[1] + " L" + p[2] + " " + p[3];
+    var dedo = "M" + p[2] + " " + p[3] + " L" + p[4] + " " + p[5];
+    tl.to(".ap-segmentoD", {{attr:{{d:caminho}}, duration:duracao, ease:"sine.inOut"}}, t);
+    tl.to("#ap-maoD", {{attr:{{cx:p[2],cy:p[3]}}, duration:duracao, ease:"sine.inOut"}}, t);
+    tl.to(".ap-indicadorD", {{attr:{{d:dedo}}, duration:duracao, ease:"sine.inOut"}}, t);
+    tl.to("#ap-dedo", {{opacity:nome === "repouso" ? 0 : 1, duration:duracao, ease:"sine.inOut"}}, t);
+  }}
   tl.fromTo("#ap-wrap", {{ y: 700 }}, {{ y: 0, duration: 0.5, ease: "back.out(1.4)" }}, 0);
   var nResp = Math.max(1, Math.floor(D.dur / 1.6));
   tl.fromTo("#ap-corpo", {{ scaleY: 1, svgOrigin: "260 640" }}, {{ scaleY: 1.018, duration: 0.8, repeat: nResp * 2 - 1, yoyo: true, ease: "sine.inOut" }}, 0);
@@ -853,7 +876,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
     if (d) {{
       // O braço E está livre; o braço D continua apontando para o telão.
       var graus = {{ repouso:0, explicar:-7, apontar:-12, enfatizar:-10, alertar:-16, acolher:-5, perguntar:-10 }};
-      var angulo = (graus[d.gesto] || 0) * d.energia;
+      var angulo = Math.max(-16, Math.min(0, (graus[d.gesto] || 0) * (Number(d.energia) || 0)));
       var trecho = Math.min(.58, Math.max(.2, (b.fim-b.ini)*.28));
       tl.fromTo("#ap-bracoE", {{rotation:0, svgOrigin:ombroE}},
         {{rotation:angulo, duration:trecho, yoyo:true, repeat:1, ease:"sine.inOut", immediateRender:false}}, b.ini+.04);
@@ -867,9 +890,12 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
     var dado = (c.tipo === "numero" || c.tipo === "alerta");
     tl.to("#ap-pupilas", {{ x: dado ? 8 : 0, y: dado ? -7 : 0, duration: 0.2 }}, c.ini + 0.1);
     if (dado) {{
-      // braço direito sobe e aponta pro telão durante a cena de dado
-      tl.to("#ap-bracoD", {{ rotation: -128, svgOrigin: ombro, duration: 0.3, ease: "back.out(1.6)" }}, c.ini + 0.15);
-      tl.to("#ap-bracoD", {{ rotation: 0, svgOrigin: ombro, duration: 0.3, ease: "power2.inOut" }}, Math.max(c.ini + 0.6, c.fim - 0.3));
+      // Aponta sem rodar o braço através do pescoço; repouso antes da próxima cena.
+      var janelaD = c.fim - c.ini;
+      if (janelaD >= 0.7) {{
+        posarBracoD("alto", c.ini + 0.1, 0.3);
+        posarBracoD("repouso", c.fim - 0.3, 0.3);
+      }}
     }}
     if (c.tipo === "quadro") {{
       // Gestos do piloto do canal do Sul Fluminense: o dedo aponta cada cidade do
@@ -901,17 +927,16 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
           alvos = falados.sort(function (a, b) {{ return a.t - b.t; }});
         }}
         alvos.forEach(function (a, j) {{
-          var rot = Math.max(-3, Math.min(3, (a.y - 700) / 80));
-          tl.to("#ap-bracoD", {{ rotation: rot, svgOrigin: ombro, duration: 0.4, ease: "sine.inOut" }}, a.t);
-          tl.to("#ap-dedo", {{ rotation: Math.atan2(a.y - 1280, a.x - 470) * 180 / Math.PI + 90, svgOrigin: "480 270", duration: 0.4, ease: "sine.inOut" }}, a.t);
+          // Escolhe a altura mais próxima sem sair do corredor lateral seguro.
+          var pose = a.y < 620 ? "alto" : (a.y > 800 ? "baixo" : "medio");
+          if (a.t + 0.4 <= c.fim - 0.4) posarBracoD(pose, a.t, 0.4);
           tl.to("#ap-pupilas", {{ x: Math.max(-8, Math.min(8, (a.x - 343) / 40)), y: -7, duration: 0.3, ease: "sine.inOut" }}, a.t);
           if (falados.length < 2) {{
             tl.fromTo(lins[a.k], {{ backgroundColor: "rgba(255,209,102,0.30)" }}, {{ backgroundColor: "rgba(255,209,102,0)", duration: 0.9, ease: "power1.out", immediateRender: false }}, a.t);
           }}
         }});
-        var volta = Math.max(ini + 0.4, c.fim - 0.45);
-        tl.to("#ap-bracoD", {{ rotation: 0, svgOrigin: ombro, duration: 0.4, ease: "sine.inOut" }}, volta);
-        tl.to("#ap-dedo", {{ rotation: 0, svgOrigin: "480 270", duration: 0.4, ease: "sine.inOut" }}, volta);
+        var volta = Math.max(c.ini, c.fim - 0.4);
+        posarBracoD("repouso", volta, Math.min(0.4, c.fim - volta));
         tl.to("#ap-pupilas", {{ x: 0, y: 0, duration: 0.3 }}, volta);
       }}
     }}
