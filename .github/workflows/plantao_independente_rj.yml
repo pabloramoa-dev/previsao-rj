@@ -1,7 +1,7 @@
-name: Alerta diário — 10h BRT
+name: Resumo diário de alertas — 14h BRT
 on:
   schedule:
-    - cron: '0 13 * * *' # 10h de Brasília (UTC-3)
+    - cron: '0 17 * * *' # 14h BRT
   push:
     branches: [main]
     paths:
@@ -10,8 +10,6 @@ on:
       - 'plantao_rj/publicar.py'
       - 'tests/test_recorte_plantao_rj.py'
       - '.github/workflows/plantao_independente_rj.yml'
-  repository_dispatch:
-    types: [alertas]
   workflow_dispatch:
     inputs:
       dry_run:
