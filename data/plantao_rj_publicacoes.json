@@ -106,5 +106,13 @@
     "publicado_em": "2026-12-18T23:10:13-03:00",
     "origem": "radar avulso anterior à correção; recibo confirmado no log",
     "workflow_run": "https://github.com/pabloramoa-dev/previsao-rj/actions/runs/50429755877"
+  },
+  "2026-12-19:resumo-diario": {
+    "reservado_em": "2026-12-19T17:03:24.445461-03:00",
+    "aviso_id": "consolidado:3eec2dd4a01e2ff15635cfea",
+    "REELS_container": "18117727424229610",
+    "REELS": "18084117902407415",
+    "STORIES_container": "18117727694229610",
+    "STORIES": "18153931216604247"
   }
 }
