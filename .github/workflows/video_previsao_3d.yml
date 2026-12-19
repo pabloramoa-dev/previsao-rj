@@ -1,0 +1,74 @@
+name: Piloto — previsão de amanhã em 3D
+
+# PILOTO do Reel das 18h com a cidade 3D ao fundo (meteorologia-3d-engine).
+# Coleta a previsão real, gera o roteiro do boletim útil, renderiza com a Bia
+# e entrega MP4 + capa + legenda como artifact. NÃO publica, não usa tokens
+# e não mexe no reel_noite.yml.
+
+on:
+  push:
+    branches: [piloto-previsao-3d]
+    paths:
+      - "meteorologia-3d-engine/**"
+      - ".github/workflows/video_previsao_3d.yml"
+  workflow_dispatch:
+    inputs:
+      personagem:
+        description: "Apresentador"
+        type: choice
+        options: [bia, bira]
+        default: bia
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-previsao-3d-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    # Sem GPU o 3D é lento no runner gratuito (~8 s por quadro por navegador).
+    timeout-minutes: 300
+    env:
+      PERSONAGEM: ${{ inputs.personagem || 'bia' }}
+      PREVISAO_RJ_HORA_ALVO: "18"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Dependências
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+          pip install -r requirements/edu3d.txt -r requirements/production.txt
+          python -m playwright install --with-deps chromium
+          cd meteorologia-3d-engine && npm ci --no-audit --no-fund
+      - name: Previsão real (mesma coleta do Reel das 18h)
+        run: python -m scripts.collect_live output/snapshot.json
+      - name: Roteiro do boletim útil
+        run: |
+          python meteorologia-3d-engine/temas/previsao-amanha/gerar_roteiro.py \
+            --snapshot output/snapshot.json --saida output/edu3d/roteiro.yaml --personagem "$PERSONAGEM"
+          echo '{"format":"amanha_no_rio","personagem":"bia"}' > output/pauta_3d.json
+      - name: Produzir (narração, render 3D, mixagem, capa, QA)
+        run: |
+          python meteorologia-3d-engine/tools/produzir.py --tema previsao-amanha \
+            --roteiro output/edu3d/roteiro.yaml --saida output/edu3d --workers 4
+          python -m scripts.build_caption output/snapshot.json output/edu3d/LEGENDA.txt --pauta output/pauta_3d.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previsao-3d-${{ github.run_id }}
+          path: |
+            output/edu3d/VIDEO.mp4
+            output/edu3d/CAPA.jpg
+            output/edu3d/LEGENDA.txt
+            output/edu3d/FOLHA_CONTATO.jpg
+            output/edu3d/RELATORIO.json
+            output/edu3d/conferencia.json
+          retention-days: 14
