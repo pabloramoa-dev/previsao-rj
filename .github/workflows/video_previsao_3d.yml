@@ -44,7 +44,7 @@ jobs:
         with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
       - name: Dependências
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
           pip install -r requirements/edu3d.txt -r requirements/production.txt
           python -m playwright install --with-deps chromium
           cd meteorologia-3d-engine && npm ci --no-audit --no-fund
@@ -58,7 +58,7 @@ jobs:
       - name: Produzir (narração, render 3D, mixagem, capa, QA)
         run: |
           python meteorologia-3d-engine/tools/produzir.py --tema previsao-amanha \
-            --roteiro output/edu3d/roteiro.yaml --saida output/edu3d --workers 4
+            --roteiro output/edu3d/roteiro.yaml --saida output/edu3d --workers 4 --escala 0.67
           python -m scripts.build_caption output/snapshot.json output/edu3d/LEGENDA.txt --pauta output/pauta_3d.json
       - uses: actions/upload-artifact@v4
         if: always()
