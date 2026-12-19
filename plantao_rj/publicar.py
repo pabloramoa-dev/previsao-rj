@@ -1,4 +1,4 @@
-"""Publicação independente RJ: Meta Graph, Reel + Story, recibos por evento."""
+"""Publicação independente RJ: Meta Graph, Reel + Story, limite absoluto de uma edição por dia."""
 import argparse
 import json
 import os
@@ -79,22 +79,24 @@ def publicar(url):
     conta=get(uid,"id,username")
     if conta.get("username","").casefold()!="previsaorj":
         raise ValueError("Conta da Meta não corresponde a @previsaorj")
-    # Chave lógica estável por aviso/evento; reexecução no mesmo dia não duplica.
-    chave=rel["data"]+":"+e["tipo"]+":"+e["local"]+":"+str(e.get("aviso_id") or e["inicio"])
+    from plantao_rj.limite_diario import reservar, dia_local, conferir_dia
     STATE.parent.mkdir(parents=True,exist_ok=True)
     estado=json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    # Correção editorial explicitamente autorizada, uma única vez por aviso.
-    revisao=chave+":correcao-recorte-sulflu-v1"
-    if os.environ.get("PLANTAO_CORRIGIR_SULFLU")=="true" and chave in estado:
-        chave=revisao
-    elif revisao in estado:
-        chave=revisao
-    registro=estado.setdefault(chave,{})
+    agora=datetime.now(TZ)
+    dia=dia_local(agora)
+    if rel.get("data") != dia:
+        raise ValueError("Relatório não pertence ao dia local da publicação")
+    if not reservar(estado, agora, uid):
+        return
+    chave=dia+":resumo-diario"
+    registro=estado.setdefault(chave,{"reservado_em":agora.isoformat(),"aviso_id":e.get("aviso_id")})
     def salvar():
         t=STATE.with_suffix(".tmp")
         t.write_text(json.dumps(estado,ensure_ascii=False,indent=2),encoding="utf-8")
         t.replace(STATE)
+    salvar()
     for tipo in ("REELS","STORIES"):
+        conferir_dia(dia)
         if registro.get(tipo):
             print(tipo,"já publicado:",registro[tipo]);continue
         ck=tipo+"_container"
@@ -115,6 +117,7 @@ def publicar(url):
             time.sleep(5)
         else:raise TimeoutError("Meta não processou "+tipo)
         if registro.get(tipo):continue
+        conferir_dia(dia)
         result=post(uid+"/media_publish",{"creation_id":cid})
         mid=str(result.get("id",""))
         if not mid:raise RuntimeError("Meta não retornou media_id")

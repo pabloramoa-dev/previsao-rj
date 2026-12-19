@@ -100,5 +100,11 @@
     "REELS": "18128836928515116",
     "STORIES_container": "18117365219229610",
     "STORIES": "18117267545152377"
+  },
+  "2026-12-18:radar-legado-confirmado": {
+    "REELS": "17918992872475753",
+    "publicado_em": "2026-12-18T23:10:13-03:00",
+    "origem": "radar avulso anterior à correção; recibo confirmado no log",
+    "workflow_run": "https://github.com/pabloramoa-dev/previsao-rj/actions/runs/50429755877"
   }
 }
