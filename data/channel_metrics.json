@@ -7524,11 +7524,201 @@
         "formato": "amanha_no_rio",
         "turno": "noite"
       }
+    },
+    {
+      "media_id": "17926865766461159",
+      "window": "24h",
+      "age_hours": 34.32,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 2659,
+        "shares": 4,
+        "saved": 5,
+        "likes": 115,
+        "comments": 58,
+        "shares_per_1000_reached": 1.5,
+        "views": 3500,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8367,
+        "ig_reels_video_view_total_time": 23162328,
+        "reels_skip_rate": 53.7,
+        "likes_per_1000_reached": 43.25,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.88,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Araruama, máxima de 30 graus.",
+        "tema": "calor",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 22.64,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18117674396170238",
+      "window": "24h",
+      "age_hours": 46.31,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 48957,
+        "shares": 1106,
+        "saved": 142,
+        "likes": 2314,
+        "comments": 418,
+        "shares_per_1000_reached": 22.59,
+        "views": 63642,
+        "follows": null,
+        "ig_reels_avg_watch_time": 14015,
+        "ig_reels_video_view_total_time": 698140861,
+        "reels_skip_rate": 30.1,
+        "likes_per_1000_reached": 47.27,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.9,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: sensação de até 43 graus e chuva à tarde. Em relação a hoje, fica mais quente: as máximas sobem cerca de 3 graus, e a sensação térmica também sobe.",
+        "tema": "chuva",
+        "cta": "Comente seu bairro que a gente responde.",
+        "duracao_s": 37.0,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18128836928515116",
+      "window": "72h",
+      "age_hours": 73.08,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 1256,
+        "shares": 1,
+        "saved": 0,
+        "likes": 42,
+        "comments": 0,
+        "shares_per_1000_reached": 0.8,
+        "views": 1473,
+        "follows": null,
+        "ig_reels_avg_watch_time": 6504,
+        "ig_reels_video_view_total_time": 7544955,
+        "reels_skip_rate": 50.1,
+        "likes_per_1000_reached": 33.44,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18121153025094751",
+      "window": "72h",
+      "age_hours": 82.3,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 2228,
+        "shares": 9,
+        "saved": 0,
+        "likes": 73,
+        "comments": 19,
+        "shares_per_1000_reached": 4.04,
+        "views": 2763,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8362,
+        "ig_reels_video_view_total_time": 19209031,
+        "reels_skip_rate": 49,
+        "likes_per_1000_reached": 32.76,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Araruama, volume previsto no dia de 5,8 milímetros.",
+        "tema": "chuva",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 32.14,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18083833556729678",
+      "window": "72h",
+      "age_hours": 93.78,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 1554,
+        "shares": 1,
+        "saved": 4,
+        "likes": 60,
+        "comments": 2,
+        "shares_per_1000_reached": 0.64,
+        "views": 1988,
+        "follows": null,
+        "ig_reels_avg_watch_time": 7588,
+        "ig_reels_video_view_total_time": 12224836,
+        "reels_skip_rate": 49,
+        "likes_per_1000_reached": 38.61,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.57,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18028514906714738",
+      "window": "72h",
+      "age_hours": 94.31,
+      "collected_at": "2026-12-20T19:19:36.052318+00:00",
+      "metrics": {
+        "reach": 10022,
+        "shares": 107,
+        "saved": 21,
+        "likes": 661,
+        "comments": 124,
+        "shares_per_1000_reached": 10.68,
+        "views": 12678,
+        "follows": null,
+        "ig_reels_avg_watch_time": 13197,
+        "ig_reels_video_view_total_time": 132897323,
+        "reels_skip_rate": 37.2,
+        "likes_per_1000_reached": 65.95,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.1,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: máximas entre 25 e 27 graus e chuva pela manhã. Em relação a hoje, fica menos quente: as máximas caem cerca de 10 graus, e a sensação térmica também diminui.",
+        "tema": "chuva",
+        "cta": "Comente seu bairro que a gente responde.",
+        "duracao_s": 33.82,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-19T19:07:09.022018+00:00",
+  "updated_at": "2026-12-20T19:19:36.052318+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -7596,28 +7786,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 3,
+      "amostra": 4,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 2.93,
-          "n": 3
+          "mediana": 2.21,
+          "n": 4
         },
         "likes_per_1000_reached": {
-          "mediana": 38.56,
-          "n": 3
+          "mediana": 38.89,
+          "n": 4
         },
         "saved_per_1000_reached": {
-          "mediana": 0.98,
-          "n": 3
+          "mediana": 0.99,
+          "n": 4
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8275,
-          "n": 3
+          "mediana": 8321.0,
+          "n": 4
         },
         "reels_skip_rate": {
-          "mediana": 51.6,
-          "n": 3
+          "mediana": 51.85,
+          "n": 4
         }
       }
     },
@@ -7660,19 +7850,19 @@
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 13.41,
-          "n": 4
+          "mediana": 16.02,
+          "n": 5
         },
         "likes_per_1000_reached": {
-          "mediana": 54.34,
-          "n": 4
+          "mediana": 54.09,
+          "n": 5
         },
         "saved_per_1000_reached": {
-          "mediana": 2.41,
-          "n": 4
+          "mediana": 2.7,
+          "n": 5
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 11959,
+          "mediana": 13301,
           "n": 5
         },
         "reels_skip_rate": {
@@ -7690,11 +7880,11 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 20.54,
+          "mediana": 15.79,
           "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 53.33,
+          "mediana": 54.01,
           "n": 3
         },
         "saved_per_1000_reached": {
@@ -7702,11 +7892,11 @@
           "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 11885,
+          "mediana": 13197,
           "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 34.1,
+          "mediana": 37.2,
           "n": 3
         }
       }
@@ -7716,28 +7906,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 2,
+      "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 2.9,
-          "n": 2
+          "mediana": 4.26,
+          "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 33.7,
-          "n": 2
+          "mediana": 34.07,
+          "n": 1
         },
         "saved_per_1000_reached": {
           "mediana": 0.0,
-          "n": 2
+          "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8171.5,
-          "n": 2
+          "mediana": 8615,
+          "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 46.95,
-          "n": 2
+          "mediana": 47.9,
+          "n": 1
         }
       }
     },
@@ -7750,11 +7940,11 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.51,
+          "mediana": 4.04,
           "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 32.7,
+          "mediana": 32.76,
           "n": 1
         },
         "saved_per_1000_reached": {
@@ -7762,11 +7952,11 @@
           "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 7648,
+          "mediana": 8362,
           "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 46.4,
+          "mediana": 49,
           "n": 1
         }
       }
