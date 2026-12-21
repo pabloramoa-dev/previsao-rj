@@ -337,6 +337,8 @@ def main():
         (OUT/"COMENTARIOS_PREVIA.json").write_text(json.dumps(comentarios,ensure_ascii=False,indent=2),encoding="utf-8")
     else:
         bia, bira, legenda, nivel, fonte = roteiro(rel, e)
+    from plantao_rj.cemaden_contexto import complementar_legenda
+    legenda = complementar_legenda(legenda, rel)
     (OUT/"LEGENDA.txt").write_text(legenda, encoding="utf-8")
     sys.path.insert(0, str(ROOT/"hyperframes"))
     import gerar_hf as hf
