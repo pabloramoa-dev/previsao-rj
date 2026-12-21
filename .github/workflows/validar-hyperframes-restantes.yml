@@ -37,4 +37,4 @@ jobs:
         with:
           name: hyperframes-validation
           path: output/hyperframes-validation/
-          retention-days: 7
+          retention-days: 3

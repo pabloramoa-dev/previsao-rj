@@ -75,5 +75,5 @@ jobs:
             data/editorial_queue.json
             output/snapshot.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 

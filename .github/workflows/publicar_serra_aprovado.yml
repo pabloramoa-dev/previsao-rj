@@ -80,4 +80,4 @@ jobs:
           name: recibo-serra-araras
           path: saida/recibo.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3

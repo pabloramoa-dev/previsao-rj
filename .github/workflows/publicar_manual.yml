@@ -169,7 +169,7 @@ jobs:
         with:
           name: previsao-rj-reel-${{ github.run_id }}
           path: output/
-          retention-days: 14
+          retention-days: 3
 
       # ---------------------------------------------------------- publicação
 

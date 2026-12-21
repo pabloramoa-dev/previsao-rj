@@ -77,7 +77,7 @@ jobs:
         with:
           name: previsao-rj-semanal-${{ steps.gate.outputs.week }}
           path: output/weekly/
-          retention-days: 7
+          retention-days: 3
       - name: Aguardar 19h de Brasília
         if: steps.gate.outputs.skip != 'true' && env.PUBLICAR == 'true' && github.event_name == 'schedule'
         run: python -m scripts.aguardar_horario publicar --alvo 19:00
