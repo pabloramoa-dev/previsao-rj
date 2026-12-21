@@ -134,11 +134,11 @@ def roteiro(rel, e):
     legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
                f"Validade: {periodo}\nMunicípios: {', '.join(cidades)}\n"
                f"Fonte: {fonte} — {url}\nRisco previsto, não ocorrência confirmada. "
-               "Defesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico")
+               "Defesa Civil 199 | Bombeiros 193.\n@previsaorj")
     if len(legenda)>2200:
         legenda = (f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{titulo} | {nivel}\n"
                    f"Validade: {periodo}\nMunicípios no vídeo e na fonte oficial: {url}\n"
-                   "Defesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico")
+                   "Defesa Civil 199 | Bombeiros 193.\n@previsaorj")
     # Trava também a narração, os cartões e a legenda antes de renderizar.
     texto = normal(json.dumps([bia, bira, legenda], ensure_ascii=False))
     for nome in SULFLU:
@@ -212,11 +212,11 @@ def roteiro_consolidado(rel,e):
     add(destino,fechamento,"ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193")
     resumo=f"{len(cidades)} municípios" if len(cidades)>10 else "Avisos oficiais"
     urls=", ".join(sorted({a["url"] for a in e["avisos"]}))
-    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+urls+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+    legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nMunicípios: "+", ".join(cidades)+"\nFontes: "+urls+"\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj"
     if len(legenda)>2200:
-        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nFontes e horários completos: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj #AlertaMeteorologico"
+        legenda=f"PLANTÃO METEOROLÓGICO — PREVISÃO RJ\n{resumo}.\n"+"\n".join(detalhes)+"\nFontes e horários completos: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\nDefesa Civil 199 | Bombeiros 193.\n@previsaorj"
     if len(legenda)>2200:
-        legenda=legenda[:legenda.rfind("\nFontes e horários completos:")]+ "\nFontes: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\n@previsaorj #AlertaMeteorologico"
+        legenda=legenda[:legenda.rfind("\nFontes e horários completos:")]+ "\nFontes: https://idap.mdr.gov.br/ e https://avisos.inmet.gov.br/\n@previsaorj"
     if len(legenda)>2200: raise ValueError("Legenda excede limite; manter detalhes completos no manifesto")
     texto=normal(json.dumps([bia,bira,legenda],ensure_ascii=False))
     for nome in SULFLU:
