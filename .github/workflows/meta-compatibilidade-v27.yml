@@ -58,7 +58,7 @@ jobs:
                   return {'ok': False, 'error': 'request_failed'}
           if not user.isdigit() or not token:
               report['status'] = 'blocked_missing_credentials'
-          elif not re.fullmatch(r'v[0-9]+\\.[0-9]+', current):
+          elif not re.fullmatch(r'v[0-9]+\.[0-9]+', current):
               report['status'] = 'blocked_invalid_version'
           else:
               for version in dict.fromkeys((current, 'v27.0')):
@@ -72,7 +72,7 @@ jobs:
           print(json.dumps(report, indent=2))
           Path('meta-compatibilidade.json').write_text(json.dumps(report, indent=2))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write('## Compatibilidade somente leitura (nao valida POST)\\n\\n```json\\n'+json.dumps(report, indent=2)+'\\n```\\n')
+              f.write('## Compatibilidade somente leitura (nao valida POST)\n\n```json\n'+json.dumps(report, indent=2)+'\n```\n')
           if report['status'] != 'read_compatible':
               raise SystemExit(1)
           PY
