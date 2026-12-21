@@ -102,7 +102,7 @@ def publicar(url):
         ck=tipo+"_container"
         if not registro.get(ck):
             req={"media_type":tipo,"video_url":url}
-            if tipo=="REELS":req.update(caption=legenda,share_to_feed="true",cover_url=url.rsplit("/",1)[0]+"/CAPA.jpg")
+            if tipo=="REELS":req.update(caption=legenda,share_to_feed="true",is_ai_generated="true",cover_url=url.rsplit("/",1)[0]+"/CAPA.jpg")
             registro[ck]=str(post(uid+"/media",req)["id"])
             salvar()
         cid=registro[ck]

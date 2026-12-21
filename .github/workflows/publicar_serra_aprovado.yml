@@ -61,7 +61,7 @@ jobs:
                   print("Já publicado, media_id:",item["id"]); Path("saida/recibo.json").write_text(json.dumps(item)); break
           else:
               url=os.environ["MEDIA_BASE"]
-              cid=call("POST",uid+"/media",{"media_type":"REELS","video_url":url+"/REEL.mp4","cover_url":url+"/CAPA.jpg","caption":caption,"share_to_feed":"true"})["id"]
+              cid=call("POST",uid+"/media",{"media_type":"REELS","video_url":url+"/REEL.mp4","cover_url":url+"/CAPA.jpg","caption":caption,"share_to_feed":"true","is_ai_generated":"true"})["id"]
               for _ in range(75):
                   status=call("GET",cid,{"fields":"status_code"}).get("status_code")
                   if status=="FINISHED":break
