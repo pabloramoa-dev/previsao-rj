@@ -292,4 +292,8 @@ def salvar_relatorio(agora,eventos,oficiais,defesa,modelos,inmet="ok"):
     return rel
 
 if __name__=="__main__":
-    verificar()
+    rel=verificar()
+    if rel["publicar"]:
+        from plantao_rj.cemaden_contexto import consultar
+        rel["cemaden_regional"]=consultar(dt.datetime.now(TZ))
+        Path("output/plantao_rj/consulta.json").write_text(json.dumps(rel,ensure_ascii=False,indent=2),encoding="utf-8")
