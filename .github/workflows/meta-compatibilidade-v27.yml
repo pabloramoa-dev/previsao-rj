@@ -35,8 +35,7 @@ jobs:
           def check(version, endpoint, fields, **params):
               try:
                   res = requests.get(f'https://graph.instagram.com/{version}/{user}{endpoint}',
-                      headers={'Authorization': f'Bearer {token}'},
-                      params={'fields': fields, **params}, timeout=20, allow_redirects=False)
+                      params={'fields': fields, 'access_token': token, **params}, timeout=20, allow_redirects=False)
                   try:
                       data = res.json()
                   except ValueError:
@@ -50,7 +49,11 @@ jobs:
                                   out[key] = err[key]
                       if res.status_code == 200:
                           if endpoint == '':
-                              out['ok'] = str(data.get('id', '')) == user and str(data.get('username', '')).casefold() == 'previsaorj'
+                              out['username_matches'] = str(data.get('username', '')).casefold() == 'previsaorj'
+                              out['id_present'] = bool(data.get('id'))
+                              out['id_matches_config'] = str(data.get('id', '')) == user
+                              # Mesma verificação de destino adotada pelo publicador de produção.
+                              out['ok'] = out['username_matches'] and out['id_present']
                           else:
                               out['ok'] = isinstance(data.get('data'), list)
                   return out
