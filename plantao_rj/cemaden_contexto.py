@@ -2,6 +2,7 @@
 from __future__ import annotations
 import datetime as dt
 import re
+import unicodedata
 from urllib.parse import urlparse
 
 import requests
@@ -9,6 +10,12 @@ import requests
 BASE = "https://raw.githubusercontent.com/pabloramoa-dev/previsao-modelo/main/data/cemaden_regional/"
 TIPOS = {"hidrológico", "geológico"}
 NIVEIS = {"moderado", "alto", "muito alto"}
+# RGI do IBGE, sem Volta Redonda-Barra Mansa, que pertence ao perfil SulFlu.
+REGIOES_RJ = {"rio de janeiro","petropolis","campos dos goytacazes","macae rio das ostras cabo frio"}
+
+def chave_regiao(nome):
+    n = "".join(c for c in unicodedata.normalize("NFD", nome.lower()) if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[-–—]", " ", n).split())
 
 def selecionar(doc, agora):
     dia = agora.date().isoformat()
@@ -29,6 +36,8 @@ def selecionar(doc, agora):
         nome = item.get("regiao")
         if not isinstance(nome, str) or not nome.strip() or len(nome) > 150 or "\n" in nome or "#" in nome:
             raise ValueError("Região inválida")
+        if chave_regiao(nome) not in REGIOES_RJ:
+            continue
         if item not in regioes:
             regioes.append(item)
     return {"status":"verificado","data":dia,"fonte":doc["fonte"],"regioes":regioes}
