@@ -62,11 +62,35 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg espeak-ng
           pip install -r requirements/test.txt numpy scipy kokoro-onnx soundfile
+      - name: Falas do alerta para o 3D
+        id: falas3d
+        if: steps.consulta.outputs.publicar == 'true'
+        continue-on-error: true
+        run: python -m plantao_rj.roteiro_3d
+      # Modelo principal: 3D com Bia e Bira e a capa própria dos alertas (motor único
+      # no previsao-modelo). Se falhar, o vídeo normal abaixo entra de reserva.
+      # Desligar sem editar: variável ALERTA_3D=nao.
+      - name: Alerta em 3D com capa de alerta
+        id: alerta3d
+        if: steps.falas3d.outcome == 'success'
+        continue-on-error: true
+        uses: pabloramoa-dev/previsao-modelo/.github/actions/alerta-3d@main
+        with:
+          roteiro: output/plantao_rj/roteiro_3d.json
+          video: output/plantao_rj/ALERTA.mp4
+          capa: output/plantao_rj/CAPA.jpg
+          cenario: rio-orla
+          ligado: ${{ vars.ALERTA_3D || 'sim' }}
+          consulta: output/plantao_rj/consulta_3d.json
+          canal: previsao-rj
+      - name: Manifesto do vídeo 3D
+        if: steps.alerta3d.outputs.usado == '3d'
+        run: python -m plantao_rj.roteiro_3d --manifesto
       - name: Preparar HyperFrames
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.consulta.outputs.publicar == 'true' && steps.alerta3d.outputs.usado != '3d'
         uses: ./.github/actions/setup-hyperframes
-      - name: Gerar vídeo 1080x1920 com Bia e Bira no estúdio original
-        if: steps.consulta.outputs.publicar == 'true'
+      - name: Vídeo normal no estúdio original (reserva)
+        if: steps.consulta.outputs.publicar == 'true' && steps.alerta3d.outputs.usado != '3d'
         run: python -m plantao_rj.renderizar
       - name: Hospedar MP4 em Release do canal
         id: release

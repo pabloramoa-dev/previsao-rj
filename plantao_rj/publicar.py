@@ -52,7 +52,7 @@ def publicar(url):
     from plantao_rj.coletar import validar_recorte
     validar_recorte(e)
     manifesto=json.loads((BASE_OUT/"manifesto.json").read_text(encoding="utf-8"))
-    if manifesto.get("motor")!="HyperFrames" or manifesto.get("personagens")!=["bia","bira"] or manifesto.get("cidades")!=e.get("cidades"):
+    if manifesto.get("motor") not in ("HyperFrames","3D") or manifesto.get("personagens")!=["bia","bira"] or manifesto.get("cidades")!=e.get("cidades"):
         raise ValueError("Manifesto não corresponde ao alerta regional validado")
     if manifesto.get("aviso_id")!=e.get("aviso_id") or manifesto.get("avisos",[])!=e.get("avisos",[]):
         raise ValueError("Manifesto não representa todos os avisos validados")
