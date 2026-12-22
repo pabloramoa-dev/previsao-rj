@@ -345,7 +345,7 @@ def main():
     import compor
     from src.previsao_rj.editorial import formats, duracao
     # Isolado neste processo: os Reels normais continuam usando seu roteiro.
-    duracao.cortar_para_janela = lambda beats, durations: (beats, [])
+    duracao.cortar_para_janela = lambda beats, durations, *_a, **_k: (beats, [])
     original = compor.compor
     cena_original = compor.FAB["alerta"]
     icone_original = compor.icone_tempo
