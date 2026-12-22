@@ -7949,11 +7949,106 @@
         "formato": "amanha_no_rio",
         "turno": "noite"
       }
+    },
+    {
+      "media_id": "18032753246702342",
+      "window": "24h",
+      "age_hours": 35.83,
+      "collected_at": "2026-12-22T20:51:32.367391+00:00",
+      "metrics": {
+        "reach": 4165,
+        "shares": 4,
+        "saved": 8,
+        "likes": 122,
+        "comments": 50,
+        "shares_per_1000_reached": 0.96,
+        "views": 5206,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9420,
+        "ig_reels_video_view_total_time": 38954866,
+        "reels_skip_rate": 41.3,
+        "likes_per_1000_reached": 29.29,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.92,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Armação dos Búzios, probabilidade de chuva no dia de 3 por cento.",
+        "tema": "chuva",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 30.18,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18084117902407415",
+      "window": "72h",
+      "age_hours": 72.78,
+      "collected_at": "2026-12-22T20:51:32.367391+00:00",
+      "metrics": {
+        "reach": 4635,
+        "shares": 14,
+        "saved": 8,
+        "likes": 177,
+        "comments": 33,
+        "shares_per_1000_reached": 3.02,
+        "views": 5923,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8629,
+        "ig_reels_video_view_total_time": 40705484,
+        "reels_skip_rate": 41.8,
+        "likes_per_1000_reached": 38.19,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.73,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17926865766461159",
+      "window": "72h",
+      "age_hours": 83.85,
+      "collected_at": "2026-12-22T20:51:32.367391+00:00",
+      "metrics": {
+        "reach": 2726,
+        "shares": 4,
+        "saved": 5,
+        "likes": 115,
+        "comments": 58,
+        "shares_per_1000_reached": 1.47,
+        "views": 3603,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8194,
+        "ig_reels_video_view_total_time": 23420486,
+        "reels_skip_rate": 54.6,
+        "likes_per_1000_reached": 42.19,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.83,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Araruama, máxima de 30 graus.",
+        "tema": "calor",
+        "cta": "Qual é a sua cidade ou bairro? Digite nos comentários para receber a previsão. Siga nosso perfil e compartilhe.",
+        "duracao_s": 22.64,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-21T22:38:16.745097+00:00",
+  "updated_at": "2026-12-22T20:51:32.367391+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -7961,28 +8056,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 4,
+      "amostra": 3,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 3.81,
-          "n": 4
+          "mediana": 2.93,
+          "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 38.89,
-          "n": 4
+          "mediana": 38.56,
+          "n": 3
         },
         "saved_per_1000_reached": {
-          "mediana": 0.99,
-          "n": 4
+          "mediana": 0.98,
+          "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8376.0,
-          "n": 4
+          "mediana": 8367,
+          "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 49.55,
-          "n": 4
+          "mediana": 51.6,
+          "n": 3
         }
       }
     },
@@ -7995,23 +8090,23 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 3.78,
+          "mediana": 2.18,
           "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 38.64,
+          "mediana": 40.11,
           "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 0.98,
+          "mediana": 1.4,
           "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8289.5,
+          "mediana": 8215.5,
           "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 49.8,
+          "mediana": 53.2,
           "n": 2
         }
       }
@@ -8081,28 +8176,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 1,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 4.26,
-          "n": 1
+          "mediana": 2.61,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 34.07,
-          "n": 1
+          "mediana": 31.68,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 0.0,
-          "n": 1
+          "mediana": 0.96,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8615,
-          "n": 1
+          "mediana": 9017.5,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 47.9,
-          "n": 1
+          "mediana": 44.6,
+          "n": 2
         }
       }
     },
