@@ -21,7 +21,7 @@ concurrency:
 jobs:
   avaliar:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     env:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
@@ -42,7 +42,7 @@ jobs:
           python -m unittest discover -s tests -p test_limite_diario_rj.py
       - name: Consultar Defesa Civil e INMET nos 78 municípios do recorte RJ
         id: consulta
-        run: python -m plantao_rj.coletar || (sleep 20 && python -m plantao_rj.coletar)
+        run: python fontes_reserva.py --ate 15:00 -- plantao_rj.coletar
       - name: Registro da evidência e decisão
         if: always()
         run: |

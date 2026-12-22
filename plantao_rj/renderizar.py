@@ -87,7 +87,8 @@ def roteiro(rel, e):
     if not nivel:
         raise ValueError("Severidade oficial desconhecida")
     titulo = e["evento"].upper() if oficial else TITULOS[e["tipo"]]
-    fonte = e["fonte"] if oficial else "ICON + GFS"
+    from fontes_reserva import rotulo_modelos
+    fonte = e["fonte"] if oficial else rotulo_modelos()
     url = e["url"] if oficial else "https://open-meteo.com/"
     inicio, fim = [datetime.fromisoformat(e[k]).astimezone(TZ) for k in ("inicio", "fim")]
     periodo = f"{inicio:%d/%m %H:%M} — {fim:%d/%m %H:%M}"
