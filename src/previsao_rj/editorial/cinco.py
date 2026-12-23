@@ -14,6 +14,7 @@ emprestado de outra.
 from __future__ import annotations
 
 import math
+import os
 from datetime import date
 from typing import Any
 
@@ -54,6 +55,17 @@ LAGOS_RODIZIO = ("arraial_do_cabo","armacao_dos_buzios","saquarema","araruama","
 LAGOS_IDS = frozenset((*LAGOS_RODIZIO, 'cabo_frio'))
 
 
+def _turno():
+    return int(os.environ.get('PREVISAO_RJ_HORA_ALVO', '6') == '18')
+
+
+def _slot(data_publicacao):
+    try:
+        return (date.fromisoformat(str(data_publicacao)[:10]).toordinal() - 1) * 2 + _turno()
+    except (TypeError, ValueError):
+        return None
+
+
 def cidade_lagos(data_publicacao):
     """Dia local de publicação, inclusive no boletim noturno de amanhã."""
     try:
@@ -64,7 +76,7 @@ def cidade_lagos(data_publicacao):
     if dia_semana == 4:
         return 'cabo_frio'
     indice = semana * 6 + dia_semana - (dia_semana > 4)
-    return LAGOS_RODIZIO[indice % len(LAGOS_RODIZIO)]
+    return LAGOS_RODIZIO[(indice * 2 + _turno()) % len(LAGOS_RODIZIO)]
 
 
 def linha_lagos(locations, data_publicacao):
@@ -85,21 +97,32 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data
     por_id = {l.get('id'): l for l in validos}
     usados: set[str] = set()
     linhas: list[dict[str, Any]] = []
+    slot = _slot(data_publicacao)
     for rotulo, ids, zonas in REGIOES:
-        escolhido = next((por_id[i] for i in ids if i in por_id and i not in usados), None)
-        if escolhido is None and zonas:
-            escolhido = next((l for l in validos if l.get('zone') in zonas
-                              and l.get('id') not in usados), None)
+        candidatos = [por_id[i] for i in ids if i in por_id and i not in usados]
+        candidatos.extend(sorted((l for l in validos if l.get('zone') in zonas
+                                  and l.get('id') not in usados
+                                  and l.get('id') not in ids), key=lambda l: str(l.get('id'))))
+        escolhido = candidatos[(slot or 0) % len(candidatos)] if candidatos else None
         if escolhido is not None:
             usados.add(escolhido.get('id'))
             linhas.append(_linha(rotulo, escolhido, rotulo))
-    for loc in validos:
+    restantes = sorted(validos, key=lambda l: str(l.get('id')))
+    if slot is not None and restantes:
+        offset = slot % len(restantes)
+        restantes = restantes[offset:] + restantes[:offset]
+    for loc in restantes:
         if len(linhas) >= minimo:
             break
         if loc.get('id') in usados or loc.get('id') in LAGOS_IDS:
             continue
         usados.add(loc.get('id'))
         linhas.append(_linha(loc['name'], loc, None))
+    # Alterna a abertura entre as regiões metropolitanas; Lagos fica como
+    # complemento, sem dominar a primeira linha quando há outras regiões.
+    if slot is not None and linhas:
+        offset = slot % len(linhas)
+        linhas = linhas[offset:] + linhas[:offset]
     lagos = linha_lagos(locations, data_publicacao)
     if lagos is not None:
         linhas.append(lagos)
