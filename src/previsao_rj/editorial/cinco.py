@@ -38,6 +38,34 @@ def _valido(loc: dict[str, Any]) -> bool:
                for k in ('min_c', 'max_c'))
 
 
+def relevancia(loc):
+    """Faixas editoriais, não classificação oficial de alertas.
+    Empates preservam o rodízio; dados ausentes não geram prioridade.
+    """
+    def n(campo, default=0):
+        v = loc.get(campo)
+        return v if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else default
+
+    chuva, rajada = n('rain_mm'), n('wind_gust_max_kmh')
+    calor = max(n('max_c'), n('apparent_max_c'))
+    frio = n('min_c', 99)
+    if chuva >= 50 or rajada >= 80 or calor >= 40 or frio <= 5:
+        return 3
+    if chuva >= 30 or rajada >= 60 or calor >= 37 or frio <= 10:
+        return 2
+    if chuva >= 15 or rajada >= 45 or calor >= 35 or frio <= 13:
+        return 1
+    return 0
+
+
+def _priorizar(candidatos, slot):
+    if not candidatos:
+        return None
+    offset = (slot or 0) % len(candidatos)
+    rodizio = candidatos[offset:] + candidatos[:offset]
+    return max(rodizio, key=relevancia)
+
+
 def _linha(nome: str, loc: dict[str, Any], regiao: str | None) -> dict[str, Any]:
     row = {'nome': nome, 'min': loc['min_c'], 'max': loc['max_c'],
            'id': loc.get('id'), 'regiao': regiao}
@@ -82,9 +110,14 @@ def cidade_lagos(data_publicacao):
 def linha_lagos(locations, data_publicacao):
     escolhido = cidade_lagos(data_publicacao)
     local = next((l for l in locations if l.get('id') == escolhido and _valido(l)), None)
+    candidatos = [l for l in locations if l.get('id') in LAGOS_IDS and _valido(l)]
+    if escolhido != 'cabo_frio' or local is None:
+        candidatos.sort(key=lambda l: (l.get('id') != escolhido, str(l.get('id'))))
+        if candidatos:
+            local = max(candidatos, key=relevancia)
     if local is None:
         return None
-    nome = 'Búzios' if escolhido == 'armacao_dos_buzios' else local['name']
+    nome = 'Búzios' if local.get('id') == 'armacao_dos_buzios' else local['name']
     return _linha(nome, local, 'Região dos Lagos')
 
 
@@ -103,7 +136,7 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data
         candidatos.extend(sorted((l for l in validos if l.get('zone') in zonas
                                   and l.get('id') not in usados
                                   and l.get('id') not in ids), key=lambda l: str(l.get('id'))))
-        escolhido = candidatos[(slot or 0) % len(candidatos)] if candidatos else None
+        escolhido = _priorizar(candidatos, slot)
         if escolhido is not None:
             usados.add(escolhido.get('id'))
             linhas.append(_linha(rotulo, escolhido, rotulo))
@@ -111,6 +144,7 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data
     if slot is not None and restantes:
         offset = slot % len(restantes)
         restantes = restantes[offset:] + restantes[:offset]
+    restantes.sort(key=relevancia, reverse=True)
     for loc in restantes:
         if len(linhas) >= minimo:
             break
@@ -126,6 +160,8 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data
     lagos = linha_lagos(locations, data_publicacao)
     if lagos is not None:
         linhas.append(lagos)
+    # A ordenação estável mantém o rodízio em condições equivalentes.
+    linhas.sort(key=lambda l: relevancia(por_id.get(l['id'], {})), reverse=True)
     return linhas
 
 
