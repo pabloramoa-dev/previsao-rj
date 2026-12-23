@@ -18,3 +18,16 @@ def test_abertura_alterna_por_turno(monkeypatch):
     assert cidade_lagos('2026-12-25') == 'cabo_frio'
     monkeypatch.setenv('PREVISAO_RJ_HORA_ALVO', '6')
     assert cidade_lagos('2026-12-25') == 'cabo_frio'
+
+
+def test_extremo_tem_prioridade(monkeypatch):
+    monkeypatch.setenv('PREVISAO_RJ_HORA_ALVO', '6')
+    locais = [dict(id=ids[0], name=ids[0], min_c=20, max_c=30)
+              for _, ids, _ in REGIOES]
+    locais.append(dict(id='nova_iguacu', name='Nova Iguaçu', zone='baixada',
+                       min_c=20, max_c=30, rain_mm=65))
+    locais.append(dict(id='araruama', name='Araruama', min_c=20, max_c=30, rain_mm=35))
+    linhas = cinco_regioes(locais, data_publicacao='2026-12-23')
+    assert linhas[0]['id'] == 'nova_iguacu'
+    assert linhas[1]['id'] == 'araruama'
+    assert len(linhas) == 7
