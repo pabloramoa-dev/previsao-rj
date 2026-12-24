@@ -105,7 +105,8 @@ def _linhas_amanha_no_rio(snapshot: dict, item: dict, names: dict) -> list[str]:
     linhas = _linhas_do_dia(dia)
     if not linhas:
         return []
-    cinco = cinco_regioes(dia)
+    # Mesma data do vídeo: o rodízio escolhe os mesmos pontos na tela e aqui.
+    cinco = cinco_regioes(dia, data_publicacao=snapshot['forecast']['today'].get('date'))
     if cinco:
         linhas.append('')
         linhas += [f"📍 {c['nome']}: {_g(c['min'])}° / {_g(c['max'])}°" for c in cinco]

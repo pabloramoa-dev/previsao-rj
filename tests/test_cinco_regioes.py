@@ -8,6 +8,8 @@ from src.previsao_rj.editorial.cinco import cinco_regioes, fala_resumo, faltando
 from src.previsao_rj.editorial.formats import prepare
 from src.previsao_rj.editorial.duracao import cortar_para_janela
 
+# A ordem das linhas alterna por data/turno e sobe quem tem tempo mais severo
+# (rodízio de 23/12/2026). O que não muda: as seis regiões, sem repetição.
 OBRIGATORIAS = ['Niterói', 'Centro do Rio', 'Zona Sul', 'Zona Norte', 'Baixada', 'Campo Grande']
 
 # Os dez pontos-âncora (sample_tier 1) que a coleta diária traz.
@@ -25,17 +27,22 @@ TIER1 = [
 ]
 
 
+def mesmas_regioes(nomes, esperadas=OBRIGATORIAS):
+    return sorted(nomes) == sorted(esperadas)
+
+
 def locais():
     return [{'id': i, 'name': n, 'zone': z, 'min_c': lo, 'max_c': hi,
              'rain_probability_pct': 20, 'gust_kmh': 20}
             for i, n, z, lo, hi in TIER1]
 
 
-def test_coleta_diaria_vira_as_cinco_na_ordem():
+def test_coleta_diaria_vira_as_seis_regioes():
     linhas = cinco_regioes(locais())
-    assert [l['nome'] for l in linhas] == OBRIGATORIAS
-    assert [l['id'] for l in linhas] == ['icarai', 'centro_rio', 'copacabana',
-                                         'meier', 'duque_de_caxias', 'campo_grande']
+    assert mesmas_regioes([l['nome'] for l in linhas])
+    assert {l['nome']: l['id'] for l in linhas} == {
+        'Niterói': 'icarai', 'Centro do Rio': 'centro_rio', 'Zona Sul': 'copacabana',
+        'Zona Norte': 'meier', 'Baixada': 'duque_de_caxias', 'Campo Grande': 'campo_grande'}
     assert faltando(linhas) == []
 
 
@@ -72,8 +79,8 @@ def test_regiao_ausente_nao_empresta_numero_e_completa_com_nome_real():
     assert len(linhas) == 6
     assert 'Campo Grande' not in [l['nome'] for l in linhas]
     assert faltando(linhas) == ['Campo Grande']
-    extra = linhas[-1]
-    assert extra['regiao'] is None and extra['nome'] in {'Tijuca', 'Barra da Tijuca', 'Nova Iguaçu'}
+    extras = [l for l in linhas if l['regiao'] is None]
+    assert len(extras) == 1 and extras[0]['nome'] in {'Tijuca', 'Barra da Tijuca', 'Nova Iguaçu'}
 
 
 def test_ponto_sem_minima_ou_maxima_fica_de_fora():
@@ -87,10 +94,15 @@ def test_ponto_sem_minima_ou_maxima_fica_de_fora():
 
 
 def test_fala_do_resumo_e_curta_e_nomeia_as_regioes():
-    fala = fala_resumo(cinco_regioes(locais()))
-    assert fala == 'Niterói, Centro, Zona Sul, Zona Norte, Baixada e Campo Grande: de 28 a 35 graus.'
+    linhas = cinco_regioes(locais())
+    fala = fala_resumo(linhas)
+    assert fala.endswith(': de 28 a 35 graus.')
+    falados = fala.split(':')[0].replace(' e ', ', ').split(', ')
+    assert falados == [l['nome'].replace('Centro do Rio', 'Centro') for l in linhas]
+    assert mesmas_regioes(falados, ['Niterói', 'Centro', 'Zona Sul', 'Zona Norte',
+                                    'Baixada', 'Campo Grande'])
     assert len(fala.split()) <= 16
-    assert fala_resumo(cinco_regioes(locais()), 'No sábado').startswith('No sábado, em Niterói')
+    assert fala_resumo(linhas, 'No sábado').startswith(f'No sábado, em {falados[0]}')
 
 
 @pytest.fixture
@@ -104,7 +116,7 @@ def test_formato_principal_mostra_as_cinco(snap_tier1):
     beats = prepare(snap_tier1, 'rio_antes_de_sair')['beats']
     resumo = [b for b in beats if b['tipo'] == 'resumo']
     assert len(resumo) == 1
-    assert [c['nome'] for c in resumo[0]['dados']['cidades']] == OBRIGATORIAS
+    assert mesmas_regioes([c['nome'] for c in resumo[0]['dados']['cidades']])
     palavras = sum(len(b['fala'].split()) for b in beats)
     assert palavras <= 80
 
@@ -129,7 +141,7 @@ def test_fim_de_semana_mostra_as_cinco_em_cada_dia(snap_tier1, monkeypatch):
     beats = F.prepare(snap_tier1, 'fim_de_semana')['beats']
     resumos = [b for b in beats if b['tipo'] == 'resumo']
     assert [r['dados']['titulo'] for r in resumos] == ['SÁBADO NA REGIÃO', 'DOMINGO NA REGIÃO']
-    assert all([c['nome'] for c in r['dados']['cidades']] == OBRIGATORIAS for r in resumos)
+    assert all(mesmas_regioes([c['nome'] for c in r['dados']['cidades']]) for r in resumos)
     assert beats[0]['tipo'] == 'nenhum'
     assert not any('nos pontos consultados' in b['fala'] for b in beats)
 
@@ -141,5 +153,5 @@ def test_formato_de_chuva_tambem_mostra_as_cinco(snap_tier1):
         pytest.skip('fixture sem pauta de chuva pronta')
     resumo = [b for b in beats if b['tipo'] == 'resumo']
     assert len(resumo) == 1
-    assert [c['nome'] for c in resumo[0]['dados']['cidades']] == OBRIGATORIAS
+    assert mesmas_regioes([c['nome'] for c in resumo[0]['dados']['cidades']])
     assert beats[-1]['tipo'] != 'resumo'

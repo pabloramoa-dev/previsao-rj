@@ -23,8 +23,8 @@ MANHA = Path('.github/workflows/reel_manha.yml')
 NOITE = Path('.github/workflows/reel_noite.yml')
 CINCO = ['Niterói', 'Centro do Rio', 'Zona Sul', 'Baixada', 'Campo Grande']
 # A fixture legada não contém dados meteorológicos da Zona Norte; a sexta
-# linha deve ser identificada como Barra da Tijuca, jamais atribuída ao Norte.
-SEIS_DA_FIXTURE = CINCO + ['Barra da Tijuca']
+# linha é um ponto real com o próprio nome, jamais atribuída ao Norte. Qual
+# ponto e em que ordem depende do rodízio por data/turno (23/12/2026).
 
 
 def test_apresentador_segue_o_turno():
@@ -65,9 +65,15 @@ def test_roteiro_de_amanha_le_o_bloco_de_amanha(snapshot):
     resumo = [b for b in beats if b['tipo'] == 'resumo']
     assert len(resumo) == 1
     assert resumo[0]['dados']['titulo'] == 'AMANHÃ NA REGIÃO'
-    assert [c['nome'] for c in resumo[0]['dados']['cidades']] == SEIS_DA_FIXTURE
+    cidades = resumo[0]['dados']['cidades']
+    assert len(cidades) == 6
+    assert sorted(c['nome'] for c in cidades if c['regiao']) == sorted(CINCO)
+    reais = {l['id']: l['name'] for l in amanha}
+    extras = [c for c in cidades if not c['regiao']]
+    assert len(extras) == 1 and extras[0]['nome'] == reais[extras[0]['id']]
     assert all(c['max'] == 40.0 for c in resumo[0]['dados']['cidades'])
-    assert resumo[0]['fala'].startswith('Niterói, Centro, Zona Sul, Baixada, Campo Grande e Barra da Tijuca')
+    nomes = [c['nome'].replace('Centro do Rio', 'Centro') for c in cidades]
+    assert resumo[0]['fala'].startswith(', '.join(nomes[:-1]) + ' e ' + nomes[-1])
     assert 'Zona Norte' not in [c['nome'] for c in resumo[0]['dados']['cidades']]
     falas = ' '.join(b['fala'] for b in beats)
     assert falas.count('Amanhã') + falas.count('amanhã') <= 3   # sem repetição cansativa
