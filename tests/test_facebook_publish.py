@@ -157,3 +157,28 @@ def test_usuario_do_sistema_sem_a_pagina_e_bloqueado(env):
         fb.run("reel", "u", "c", "k", repo="r", state_path=env,
                client=client(MetaUsuarioDoSistema(tem_acesso=False)))
     assert exc.value.kind == "destination"
+
+
+def test_video_ainda_invisivel_apos_o_finish_espera_e_confirma(env):
+    class Atrasada(FakeMeta):
+        faltam = 2
+
+        def request(self, method, url, timeout=None, params=None, data=None, headers=None):
+            if method == "GET" and url.endswith("/v1") and self.finished and self.faltam:
+                self.faltam -= 1
+                return FakeResp(400, {"error": {"code": 100, "error_subcode": 33, "message": "does not exist"}})
+            return super().request(method, url, timeout, params, data, headers)
+
+    meta = Atrasada()
+    e = fb.run("reel", "u", "c", "k", repo="r", state_path=env, client=client(meta), confirm_every=0)
+    assert e["status"] == "published" and meta.faltam == 0
+    assert sum("rupload" in c[1] for c in meta.calls) == 1
+
+
+def test_retomada_com_token_de_sistema_confirma_sem_reenviar(env):
+    meta = MetaUsuarioDoSistema()
+    meta.finished.add("v1")
+    chave = fb.unique_key("r", "111", "reel", "k")
+    fb.save_state(env, {chave: {"status": "unknown", "video_id": "v1", "finish_sent": True}})
+    e = fb.run("reel", "u", "c", "k", repo="r", state_path=env, client=client(meta))
+    assert e["status"] == "published" and not [c for c in meta.calls if c[0] == "POST"]

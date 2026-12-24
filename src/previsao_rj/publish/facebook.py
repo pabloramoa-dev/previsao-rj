@@ -353,6 +353,7 @@ def run(kind: str, video_url: str, ig_caption: str, dedupe_key: str, *, repo: st
         return entry
     if entry.get("status") in {"unknown", "publishing"} and entry.get("video_id"):
         # Execução anterior pode ter publicado: pergunta à Meta antes de repetir.
+        client.verify_destination()   # troca para o token da Página, se preciso
         info = client.confirm(entry["video_id"])
         if info["confirmed"]:
             entry.update(status="published", confirmed_at=_now(),
@@ -398,7 +399,14 @@ def run(kind: str, video_url: str, ig_caption: str, dedupe_key: str, *, repo: st
     try:
         # A Meta processa depois do finish: confere por até ~5 min.
         for _ in range(30):
-            info = client.confirm(result["video_id"])
+            try:
+                info = client.confirm(result["video_id"])
+            except FacebookError as exc:
+                # Logo após o finish a Meta pode responder "objeto não existe"
+                # (code 100) por alguns segundos: espera e pergunta de novo.
+                if exc.kind != "param":
+                    raise
+                info = {"confirmed": False}
             if info["confirmed"] or kind == "story":
                 break
             time.sleep(confirm_every)
