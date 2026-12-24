@@ -175,6 +175,13 @@ class Client:
         """Token é de PÁGINA e da página certa; nome/usuário batem com a trava."""
         me = self.get("me", fields="id,name")
         if str(me.get("id")) != self.cfg.page_id:
+            # Token de usuário do sistema (não cai quando a senha muda): pede à
+            # Meta o token DESTA Página e passa a usar só ele nesta execução.
+            dado = self.get(self.cfg.page_id, fields="id,access_token")
+            if str(dado.get("id")) == self.cfg.page_id and dado.get("access_token"):
+                self.cfg.token = dado["access_token"]
+                me = self.get("me", fields="id,name")
+        if str(me.get("id")) != self.cfg.page_id:
             raise FacebookError("DESTINO BLOQUEADO: o token não pertence a FACEBOOK_PAGE_ID",
                                 transient=False, kind="destination")
         page = self.get(self.cfg.page_id, fields="id,name,username,link")
