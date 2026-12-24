@@ -78,6 +78,8 @@ def render(character, destination, snapshot=None, format="rio_antes_de_sair", to
     from ...editorial.formats import prepare
     prepared = prepare(snapshot, format, topic=topic) if snapshot is not None else None
     beats = prepared["beats"] if prepared else demo_beats(character)
+    from fala_final import encerrar   # todo vídeo termina com a mesma fala
+    beats = encerrar(beats)
     raw, narration = work / 'raw.wav', work / 'narracao.wav'
 
     def narrar(batidas):

@@ -226,6 +226,17 @@ def roteiro_consolidado(rel,e):
     return bia,bira,legenda,nivel,fonte
 
 def blocos_apresentacao(bia,bira):
+    """Blocos na ordem de fala; o último sempre termina com a fala final da rede."""
+    from fala_final import com_fala_final
+    blocos=_blocos_apresentacao(bia,bira)
+    if blocos:
+        personagem,beats=blocos[-1]
+        ultima=dict(beats[-1])
+        ultima["fala"]=com_fala_final(ultima["fala"]); ultima["legenda"]=com_fala_final(ultima["legenda"])
+        blocos[-1]=(personagem,beats[:-1]+[ultima])
+    return blocos
+
+def _blocos_apresentacao(bia,bira):
     pares=[(personagem,b) for personagem,beats in (("bia",bia),("bira",bira)) for b in beats]
     if pares and all("ordem_alerta" in b for _,b in pares):
         pares.sort(key=lambda p:p[1]["ordem_alerta"])
@@ -411,7 +422,7 @@ def main():
     compor.compor = compor_alerta
     os.environ["PREVISAO_RJ_HORA_ALVO"] = str(datetime.now(TZ).hour)
     bloco = {"date":rel["data"],"locations":[]}
-    snap = {"forecast":{"today":bloco,"tomorrow":bloco}}
+    snap = {"forecast":{"today":bloco,"tomorrow":bloco}, "alerta_14h": True}   # partes: só a última leva a fala final
     partes = []
     for idx,(personagem, beats) in enumerate(blocos_apresentacao(bia,bira)):
         formats.prepare = lambda *args, **kwargs: {"beats":beats}

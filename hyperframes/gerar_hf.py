@@ -306,13 +306,19 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
         except Exception as _erro:
             print(f'[boletim_util] falhou ({_erro!r}); usando o roteiro antigo')
 
+    # Todo vídeo termina com a mesma fala (fala_final.py). Alerta em partes
+    # já vem encerrado pelo próprio roteiro.
+    from fala_final import encerrar
+    if not (snapshot or {}).get('alerta_14h'):
+        batidas = encerrar(batidas)
+
     # 1) voz -> linha do tempo real (com o mesmo corte editorial do Manim)
     segs = narrar(batidas, personagem, work)
     if not demo:
         from src.previsao_rj.editorial.duracao import cortar_para_janela
         duracoes = [s['fim'] - s['ini'] for s in segs]
         restantes, cortadas = cortar_para_janela(
-            batidas, duracoes, teto=118.0 if _BOLETIM['ativo'] else 38.0)
+            batidas, duracoes, teto=118.0 if _BOLETIM['ativo'] else 41.0)
         if cortadas:
             print(f'[duracao] {sum(duracoes):.1f}s excede a janela; cortando {len(cortadas)} batida(s)')
             batidas = restantes
