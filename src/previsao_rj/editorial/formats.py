@@ -317,6 +317,16 @@ def _maior(locais, campo):
     return max(com, key=lambda l: l[campo]) if com else None
 
 
+def cartao_do_giro(giro, falados, chamada):
+    """Quadro com um lugar de cada região; `falados` são os lidos em voz alta."""
+    cidades = [{'nome': l['name'], 'min': l['min_c'], 'max': l['max_c'], 'id': l['id'],
+                'regiao': l['regiao'], 'giro': True,
+                **({'prob_chuva': l['rain_probability_pct']} if number(l.get('rain_probability_pct')) else {}),
+                **({'chuva_mm': l['rain_mm']} if number(l.get('rain_mm')) else {})} for l in giro]
+    lidos = ' '.join(f"{l['name']}, {l['max_c']:g}." for l in falados)
+    return batida(f'{chamada} {lidos}', 'resumo', cidades=cidades, titulo='GIRO PELO ESTADO')
+
+
 def falas_do_giro(giro, locais, topico):
     """(abertura, cartão do giro, destaque do tópico ou None).
 
@@ -325,13 +335,7 @@ def falas_do_giro(giro, locais, topico):
     """
     abre = giro[0]
     abertura = f"{em_local(abre['name'], inicio=True)}, máxima de {abre['max_c']:g} graus."
-    cidades = [{'nome': l['name'], 'min': l['min_c'], 'max': l['max_c'], 'id': l['id'],
-                'regiao': l['regiao'], 'giro': True,
-                **({'prob_chuva': l['rain_probability_pct']} if number(l.get('rain_probability_pct')) else {}),
-                **({'chuva_mm': l['rain_mm']} if number(l.get('rain_mm')) else {})} for l in giro]
-    outros = ' '.join(f"{l['name']}, {l['max_c']:g}." for l in giro[1:])
-    cartao = batida(f'Agora, as máximas pelo estado. {outros}', 'resumo', cidades=cidades,
-                    titulo='GIRO PELO ESTADO')
+    cartao = cartao_do_giro(giro, giro[1:], 'Agora, as máximas pelo estado.')
     todos = list({l['id']: l for l in [*locais, *giro]}.values())
     destaque = None
     if topico in {'chuva', 'janela_chuva'}:

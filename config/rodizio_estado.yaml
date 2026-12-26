@@ -1,7 +1,9 @@
-# Rodízio do Reel da manhã: o estado inteiro (pedido do dono, 26/12/2026).
+# Giro pelo estado nos Reels das 6h e das 18h (pedido do dono, 26/12/2026).
 #
-# Os 92 municípios do RJ (a capital entra por 17 bairros), em seis grupos.
-# Todo dia o vídeo mostra UM lugar de cada grupo; ver editorial/rodizio.py.
+# 79 municípios do RJ (a capital entra por 17 bairros), em seis grupos. Cada
+# vídeo mostra UM lugar de cada grupo; ver editorial/giro.py.
+# FORA de propósito: 13 cidades do Sul Fluminense, cobertas por outro canal do
+# dono: as 12 do Médio Paraíba e Angra dos Reis.
 # Coordenadas: sede municipal (IBGE, via kelvins/municipios-brasileiros);
 # bairros: config/locais_rj.yaml. Esta lista não entra no contraste nem na
 # nota de confiança, que continuam com os pontos de locais_rj.yaml.
@@ -62,34 +64,21 @@ grupos:
       - {id: iguaba_grande, name: "Iguaba Grande", municipality: iguaba_grande, latitude: -22.8495, longitude: -42.2299}
       - {id: armacao_dos_buzios, name: "Armação dos Búzios", municipality: armacao_dos_buzios, latitude: -22.7528, longitude: -41.8846}
       - {id: silva_jardim, name: "Silva Jardim", municipality: silva_jardim, latitude: -22.6574, longitude: -42.3961}
-  - id: sul_costa_verde
-    nome: "Sul Fluminense e Costa Verde"
+  - id: centro_sul_costa_verde
+    nome: "Centro-Sul e Costa Verde"
     locais:
-      - {id: volta_redonda, name: "Volta Redonda", municipality: volta_redonda, latitude: -22.5202, longitude: -44.0996}
       - {id: tres_rios, name: "Três Rios", municipality: tres_rios, latitude: -22.1165, longitude: -43.2185}
-      - {id: resende, name: "Resende", municipality: resende, latitude: -22.4705, longitude: -44.4509}
       - {id: vassouras, name: "Vassouras", municipality: vassouras, latitude: -22.4059, longitude: -43.6686}
-      - {id: angra_dos_reis, name: "Angra dos Reis", municipality: angra_dos_reis, latitude: -23.0011, longitude: -44.3196}
-      - {id: barra_mansa, name: "Barra Mansa", municipality: barra_mansa, latitude: -22.5481, longitude: -44.1752}
       - {id: paraiba_do_sul, name: "Paraíba do Sul", municipality: paraiba_do_sul, latitude: -22.1585, longitude: -43.304}
-      - {id: valenca, name: "Valença", municipality: valenca, latitude: -22.2445, longitude: -43.7129}
       - {id: miguel_pereira, name: "Miguel Pereira", municipality: miguel_pereira, latitude: -22.4572, longitude: -43.4803}
-      - {id: barra_do_pirai, name: "Barra do Piraí", municipality: barra_do_pirai, latitude: -22.4715, longitude: -43.8269}
       - {id: paty_do_alferes, name: "Paty do Alferes", municipality: paty_do_alferes, latitude: -22.4309, longitude: -43.4285}
-      - {id: itatiaia, name: "Itatiaia", municipality: itatiaia, latitude: -22.4897, longitude: -44.5675}
       - {id: paraty, name: "Paraty", municipality: paraty, latitude: -23.2221, longitude: -44.7175}
-      - {id: porto_real, name: "Porto Real", municipality: porto_real, latitude: -22.4175, longitude: -44.2952}
       - {id: mendes, name: "Mendes", municipality: mendes, latitude: -22.5245, longitude: -43.7312}
-      - {id: pirai, name: "Piraí", municipality: pirai, latitude: -22.6215, longitude: -43.9081}
       - {id: sapucaia, name: "Sapucaia", municipality: sapucaia, latitude: -21.9949, longitude: -42.9142}
-      - {id: pinheiral, name: "Pinheiral", municipality: pinheiral, latitude: -22.5172, longitude: -44.0022}
       - {id: areal, name: "Areal", municipality: areal, latitude: -22.2283, longitude: -43.1118}
-      - {id: rio_claro, name: "Rio Claro", municipality: rio_claro, latitude: -22.72, longitude: -44.1419}
       - {id: mangaratiba, name: "Mangaratiba", municipality: mangaratiba, latitude: -22.9594, longitude: -44.0409}
       - {id: engenheiro_paulo_de_frontin, name: "Engenheiro Paulo de Frontin", municipality: engenheiro_paulo_de_frontin, latitude: -22.5498, longitude: -43.6827}
-      - {id: quatis, name: "Quatis", municipality: quatis, latitude: -22.4045, longitude: -44.2597}
       - {id: comendador_levy_gasparian, name: "Comendador Levy Gasparian", municipality: comendador_levy_gasparian, latitude: -22.0404, longitude: -43.214}
-      - {id: rio_das_flores, name: "Rio das Flores", municipality: rio_das_flores, latitude: -22.1692, longitude: -43.5856}
   - id: serra
     nome: "Região Serrana"
     locais:

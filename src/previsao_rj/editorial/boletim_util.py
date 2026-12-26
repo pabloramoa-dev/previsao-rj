@@ -32,7 +32,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))   # raiz: fala_final.py
 from fala_final import CHAMADA_FINAL, FALA_FINAL  # noqa: E402
-from .formats import abertura_chuva_24h, batida  # noqa: E402
+from .formats import abertura_chuva_24h, batida, cartao_do_giro  # noqa: E402
+from .giro import do_snapshot as giro_do_snapshot  # noqa: E402
 from .script import faixa_escrita, faixa_falada, hora_agora
 
 try:                                   # canais estaduais (com estado.py)
@@ -485,6 +486,14 @@ def batidas_util(snapshot, amanha, cidades):
     b.append(batida(fala, 'resumo', cidades=cidades,
                     titulo=('AMANHÃ' if amanha else 'HOJE') + ' NA REGIÃO'))
 
+    # 5b) giro pelo estado: um lugar de cada região, diferente todo dia.
+    giro = giro_do_snapshot(snapshot, noite=amanha)
+    if giro:
+        # Quem já foi lido no quadro das regiões aparece na tela, sem repetir na voz.
+        lidos = {c.get('id') for c in cidades}
+        b.append(cartao_do_giro(giro, [l for l in giro if l['id'] not in lidos],
+                                f'E as máximas de {quando} pelo estado.'))
+
     # 6) uma dica prática
     dicas = []
     if calor_sens or calor_forte or t_max >= 32:
@@ -568,6 +577,12 @@ def legenda_util(snapshot, batidas, amanha, assinatura='', hashtags=''):
             extra = f" · chuva {c['hora_chuva']}" if c.get('hora_chuva') else ''
             sens = f" · sensação {c['sensacao']}°" if c.get('sensacao') else ''
             linhas.append(f"📍 {c['nome']}: {c['min']:g}° a {c['max']:g}°{sens}{extra}")
+    giro = next((x for x in batidas if x['tipo'] == 'resumo'
+                 and x['dados'].get('titulo') == 'GIRO PELO ESTADO'), None)
+    if giro:
+        linhas += ['', '🗺️ Giro pelo estado']
+        linhas += [f"📍 {c['nome']} ({c['regiao']}): {c['min']:g}° a {c['max']:g}°"
+                   for c in giro['dados']['cidades']]
     dica = next((x for x in batidas[1:] if x['tipo'] == 'nenhum'), None)
     if dica:
         linhas += ['', '💡 ' + dica['legenda']]

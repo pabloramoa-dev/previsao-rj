@@ -199,16 +199,16 @@ def _day_block(locations: list[dict[str, Any]],
 
 
 def anexar_giro(document: dict[str, Any], collected: dict[str, SourceResult],
-                lugares: list[dict[str, Any]]) -> None:
-    """Põe os lugares do rodízio estadual em `today.giro`.
+                lugares: list[dict[str, Any]], bloco: str = "today") -> None:
+    """Põe os lugares do rodízio estadual em `forecast.<bloco>.giro`.
 
     Ficam FORA de `locations` de propósito: contraste, pauta e nota de confiança
     seguem com os pontos fixos.
     """
     pontos = {m: (r.payload or {}).get("points", {}) for m, r in collected.items() if r.usable}
-    hoje = document["forecast"]["today"]
-    bloco = _day_block(lugares, pontos, document["forecast"]["primary_model"], 0, hoje["date"])
-    hoje["giro"] = bloco["locations"]
+    dia = document["forecast"][bloco]
+    dia["giro"] = _day_block(lugares, pontos, document["forecast"]["primary_model"],
+                             {"today": 0, "tomorrow": 1}[bloco], dia["date"])["locations"]
 
 
 def build(
