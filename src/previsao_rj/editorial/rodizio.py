@@ -9,6 +9,9 @@ Agora a abertura segue uma lista fixa, um lugar por dia, alternando região
 metropolitana e Região dos Lagos. As duas pontas do contraste continuam na
 fala, logo depois. Só risco real (chuva >= 50 mm ou rajada >= 60 km/h) fura
 a fila. Vídeo e legenda chamam a mesma função.
+
+Esta é a RESERVA: no dia a dia quem abre é o giro pelo estado (giro.py), com
+os 92 municípios. Ela só vale se a coleta do giro falhar.
 """
 from __future__ import annotations
 
@@ -33,7 +36,7 @@ def _num(valor):
             and math.isfinite(valor))
 
 
-def _em_risco(locais, topico):
+def em_risco(locais, topico):
     """Só o risco que a própria pauta mostra: rajada em vento, volume em chuva."""
     campo, limite = {'vento': ('wind_gust_max_kmh', RAJADA_RISCO_KMH),
                      'chuva': ('rain_mm', CHUVA_RISCO_MM),
@@ -59,7 +62,7 @@ def ordenar_abertura(locais, ids_da_pauta, topico, data):
     base = pauta if topico == 'janela_chuva' else locais
     validos = {l.get('id'): l for l in base if _num(l.get(campo))}
     fila = [validos[i] for i in ORDEM[inicio:] + ORDEM[:inicio] if i in validos]
-    abre = _em_risco(validos.values(), topico) or (fila[0] if fila else None)
+    abre = em_risco(validos.values(), topico) or (fila[0] if fila else None)
     if abre is None:
         return pauta[:3]
     # Depois da abertura, do maior valor para o menor (igual à legenda): a

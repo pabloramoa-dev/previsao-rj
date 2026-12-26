@@ -43,6 +43,19 @@ def main() -> None:
     document = snap.build(collected, locations,
                           previous_snapshot=previous, observed=observed, marine=marine.collect(locations))
 
+    # Giro pelo estado: um lugar de cada região por dia (editorial/giro.py).
+    # Falha aqui nunca derruba o Reel; sem o giro vale a abertura antiga.
+    try:
+        from src.previsao_rj.editorial.giro import lugares_do_dia
+        ja = {l["id"] for l in document["forecast"]["today"]["locations"]}
+        faltam = [l for l in lugares_do_dia(document["forecast"]["today"]["date"]) if l["id"] not in ja]
+        extra = open_meteo.fetch_all_models(faltam)
+        extra.update(met_no.collect(faltam))
+        snap.anexar_giro(document, extra, faltam)
+        print("giro pelo estado: " + ", ".join(e["name"] for e in document["forecast"]["today"]["giro"]))
+    except Exception as erro:
+        print(f"[giro] indisponivel ({erro!r}); abertura pelo rodizio antigo")
+
     import yaml
     event_path = config.ROOT / "config/eventos_manuais.yaml"
     if event_path.exists():
