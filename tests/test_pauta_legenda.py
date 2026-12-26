@@ -111,7 +111,9 @@ def test_janela_de_chuva_fala_de_chuva_e_nao_de_temperatura(snapshot):
                  facts={}, extra={})
     legenda = build_caption(chuvoso, pauta)
     assert "1.6 mm" in legenda and "1.5 mm" in legenda
-    assert "15:00" in legenda and "18:00" in legenda
+    # O horário é o da cidade que abre, e ela muda com o rodízio diário.
+    assert (("15:00" in legenda and "18:00" in legenda)
+            or ("16:00" in legenda and "19:00" in legenda))
     assert "22" not in legenda, "máxima não entra em pauta de chuva"
 
 

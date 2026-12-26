@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from .contrast import regional_contrast
 from .cinco import cinco_regioes, fala_resumo
 from .engine import evaluate, stamp
+from .rodizio import ordenar_abertura
 from .script import (build_script, decimal_br, em_local, em_locais,
                      faixa_escrita, faixa_falada, hora_agora, janela_legivel,
                      number, para_voz, pico_escrito, pico_falado)
@@ -340,13 +341,18 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
         topic = candidate['topic']
         metric, unit = {'temperatura':('max_c','graus'), 'vento':('wind_gust_max_kmh','quilômetros por hora'),
                         'chuva':('rain_probability_pct','por cento')} .get(topic, ('rain_mm', 'milímetros'))
+        # A cidade que abre muda todo dia; ver editorial/rodizio.py.
+        hoje = snapshot['forecast']['today']
+        locs = ordenar_abertura(hoje['locations'], candidate['location_ids'], topic, hoje.get('date'))
         janelas = []   # (leitura, [nomes]) na ordem em que aparecem
         for loc in locs[:3]:
             value = loc.get(metric)
             if number(value):
                 label = {'temperatura':'máxima', 'vento':'rajadas', 'chuva':'probabilidade de chuva no dia'}.get(topic,'volume previsto no dia')
                 lines.append(f"{em_local(loc['name'], inicio=True)}, {label} de {value:g} {unit}.")
-            if loc.get('rain_window') and topic in {'chuva','janela_chuva'}:
+            # Horário só das cidades da pauta: o Reel não alonga com o rodízio.
+            if (loc.get('rain_window') and topic in {'chuva','janela_chuva'}
+                    and loc['id'] in candidate['location_ids']):
                 leitura = janela_legivel(loc['rain_window'], hora_agora())
                 if not leitura:
                     continue

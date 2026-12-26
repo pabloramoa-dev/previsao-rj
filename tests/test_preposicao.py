@@ -6,6 +6,8 @@ bairro a bairro.
 """
 from __future__ import annotations
 
+from itertools import permutations
+
 import pytest
 
 from src.previsao_rj import config
@@ -66,7 +68,9 @@ def test_mesma_faixa_vira_uma_frase_so(snapshot, monkeypatch):
     falas = [b["fala"] for b in batidas]
     faixa = [f for f in falas if "das vinte e uma às vinte e três horas" in f]
     assert len(faixa) == 1, falas
-    assert faixa[0].startswith(em_locais(nomes, inicio=True) + ", a chuva é mais provável")
+    # A ordem dos nomes segue o rodízio diário da abertura.
+    assert any(faixa[0].startswith(em_locais(list(p), inicio=True) + ", a chuva é mais provável")
+               for p in permutations(nomes)), faixa
 
 
 def test_faixas_diferentes_ficam_separadas(snapshot, monkeypatch):
