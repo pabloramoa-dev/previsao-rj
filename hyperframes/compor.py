@@ -389,6 +389,12 @@ def cena_numero(p, cena, bat):
     return _scene(cena, p, bg, miolo)
 
 
+def _metricas_giro(c, metric):
+    """Giro pelo estado: a região no lugar de volume e rajadas."""
+    return (f'<span>{esc(c["regiao"].upper())}</span>'
+            f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span>')
+
+
 def _metricas_util(c, metric):
     """Quadro do boletim útil: sensação (se houver) e chuva com a hora."""
     partes = []
@@ -425,7 +431,7 @@ def cena_quadro(p, cena, bat):
    <div class="qd-barra"></div>
    <div class="qd-main"><div class="qd-cidade">{icone_local(c)} {esc(c["nome"].upper())}</div>
    <div class="qd-cels"><span class="qd-min">{metric(c, "min", "°")}</span><span class="qd-max">{metric(c, "max", "°")}</span></div></div>
-   <div class="qd-metrics">{_metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div>
+   <div class="qd-metrics">{_metricas_giro(c, metric) if c.get("giro") else _metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div>
   </div>''')
     miolo = f'''{paisagem(p["ceu"], "qd")}
  <div class="qd-veu"></div>

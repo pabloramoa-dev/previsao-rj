@@ -1,0 +1,134 @@
+# Rodízio do Reel da manhã: o estado inteiro (pedido do dono, 26/12/2026).
+#
+# Os 92 municípios do RJ (a capital entra por 17 bairros), em seis grupos.
+# Todo dia o vídeo mostra UM lugar de cada grupo; ver editorial/rodizio.py.
+# Coordenadas: sede municipal (IBGE, via kelvins/municipios-brasileiros);
+# bairros: config/locais_rj.yaml. Esta lista não entra no contraste nem na
+# nota de confiança, que continuam com os pontos de locais_rj.yaml.
+grupos:
+  - id: capital
+    nome: "Capital"
+    locais:
+      - {id: centro_rio, name: "Centro do Rio", municipality: rio_de_janeiro, latitude: -22.9035, longitude: -43.2096}
+      - {id: campo_grande, name: "Campo Grande", municipality: rio_de_janeiro, latitude: -22.9068, longitude: -43.5616}
+      - {id: copacabana, name: "Copacabana", municipality: rio_de_janeiro, latitude: -22.9711, longitude: -43.1822}
+      - {id: madureira, name: "Madureira", municipality: rio_de_janeiro, latitude: -22.873, longitude: -43.339}
+      - {id: bangu, name: "Bangu", municipality: rio_de_janeiro, latitude: -22.879, longitude: -43.465}
+      - {id: barra_da_tijuca, name: "Barra da Tijuca", municipality: rio_de_janeiro, latitude: -23.0004, longitude: -43.3659}
+      - {id: tijuca, name: "Tijuca", municipality: rio_de_janeiro, latitude: -22.9249, longitude: -43.2322}
+      - {id: santa_cruz, name: "Santa Cruz", municipality: rio_de_janeiro, latitude: -22.917, longitude: -43.685}
+      - {id: meier, name: "Méier", municipality: rio_de_janeiro, latitude: -22.902, longitude: -43.279}
+      - {id: recreio, name: "Recreio dos Bandeirantes", municipality: rio_de_janeiro, latitude: -23.023, longitude: -43.465}
+      - {id: ilha_do_governador, name: "Ilha do Governador", municipality: rio_de_janeiro, latitude: -22.81, longitude: -43.2}
+      - {id: taquara, name: "Taquara", municipality: rio_de_janeiro, latitude: -22.92, longitude: -43.37}
+      - {id: penha, name: "Penha", municipality: rio_de_janeiro, latitude: -22.841, longitude: -43.279}
+      - {id: botafogo, name: "Botafogo", municipality: rio_de_janeiro, latitude: -22.9519, longitude: -43.1806}
+      - {id: guaratiba, name: "Guaratiba", municipality: rio_de_janeiro, latitude: -23.02, longitude: -43.59}
+      - {id: iraja, name: "Irajá", municipality: rio_de_janeiro, latitude: -22.83, longitude: -43.33}
+      - {id: ipanema, name: "Ipanema", municipality: rio_de_janeiro, latitude: -22.9847, longitude: -43.202}
+  - id: grande_rio
+    nome: "Baixada e Grande Rio"
+    locais:
+      - {id: nova_iguacu, name: "Nova Iguaçu", municipality: nova_iguacu, latitude: -22.7556, longitude: -43.4603}
+      - {id: niteroi, name: "Niterói", municipality: niteroi, latitude: -22.8832, longitude: -43.1034}
+      - {id: duque_de_caxias, name: "Duque de Caxias", municipality: duque_de_caxias, latitude: -22.7858, longitude: -43.3049}
+      - {id: belford_roxo, name: "Belford Roxo", municipality: belford_roxo, latitude: -22.764, longitude: -43.3992}
+      - {id: sao_goncalo, name: "São Gonçalo", municipality: sao_goncalo, latitude: -22.8268, longitude: -43.0634}
+      - {id: sao_joao_de_meriti, name: "São João de Meriti", municipality: sao_joao_de_meriti, latitude: -22.8058, longitude: -43.3729}
+      - {id: mesquita, name: "Mesquita", municipality: mesquita, latitude: -22.8028, longitude: -43.4601}
+      - {id: itaborai, name: "Itaboraí", municipality: itaborai, latitude: -22.7565, longitude: -42.8639}
+      - {id: nilopolis, name: "Nilópolis", municipality: nilopolis, latitude: -22.8057, longitude: -43.4233}
+      - {id: queimados, name: "Queimados", municipality: queimados, latitude: -22.7102, longitude: -43.5518}
+      - {id: marica, name: "Maricá", municipality: marica, latitude: -22.9354, longitude: -42.8246}
+      - {id: mage, name: "Magé", municipality: mage, latitude: -22.6632, longitude: -43.0315}
+      - {id: rio_bonito, name: "Rio Bonito", municipality: rio_bonito, latitude: -22.7181, longitude: -42.6276}
+      - {id: japeri, name: "Japeri", municipality: japeri, latitude: -22.6435, longitude: -43.6602}
+      - {id: seropedica, name: "Seropédica", municipality: seropedica, latitude: -22.7526, longitude: -43.7155}
+      - {id: tangua, name: "Tanguá", municipality: tangua, latitude: -22.7423, longitude: -42.7202}
+      - {id: itaguai, name: "Itaguaí", municipality: itaguai, latitude: -22.8636, longitude: -43.7798}
+      - {id: guapimirim, name: "Guapimirim", municipality: guapimirim, latitude: -22.5347, longitude: -42.9895}
+      - {id: cachoeiras_de_macacu, name: "Cachoeiras de Macacu", municipality: cachoeiras_de_macacu, latitude: -22.4658, longitude: -42.6523}
+      - {id: paracambi, name: "Paracambi", municipality: paracambi, latitude: -22.6078, longitude: -43.7108}
+  - id: lagos
+    nome: "Região dos Lagos"
+    locais:
+      - {id: cabo_frio, name: "Cabo Frio", municipality: cabo_frio, latitude: -22.8894, longitude: -42.0286}
+      - {id: rio_das_ostras, name: "Rio das Ostras", municipality: rio_das_ostras, latitude: -22.5174, longitude: -41.9475}
+      - {id: araruama, name: "Araruama", municipality: araruama, latitude: -22.8697, longitude: -42.3326}
+      - {id: arraial_do_cabo, name: "Arraial do Cabo", municipality: arraial_do_cabo, latitude: -22.9774, longitude: -42.0267}
+      - {id: saquarema, name: "Saquarema", municipality: saquarema, latitude: -22.9292, longitude: -42.5099}
+      - {id: sao_pedro_da_aldeia, name: "São Pedro da Aldeia", municipality: sao_pedro_da_aldeia, latitude: -22.8429, longitude: -42.1026}
+      - {id: casimiro_de_abreu, name: "Casimiro de Abreu", municipality: casimiro_de_abreu, latitude: -22.4812, longitude: -42.2066}
+      - {id: iguaba_grande, name: "Iguaba Grande", municipality: iguaba_grande, latitude: -22.8495, longitude: -42.2299}
+      - {id: armacao_dos_buzios, name: "Armação dos Búzios", municipality: armacao_dos_buzios, latitude: -22.7528, longitude: -41.8846}
+      - {id: silva_jardim, name: "Silva Jardim", municipality: silva_jardim, latitude: -22.6574, longitude: -42.3961}
+  - id: sul_costa_verde
+    nome: "Sul Fluminense e Costa Verde"
+    locais:
+      - {id: volta_redonda, name: "Volta Redonda", municipality: volta_redonda, latitude: -22.5202, longitude: -44.0996}
+      - {id: tres_rios, name: "Três Rios", municipality: tres_rios, latitude: -22.1165, longitude: -43.2185}
+      - {id: resende, name: "Resende", municipality: resende, latitude: -22.4705, longitude: -44.4509}
+      - {id: vassouras, name: "Vassouras", municipality: vassouras, latitude: -22.4059, longitude: -43.6686}
+      - {id: angra_dos_reis, name: "Angra dos Reis", municipality: angra_dos_reis, latitude: -23.0011, longitude: -44.3196}
+      - {id: barra_mansa, name: "Barra Mansa", municipality: barra_mansa, latitude: -22.5481, longitude: -44.1752}
+      - {id: paraiba_do_sul, name: "Paraíba do Sul", municipality: paraiba_do_sul, latitude: -22.1585, longitude: -43.304}
+      - {id: valenca, name: "Valença", municipality: valenca, latitude: -22.2445, longitude: -43.7129}
+      - {id: miguel_pereira, name: "Miguel Pereira", municipality: miguel_pereira, latitude: -22.4572, longitude: -43.4803}
+      - {id: barra_do_pirai, name: "Barra do Piraí", municipality: barra_do_pirai, latitude: -22.4715, longitude: -43.8269}
+      - {id: paty_do_alferes, name: "Paty do Alferes", municipality: paty_do_alferes, latitude: -22.4309, longitude: -43.4285}
+      - {id: itatiaia, name: "Itatiaia", municipality: itatiaia, latitude: -22.4897, longitude: -44.5675}
+      - {id: paraty, name: "Paraty", municipality: paraty, latitude: -23.2221, longitude: -44.7175}
+      - {id: porto_real, name: "Porto Real", municipality: porto_real, latitude: -22.4175, longitude: -44.2952}
+      - {id: mendes, name: "Mendes", municipality: mendes, latitude: -22.5245, longitude: -43.7312}
+      - {id: pirai, name: "Piraí", municipality: pirai, latitude: -22.6215, longitude: -43.9081}
+      - {id: sapucaia, name: "Sapucaia", municipality: sapucaia, latitude: -21.9949, longitude: -42.9142}
+      - {id: pinheiral, name: "Pinheiral", municipality: pinheiral, latitude: -22.5172, longitude: -44.0022}
+      - {id: areal, name: "Areal", municipality: areal, latitude: -22.2283, longitude: -43.1118}
+      - {id: rio_claro, name: "Rio Claro", municipality: rio_claro, latitude: -22.72, longitude: -44.1419}
+      - {id: mangaratiba, name: "Mangaratiba", municipality: mangaratiba, latitude: -22.9594, longitude: -44.0409}
+      - {id: engenheiro_paulo_de_frontin, name: "Engenheiro Paulo de Frontin", municipality: engenheiro_paulo_de_frontin, latitude: -22.5498, longitude: -43.6827}
+      - {id: quatis, name: "Quatis", municipality: quatis, latitude: -22.4045, longitude: -44.2597}
+      - {id: comendador_levy_gasparian, name: "Comendador Levy Gasparian", municipality: comendador_levy_gasparian, latitude: -22.0404, longitude: -43.214}
+      - {id: rio_das_flores, name: "Rio das Flores", municipality: rio_das_flores, latitude: -22.1692, longitude: -43.5856}
+  - id: serra
+    nome: "Região Serrana"
+    locais:
+      - {id: petropolis, name: "Petrópolis", municipality: petropolis, latitude: -22.52, longitude: -43.1926}
+      - {id: nova_friburgo, name: "Nova Friburgo", municipality: nova_friburgo, latitude: -22.2932, longitude: -42.5377}
+      - {id: teresopolis, name: "Teresópolis", municipality: teresopolis, latitude: -22.4165, longitude: -42.9752}
+      - {id: bom_jardim, name: "Bom Jardim", municipality: bom_jardim, latitude: -22.1545, longitude: -42.4251}
+      - {id: cordeiro, name: "Cordeiro", municipality: cordeiro, latitude: -22.0267, longitude: -42.3648}
+      - {id: cantagalo, name: "Cantagalo", municipality: cantagalo, latitude: -21.9797, longitude: -42.3664}
+      - {id: sao_jose_do_vale_do_rio_preto, name: "São José do Vale do Rio Preto", municipality: sao_jose_do_vale_do_rio_preto, latitude: -22.1525, longitude: -42.9327}
+      - {id: carmo, name: "Carmo", municipality: carmo, latitude: -21.931, longitude: -42.6046}
+      - {id: sumidouro, name: "Sumidouro", municipality: sumidouro, latitude: -22.0485, longitude: -42.6761}
+      - {id: santa_maria_madalena, name: "Santa Maria Madalena", municipality: santa_maria_madalena, latitude: -21.9547, longitude: -42.0098}
+      - {id: duas_barras, name: "Duas Barras", municipality: duas_barras, latitude: -22.0536, longitude: -42.5232}
+      - {id: trajano_de_moraes, name: "Trajano de Moraes", municipality: trajano_de_moraes, latitude: -22.0638, longitude: -42.0643}
+      - {id: sao_sebastiao_do_alto, name: "São Sebastião do Alto", municipality: sao_sebastiao_do_alto, latitude: -21.9578, longitude: -42.1328}
+      - {id: macuco, name: "Macuco", municipality: macuco, latitude: -21.9813, longitude: -42.2533}
+  - id: norte_noroeste
+    nome: "Norte e Noroeste"
+    locais:
+      - {id: itaperuna, name: "Itaperuna", municipality: itaperuna, latitude: -21.1997, longitude: -41.8799}
+      - {id: campos_dos_goytacazes, name: "Campos dos Goytacazes", municipality: campos_dos_goytacazes, latitude: -21.7622, longitude: -41.3181}
+      - {id: santo_antonio_de_padua, name: "Santo Antônio de Pádua", municipality: santo_antonio_de_padua, latitude: -21.541, longitude: -42.1832}
+      - {id: macae, name: "Macaé", municipality: macae, latitude: -22.3768, longitude: -41.7848}
+      - {id: bom_jesus_do_itabapoana, name: "Bom Jesus do Itabapoana", municipality: bom_jesus_do_itabapoana, latitude: -21.1449, longitude: -41.6822}
+      - {id: miracema, name: "Miracema", municipality: miracema, latitude: -21.4148, longitude: -42.1938}
+      - {id: sao_joao_da_barra, name: "São João da Barra", municipality: sao_joao_da_barra, latitude: -21.638, longitude: -41.0446}
+      - {id: itaocara, name: "Itaocara", municipality: itaocara, latitude: -21.6748, longitude: -42.0758}
+      - {id: sao_fidelis, name: "São Fidélis", municipality: sao_fidelis, latitude: -21.6551, longitude: -41.756}
+      - {id: porciuncula, name: "Porciúncula", municipality: porciuncula, latitude: -20.9632, longitude: -42.0465}
+      - {id: quissama, name: "Quissamã", municipality: quissama, latitude: -22.1031, longitude: -41.4693}
+      - {id: natividade, name: "Natividade", municipality: natividade, latitude: -21.039, longitude: -41.9697}
+      - {id: italva, name: "Italva", municipality: italva, latitude: -21.4296, longitude: -41.7014}
+      - {id: sao_francisco_de_itabapoana, name: "São Francisco de Itabapoana", municipality: sao_francisco_de_itabapoana, latitude: -21.4702, longitude: -41.1091}
+      - {id: cambuci, name: "Cambuci", municipality: cambuci, latitude: -21.5691, longitude: -41.9187}
+      - {id: conceicao_de_macabu, name: "Conceição de Macabu", municipality: conceicao_de_macabu, latitude: -22.0834, longitude: -41.8719}
+      - {id: varre_sai, name: "Varre-Sai", municipality: varre_sai, latitude: -20.9276, longitude: -41.8701}
+      - {id: laje_do_muriae, name: "Laje do Muriaé", municipality: laje_do_muriae, latitude: -21.2091, longitude: -42.1271}
+      - {id: carapebus, name: "Carapebus", municipality: carapebus, latitude: -22.1821, longitude: -41.663}
+      - {id: aperibe, name: "Aperibé", municipality: aperibe, latitude: -21.6252, longitude: -42.1017}
+      - {id: cardoso_moreira, name: "Cardoso Moreira", municipality: cardoso_moreira, latitude: -21.4846, longitude: -41.6165}
+      - {id: sao_jose_de_uba, name: "São José de Ubá", municipality: sao_jose_de_uba, latitude: -21.3661, longitude: -41.9511}

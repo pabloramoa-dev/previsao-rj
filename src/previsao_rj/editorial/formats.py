@@ -3,7 +3,8 @@ from datetime import date, timedelta
 from .contrast import regional_contrast
 from .cinco import cinco_regioes, fala_resumo
 from .engine import evaluate, stamp
-from .rodizio import ordenar_abertura
+from .rodizio import em_risco, ordenar_abertura
+from .giro import do_snapshot as giro_do_dia
 from .script import (build_script, decimal_br, em_local, em_locais,
                      faixa_escrita, faixa_falada, hora_agora, janela_legivel,
                      number, para_voz, pico_escrito, pico_falado)
@@ -311,6 +312,41 @@ def amanha_no_rio(snapshot, incerto):
     return batidas
 
 
+def _maior(locais, campo):
+    com = [l for l in locais if number(l.get(campo))]
+    return max(com, key=lambda l: l[campo]) if com else None
+
+
+def falas_do_giro(giro, locais, topico):
+    """(abertura, cartão do giro, destaque do tópico ou None).
+
+    Abre com um lugar por dia; o cartão traz os lugares das outras regiões. A
+    máxima é a medida comum: vale para o estado inteiro, chova ou não.
+    """
+    abre = giro[0]
+    abertura = f"{em_local(abre['name'], inicio=True)}, máxima de {abre['max_c']:g} graus."
+    cidades = [{'nome': l['name'], 'min': l['min_c'], 'max': l['max_c'], 'id': l['id'],
+                'regiao': l['regiao'], 'giro': True,
+                **({'prob_chuva': l['rain_probability_pct']} if number(l.get('rain_probability_pct')) else {}),
+                **({'chuva_mm': l['rain_mm']} if number(l.get('rain_mm')) else {})} for l in giro]
+    outros = ' '.join(f"{l['name']}, {l['max_c']:g}." for l in giro[1:])
+    cartao = batida(f'Agora, as máximas pelo estado. {outros}', 'resumo', cidades=cidades,
+                    titulo='GIRO PELO ESTADO')
+    todos = list({l['id']: l for l in [*locais, *giro]}.values())
+    destaque = None
+    if topico in {'chuva', 'janela_chuva'}:
+        alto = _maior(todos, 'rain_probability_pct')
+        if alto and alto['rain_probability_pct'] >= 30:
+            destaque = (f"A maior chance de chuva é {em_local(alto['name'])}: "
+                        f"{alto['rain_probability_pct']:g} por cento.")
+    elif topico == 'vento':
+        alto = _maior(todos, 'wind_gust_max_kmh')
+        if alto:
+            destaque = (f"As rajadas mais fortes são {em_local(alto['name'])}: "
+                        f"até {alto['wind_gust_max_kmh']:g} quilômetros por hora.")
+    return abertura, cartao, destaque
+
+
 def batida_resumo(locations, titulo, quando='', *, data_publicacao=None):
     """Cartão das seis previsões obrigatórias (ver editorial/cinco.py)."""
     cidades = cinco_regioes(locations, data_publicacao=data_publicacao)
@@ -337,6 +373,7 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
         return {'title': TITLES[format], 'candidate': candidate, 'publication': False,
                 'beats': amanha_no_rio(snapshot, candidate['language'] == 'probabilistic')}
     lines = []
+    cartao_giro = None
     if format == 'chove_onde':
         topic = candidate['topic']
         metric, unit = {'temperatura':('max_c','graus'), 'vento':('wind_gust_max_kmh','quilômetros por hora'),
@@ -345,9 +382,24 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
         hoje = snapshot['forecast']['today']
         locs = ordenar_abertura(hoje['locations'], candidate['location_ids'], topic, hoje.get('date'))
         janelas = []   # (leitura, [nomes]) na ordem em que aparecem
+        giro = giro_do_dia(snapshot)
+        if giro:
+            abertura, cartao_giro, destaque = falas_do_giro(giro, hoje['locations'], topic)
+            # Risco de verdade continua abrindo o vídeo, antes do giro.
+            risco = em_risco(hoje['locations'] + giro, topic)
+            if risco:
+                medida = (f"rajadas de até {risco['wind_gust_max_kmh']:g} quilômetros por hora"
+                          if topic == 'vento' else
+                          f"previsão de {risco['rain_mm']:g} milímetros de chuva")
+                lines.append(f"Atenção: {em_local(risco['name'])}, {medida} hoje.")
+                destaque = None
+            lines.append(abertura)
+            pos_giro = len(lines)
+            if destaque:
+                lines.append(destaque)
         for loc in locs[:3]:
             value = loc.get(metric)
-            if number(value):
+            if number(value) and not giro:
                 label = {'temperatura':'máxima', 'vento':'rajadas', 'chuva':'probabilidade de chuva no dia'}.get(topic,'volume previsto no dia')
                 lines.append(f"{em_local(loc['name'], inicio=True)}, {label} de {value:g} {unit}.")
             # Horário só das cidades da pauta: o Reel não alonga com o rodízio.
@@ -436,6 +488,8 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
     for r in reversed(resumos):
         if r:
             beats.insert(max(posicao, 0), r)
+    if cartao_giro:
+        beats.insert(pos_giro, cartao_giro)
     if format == 'fim_de_semana' and beats[0]['tipo'] == 'resumo':
         # Abre sem cartão (o apresentador precisa aparecer na primeira batida).
         beats.insert(0, batida('Veja como fica o fim de semana no Rio.'))

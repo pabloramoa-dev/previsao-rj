@@ -150,6 +150,16 @@ def _linhas_chove_onde(snapshot: dict, item: dict, names: dict) -> list[str]:
         return []
     icone, rotulo, unidade, campo = MEDIDAS[topico]
 
+    # Giro pelo estado: os mesmos lugares, na ordem do vídeo.
+    from ..editorial.formats import falas_do_giro
+    from ..editorial.giro import do_snapshot
+    giro = do_snapshot(snapshot)
+    if giro:
+        linhas = [f"📍 {l['name']} ({l['regiao']}): {_g(l['min_c'])}° a {_g(l['max_c'])}°"
+                  for l in giro]
+        destaque = falas_do_giro(giro, _today(snapshot), topico)[2]
+        return linhas + (['', f'{icone} {destaque}'] if destaque else [])
+
     # Mesma cidade de abertura do vídeo (rodízio diário).
     from ..editorial.rodizio import ordenar_abertura
     hoje = (snapshot.get('forecast') or {}).get('today') or {}
@@ -259,7 +269,7 @@ CORPO = {
 
 ABERTURA = {
     'rio_antes_de_sair': 'Como fica o tempo no Rio hoje, antes de você sair de casa.',
-    'chove_onde': 'O tempo muda de bairro para bairro no Rio hoje.',
+    'chove_onde': 'O tempo muda de região para região no Rio hoje.',
     'fim_de_semana': 'Seu fim de semana no Rio, Niterói e Baixada.',
     'vai_dar_praia': 'Vai dar praia hoje?',
     'vai_ao_jogo': 'Vai ao jogo? Veja como fica o tempo nas três janelas.',
