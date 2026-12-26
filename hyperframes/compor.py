@@ -525,9 +525,17 @@ def legenda_html(p):
 
 # ------------------------------------------------------------- página ---
 def compor(p):
-    css_util = (".qd-painel { top: 330px !important; padding-top: 14px !important; } "
-                ".qd-linha { height: 80px !important; padding-top: 4px !important; padding-bottom: 4px !important; } "
-                ".qd-dicas { display: none !important; }") if p.get("boletim_util") else ""
+    # Quadro compacto: no boletim e sempre que houver 7+ linhas, porque o quadro
+    # alto descia até a cabeça do apresentador, que cobria a última região.
+    muitas = any(len((b.get("dados") or {}).get("cidades") or []) > 6
+                 for b in p["batidas"] if b["tipo"] == "resumo")
+    css_util = ""
+    if p.get("boletim_util") or muitas:
+        css_util = (".qd-painel { top: 330px !important; padding-top: 14px !important; } "
+                    ".qd-linha { height: 82px !important; padding-top: 3px !important; padding-bottom: 3px !important; } "
+                    ".qd-main { height: 42px !important; } .qd-barra { top: 7px !important; height: 66px !important; } "
+                    + (".qd-dicas { display: none !important; }" if p.get("boletim_util")
+                       else ".qd-dicas { margin-top: 6px !important; }"))
     dur = p["dur"]
     bat = p["batidas"]
     cenas = p["cenas"]

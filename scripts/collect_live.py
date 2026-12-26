@@ -47,12 +47,17 @@ def main() -> None:
     # Falha aqui nunca derruba o Reel; sem o giro vale a abertura antiga.
     try:
         from src.previsao_rj.editorial.giro import lugares_do_dia
-        ja = {l["id"] for l in document["forecast"]["today"]["locations"]}
-        faltam = [l for l in lugares_do_dia(document["forecast"]["today"]["date"]) if l["id"] not in ja]
-        extra = open_meteo.fetch_all_models(faltam)
-        extra.update(met_no.collect(faltam))
-        snap.anexar_giro(document, extra, faltam)
-        print("giro pelo estado: " + ", ".join(e["name"] for e in document["forecast"]["today"]["giro"]))
+        previsao = document["forecast"]
+        ja = {l["id"] for l in previsao["today"]["locations"]}
+        turnos = {"today": False, "tomorrow": True}     # 6h: hoje; 18h: amanhã
+        faltam = {b: [l for l in lugares_do_dia(previsao["today"]["date"], noite) if l["id"] not in ja]
+                  for b, noite in turnos.items()}
+        pontos = list({l["id"]: l for ls in faltam.values() for l in ls}.values())
+        extra = open_meteo.fetch_all_models(pontos)
+        extra.update(met_no.collect(pontos))
+        for b, lugares in faltam.items():
+            snap.anexar_giro(document, extra, lugares, b)
+            print(f"giro pelo estado ({b}): " + ", ".join(e["name"] for e in previsao[b]["giro"]))
     except Exception as erro:
         print(f"[giro] indisponivel ({erro!r}); abertura pelo rodizio antigo")
 

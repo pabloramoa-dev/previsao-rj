@@ -1,9 +1,10 @@
-"""Giro pelo estado: um lugar de cada região do RJ por dia, no Reel da manhã.
+"""Giro pelo estado: um lugar de cada região do RJ por vídeo.
 
-`config/rodizio_estado.yaml` traz os 92 municípios (a capital por bairros) em
-seis grupos. Cada grupo anda um passo por dia, então todo vídeo passa por todas
-as regiões e o estado inteiro aparece no tamanho do maior grupo. O lugar que
-ABRE o vídeo troca de grupo todo dia.
+`config/rodizio_estado.yaml` traz os municípios (a capital por bairros) em seis
+grupos. Cada grupo anda um passo por dia, então todo vídeo passa por todas as
+regiões. O Reel das 18h está meio ciclo à frente do das 6h: mostra outros
+lugares, com a previsão de AMANHÃ. De manhã, o lugar que abre o vídeo troca de
+grupo todo dia.
 """
 from __future__ import annotations
 
@@ -21,24 +22,31 @@ def grupos() -> tuple[dict[str, Any], ...]:
     return tuple(config._read_yaml('rodizio_estado.yaml')['grupos'])
 
 
-def lugares_do_dia(data) -> list[dict[str, Any]]:
-    """Os lugares do dia, um por grupo; o primeiro é o que abre o vídeo."""
+def lugares_do_dia(data, noite: bool = False) -> list[dict[str, Any]]:
+    """Um lugar por grupo. `data` é o dia da PUBLICAÇÃO, de manhã e à noite."""
     dia = date.fromisoformat(str(data)[:10]).toordinal()
     gs = grupos()
-    hoje = [dict(g['locais'][dia % len(g['locais'])], zone=g['id'], regiao=g['nome'],
+    def passo(total):
+        return (dia + (total // 2 if noite else 0)) % total
+
+    hoje = [dict(g['locais'][passo(len(g['locais']))], zone=g['id'], regiao=g['nome'],
                  spatial_fit='medio', sample_tier=3) for g in gs]
     # O passo extra a cada volta evita que um grupo abra sempre nos mesmos lugares.
     abre = (dia + dia // len(gs)) % len(gs)
     return hoje[abre:] + hoje[:abre]
 
 
-def do_snapshot(snapshot) -> list[dict[str, Any]]:
-    """Previsão de hoje dos lugares do dia, na ordem; [] se faltar dado demais."""
-    bloco = (snapshot.get('forecast') or {}).get('today') or {}
+def do_snapshot(snapshot, noite: bool = False) -> list[dict[str, Any]]:
+    """Previsão dos lugares do vídeo (hoje às 6h, amanhã às 18h), na ordem.
+
+    [] se faltar dado demais: o vídeo sai sem o giro.
+    """
+    previsao = snapshot.get('forecast') or {}
+    bloco = previsao.get('tomorrow' if noite else 'today') or {}
     por_id = {l.get('id'): l for l in (bloco.get('locations') or [])}
     por_id.update({l.get('id'): l for l in (bloco.get('giro') or [])})
     try:
-        plano = lugares_do_dia(bloco.get('date'))
+        plano = lugares_do_dia((previsao.get('today') or {}).get('date'), noite)
     except (TypeError, ValueError):
         return []
     saida = [dict(por_id[l['id']], name=l['name'], regiao=l['regiao'])
