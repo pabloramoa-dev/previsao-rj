@@ -350,7 +350,9 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
             if number(value):
                 label = {'temperatura':'máxima', 'vento':'rajadas', 'chuva':'probabilidade de chuva no dia'}.get(topic,'volume previsto no dia')
                 lines.append(f"{em_local(loc['name'], inicio=True)}, {label} de {value:g} {unit}.")
-            if loc.get('rain_window') and topic in {'chuva','janela_chuva'}:
+            # Horário só das cidades da pauta: o Reel não alonga com o rodízio.
+            if (loc.get('rain_window') and topic in {'chuva','janela_chuva'}
+                    and loc['id'] in candidate['location_ids']):
                 leitura = janela_legivel(loc['rain_window'], hora_agora())
                 if not leitura:
                     continue

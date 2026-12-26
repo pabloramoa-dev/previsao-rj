@@ -79,8 +79,7 @@ def test_faixas_diferentes_ficam_separadas(snapshot, monkeypatch):
         {"start": "14:00", "end": "17:00"},
     ])
     falas = " ".join(b["fala"] for b in batidas)
-    # Uma frase por faixa do par; a cidade do rodízio pode trazer a dela.
-    assert falas.count("a chuva é mais provável") in (2, 3)
+    assert falas.count("a chuva é mais provável") == 2
     assert "das catorze às dezessete horas" in falas
 
 
