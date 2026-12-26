@@ -150,18 +150,30 @@ def _linhas_chove_onde(snapshot: dict, item: dict, names: dict) -> list[str]:
         return []
     icone, rotulo, unidade, campo = MEDIDAS[topico]
 
+    # Mesma cidade de abertura do vídeo (rodízio diário).
+    from ..editorial.rodizio import ordenar_abertura
+    hoje = (snapshot.get('forecast') or {}).get('today') or {}
+    ordem = [l['id'] for l in ordenar_abertura(
+        _today(snapshot), item.get('location_ids', []), topico, hoje.get('date'))]
+    ids = ordem or item.get('location_ids', [])[:3]
+
     contraste = (item.get('extra') or {}).get('contrast') or {}
     alto, baixo = contraste.get('high') or {}, contraste.get('low') or {}
     if _num(alto.get('value')) and _num(baixo.get('value')):
         linhas = [f"{icone} {alto['name']}: {rotulo} {_g(alto['value'])}{unidade}",
                   f"{icone} {baixo['name']}: {rotulo} {_g(baixo['value'])}{unidade}"]
+        if ordem and ordem[0] not in {alto.get('id'), baixo.get('id')}:
+            valor = _valor(snapshot, item, ordem[0], campo)
+            if valor is not None:
+                linhas.insert(0, f"{icone} {names.get(ordem[0], ordem[0])}: "
+                                 f"{rotulo} {_g(valor)}{unidade}")
         if _num(contraste.get('spread')):
             linhas.append(f"↔️ {_g(contraste['spread'])}{unidade} de diferença "
                           'entre as duas pontas do Rio hoje')
         return linhas
 
     linhas = []
-    for local_id in item.get('location_ids', [])[:3]:
+    for local_id in ids:
         valor = _valor(snapshot, item, local_id, campo)
         if valor is None:
             continue
@@ -173,7 +185,7 @@ def _linhas_chove_onde(snapshot: dict, item: dict, names: dict) -> list[str]:
     if topico == 'janela_chuva' and linhas:
         from ..editorial.script import hora_agora, janela_legivel
         agora = hora_agora()
-        for local_id in item.get('location_ids', [])[:3]:
+        for local_id in ids:
             leitura = janela_legivel(
                 _por_id(snapshot).get(local_id, {}).get('rain_window'), agora)
             if not leitura:
