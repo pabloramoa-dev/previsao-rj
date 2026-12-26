@@ -17,7 +17,7 @@ def finalizar_legenda(texto: str, snapshot: dict, item: dict | None) -> str:
     import re
 
     formato = (item or {}).get('format', 'antes_de_sair')
-    bloco = 'tomorrow' if formato == 'amanha_no_estado' else 'today'
+    bloco = 'tomorrow' if formato in ('amanha_no_rio', 'amanha_no_estado') else 'today'
     bruto = ((snapshot.get('forecast') or {}).get(bloco) or {}).get('date')
     if not bruto and bloco == 'today':
         bruto = snapshot.get('generated_at')

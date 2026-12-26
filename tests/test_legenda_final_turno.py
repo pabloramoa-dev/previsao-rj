@@ -17,3 +17,11 @@ def test_legenda_amanha_sem_inventar_data():
     assert "18/12/2026" in finalizar_legenda("Chuva", _snap("2026-12-17", "2026-12-18"), {"format": "amanha_no_estado"})
     with pytest.raises(ValueError):
         finalizar_legenda("Chuva", {}, {"format": "amanha_no_estado"})
+
+
+def test_reel_das_18h_do_rio_traz_a_data_de_amanha():
+    snap = _snap("2026-12-26", "2026-12-27")
+    noite = finalizar_legenda("Calor", snap, {"format": "amanha_no_rio"})
+    assert noite.startswith("Previsão para amanhã: 27/12/2026.")
+    manha = finalizar_legenda("Calor", snap, {"format": "chove_onde"})
+    assert manha.startswith("Previsão de hoje: 26/12/2026.")
