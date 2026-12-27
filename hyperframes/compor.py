@@ -447,6 +447,10 @@ def cena_quadro(p, cena, bat):
 def cena_alerta(p, cena, bat):
     b = bat[cena["batidas"][0]]
     d = b["dados"]
+    if d.get("fonte_painel"):       # aviso oficial para amanhã: o painel do plantão RJ
+        import sys
+        from plantao_rj.renderizar import CSS_PAINEL, painel_rj
+        return _scene(cena, p, RED, f"<style>{CSS_PAINEL}</style>" + painel_rj(d, sys.modules[__name__]))
     tema = tema_visual(b)
     aviso_svg = f'''<svg viewBox="-130 -120 260 230" width="240" height="212"><path d="M0 -105 L118 98 L-118 98 Z" fill="{YEL}" stroke="{PT}" stroke-width="12" stroke-linejoin="round"/>
   <rect x="-13" y="-48" width="26" height="92" rx="10" fill="{PT}"/><circle cx="0" cy="70" r="15" fill="{PT}"/></svg>'''

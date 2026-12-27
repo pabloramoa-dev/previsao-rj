@@ -244,6 +244,9 @@ def verificar():
     if oficiais:
         niveis={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0}
         oficiais.sort(key=lambda a:(-niveis.get(a["severidade"],0),a["inicio"],a["fonte"]))
+        from alerta_amanha import completar      # opcional: sem ele o alerta sai igual
+        oficiais=completar([f for e in oficiais if (f:=filtrar_evento(e))],agora,
+                           [{"name":n,"latitude":a,"longitude":o} for n,a,o in REGIOES])
         return salvar_relatorio(agora,oficiais,oficiais,defesa,[],situacao_inmet)
     if defesa!="ok" or situacao_inmet!="ok":
         raise RuntimeError("Não foi possível verificar integralmente as fontes oficiais: "+defesa+" / "+situacao_inmet)

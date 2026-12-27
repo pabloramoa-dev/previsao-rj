@@ -37,8 +37,8 @@ def exportar():
     beats = []
     for quem, bs in blocos_apresentacao(bia, bira):
         for b in bs:
-            d = dict(b["dados"], validade_painel=quando)
-            if b["dados"].get("grau_alerta"): d["fonte_painel"] = fonte
+            d = dict(b["dados"], validade_painel=b["dados"].get("validade_painel") or quando)
+            if b["dados"].get("grau_alerta") and not d.get("fonte_painel"): d["fonte_painel"] = fonte
             beats.append({"tipo": b["tipo"], "quem": quem, "fala": b["fala"], "legenda": b["legenda"], "dados": d})
     r = {"oficial": oficial, "fonte": fonte, "legenda": legenda, "validade": e["fim"], "beats": beats}
     if not oficial:

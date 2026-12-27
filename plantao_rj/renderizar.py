@@ -339,6 +339,37 @@ def roteiro_painel(rel,e):
     ultimo["dados"]["extras_painel"]=[("EMERGÊNCIA","Defesa Civil 199 · Bombeiros 193")]
     return bia,bira,legenda,nivel,fonte,comentarios,lista
 
+CSS_PAINEL=""".painel-rj {position:absolute;top:245px;left:55px;right:110px;padding:26px 30px 28px;background:#f8fafc;border:6px solid #14283b;border-radius:26px;box-shadow:0 12px 0 #14283b;color:#14283b;}
+.painel-rj .al-carimbo {position:relative;top:auto;left:auto;right:auto;display:flex;justify-content:flex-start;margin-bottom:14px;}
+.painel-rj .al-carimbo span {font-size:30px;max-width:730px;padding:7px 16px;border:3px solid #14283b;box-shadow:none;transform-origin:left center;}
+.painel-rj .al-titulo {position:relative;top:auto;left:auto;right:auto;text-align:left;max-width:680px;min-height:60px;color:#14283b;text-shadow:none;font-size:61px;line-height:1.05;padding-bottom:12px;}
+.painel-rj .al-icone {position:absolute;top:78px;left:auto;right:15px;width:92px;height:92px;}
+.painel-rj .al-det {position:relative;top:auto;left:auto;right:auto;display:block;}
+.painel-linha {display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:2px dashed #b5c3cf;font-size:36px;line-height:1.15;}
+.painel-linha b {flex:0 0 160px;font-size:29px;color:#006c72;}
+.painel-rj .painel-linha span {flex:1;background:none;border:none;border-radius:0;font-size:36px;color:#14283b;padding:0;text-align:left;max-width:none;line-height:1.12;overflow-wrap:break-word;}
+"""
+
+def painel_rj(d,compor):
+    """Painel do aviso no visual do RJ; usado no alerta e na abertura do Reel das 18h."""
+    esc=compor.esc
+    grau=d.get("grau_alerta")
+    cor={"VERMELHO":"#bd2828","LARANJA":"#f28c28","AMARELO":"#f5ce39"}.get(grau,"#d63a2f")
+    txt="#14283b" if grau in ("AMARELO","LARANJA") else "#ffffff"
+    rotulo=" · ".join(x for x in (d.get("estado_aviso") if d.get("estado_aviso")=="AMANHÃ" else "",
+                                  grau or "ATENÇÃO",d.get("fonte_painel","UTILIDADE PÚBLICA")) if x)
+    linhas=[("ONDE" if grau else "CONFIRA",d["detalhe"])]
+    if d.get("validade_painel"): linhas.append(("VALIDADE",d["validade_painel"]))
+    linhas+=[tuple(x) for x in d.get("extras_painel") or []]
+    rows="".join(f'<div class="painel-linha"><b>{esc(k)}</b><span>{esc(v)}</span></div>' for k,v in linhas)
+    tema=compor.tema_visual({"tipo":"alerta","dados":d,"fala":d.get("titulo",""),"legenda":d.get("titulo","")})
+    ico=compor.icone_tempo(tema,92) if tema!="tempo" else ""
+    return f'''<div class="al-fundo"></div><div class="painel-rj">
+            <div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:{cor};color:{txt}">{esc(rotulo)}</span></div>
+            <div class="al-titulo">{esc(d["titulo"])}</div>
+            <div class="al-icone">{ico}</div>
+            <div class="al-det">{rows}</div></div>'''
+
 def main():
     rel = json.loads((OUT/"consulta.json").read_text())
     e = fresh(rel)
@@ -374,19 +405,7 @@ def main():
         rotulo=grau or "ATENÇÃO"
         if previa:
             d=bat[cena["batidas"][0]]["dados"]
-            esc=compor.esc
-            linhas=[("ONDE",d["detalhe"])] if grau else [("CONFIRA",d["detalhe"])]
-            if d.get("validade_painel"): linhas.append(("VALIDADE",d["validade_painel"]))
-            linhas+=d.get("extras_painel",[])
-            rows="".join(f'<div class="painel-linha"><b>{esc(k)}</b><span>{esc(v)}</span></div>' for k,v in linhas)
-            tema=compor.tema_visual(bat[cena["batidas"][0]])
-            ico=compor.icone_tempo(tema,92) if tema!="tempo" else ""
-            painel=f'''<div class="al-fundo"></div><div class="painel-rj">
-            <div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:{cor};color:{txt}">{esc(rotulo)} · {esc(d.get("fonte_painel","UTILIDADE PÚBLICA"))}</span></div>
-            <div class="al-titulo">{esc(d["titulo"])}</div>
-            <div class="al-icone">{ico}</div>
-            <div class="al-det">{rows}</div></div>'''
-            return compor._scene(cena,p,compor.RED,painel)
+            return compor._scene(cena,p,compor.RED,painel_rj(d,compor))
         return html.replace('<div class="al-carimbo" data-layout-allow-overlap="true"><span>ATENÇÃO</span>',
             '<div class="al-carimbo" data-layout-allow-overlap="true"><span style="background:'+cor+';color:'+txt+'">'+compor.esc(rotulo)+'</span>')
     compor.FAB["alerta"]=cena_alerta
@@ -407,17 +426,7 @@ def main():
 .bc-faixa {background:#d63a2f;}
 </style>""")
         if previa:
-            html=html.replace("</style>","""
-.painel-rj {position:absolute;top:245px;left:55px;right:110px;padding:26px 30px 28px;background:#f8fafc;border:6px solid #14283b;border-radius:26px;box-shadow:0 12px 0 #14283b;color:#14283b;}
-.painel-rj .al-carimbo {position:relative;top:auto;left:auto;right:auto;display:flex;justify-content:flex-start;margin-bottom:14px;}
-.painel-rj .al-carimbo span {font-size:30px;max-width:730px;padding:7px 16px;border:3px solid #14283b;box-shadow:none;transform-origin:left center;}
-.painel-rj .al-titulo {position:relative;top:auto;left:auto;right:auto;text-align:left;max-width:680px;min-height:60px;color:#14283b;text-shadow:none;font-size:61px;line-height:1.05;padding-bottom:12px;}
-.painel-rj .al-icone {position:absolute;top:78px;left:auto;right:15px;width:92px;height:92px;}
-.painel-rj .al-det {position:relative;top:auto;left:auto;right:auto;display:block;}
-.painel-linha {display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:2px dashed #b5c3cf;font-size:36px;line-height:1.15;}
-.painel-linha b {flex:0 0 160px;font-size:29px;color:#006c72;}
-.painel-rj .painel-linha span {flex:1;background:none;border:none;border-radius:0;font-size:36px;color:#14283b;padding:0;text-align:left;max-width:none;line-height:1.12;overflow-wrap:break-word;}
-</style>""")
+            html=html.replace("</style>","\n"+CSS_PAINEL+"</style>")
         return html
     compor.compor = compor_alerta
     os.environ["PREVISAO_RJ_HORA_ALVO"] = str(datetime.now(TZ).hour)
@@ -479,6 +488,29 @@ def roteiro_consolidado(rel, e):
     except Exception as exc:  # pragma: no cover
         print("[politica_alertas] falas antigas:", repr(exc))
     return bia, bira, legenda, nivel, fonte
+
+
+
+# --- Alerta completo (27/12/2026): vento, chuva, granizo, validade, pico e cidades ---
+_roteiro_painel_original = roteiro_painel
+
+
+def roteiro_painel(rel, e):
+    from alerta_completo import refazer, sem_emoji
+    from plantao_rj.coletar import SULFLU, filtrar_cidades, normal
+    bia, bira, legenda, nivel, fonte, comentarios, lista = _roteiro_painel_original(rel, e)
+    legenda = sem_emoji(legenda)
+    try:
+        avisos = [dict(a, cidades=filtrar_cidades(a["cidades"])) for a in e["avisos"]]
+        novos, completa = refazer([], legenda, avisos, "Rio de Janeiro", "@previsaorj", datetime.now(TZ), TZ)
+        texto = normal(json.dumps([novos, completa], ensure_ascii=False))
+        if novos and not any(re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", texto) for n in SULFLU):
+            novos = [dict(b, ordem_alerta=i) for i, b in enumerate(novos)]
+            return ([b for b in novos if b["quem"] == "bia"], [b for b in novos if b["quem"] == "bira"],
+                    completa, nivel, fonte, [], lista)
+    except Exception as exc:  # pragma: no cover
+        print("[alerta_completo] texto anterior mantido:", repr(exc))
+    return bia, bira, legenda, nivel, fonte, comentarios, lista
 
 
 if __name__ == "__main__":
