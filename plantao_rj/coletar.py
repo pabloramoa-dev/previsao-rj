@@ -27,7 +27,8 @@ TIPOS={"TEMPESTADE":"temporal","CHUVAS INTENSAS":"chuva",
        "ACUMULADO DE CHUVA":"chuva","GRANIZO":"granizo",
        "VENDAVAL":"vento","CICLONE":"ciclone",
        "CICLONE EXTRATROPICAL":"ciclone",
-       "CICLONE TROPICAL":"ciclone","CICLONE SUBTROPICAL":"ciclone"}
+       "CICLONE TROPICAL":"ciclone","CICLONE SUBTROPICAL":"ciclone",
+       "ONDA DE CALOR":"calor"}
 PRIORIDADE={"ciclone":6,"granizo":5,"temporal":4,"chuva":3,"vento":2}
 NS={"c":"urn:oasis:names:tc:emergency:cap:1.2"}
 

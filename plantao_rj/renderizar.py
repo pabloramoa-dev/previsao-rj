@@ -173,7 +173,7 @@ def roteiro_consolidado(rel,e):
         sequencia+=1
     detalhes=[]
     temas={"inundacao":"inundacao","alagamento":"inundacao","enxurrada":"inundacao",
-           "chuva":"chuva","temporal":"temporal","granizo":"granizo","vento":"vento","ciclone":"ciclone"}
+           "chuva":"chuva","temporal":"temporal","granizo":"granizo","vento":"vento","ciclone":"ciclone","calor":"calor"}
     for idx,((_,severidade),avisos) in enumerate(grupos):
         evento=avisos[0]["evento"].strip()
         nomes=sorted(filtrar_cidades([n for a in avisos for n in a["cidades"]]),key=normal)
@@ -208,6 +208,7 @@ def roteiro_consolidado(rel,e):
     if tipos & {"inundacao","alagamento","enxurrada","chuva","temporal"}: orientacoes.append("Não atravesse áreas alagadas.")
     if tipos & {"vento","granizo","ciclone","tornado","temporal"}: orientacoes.append("Procure abrigo seguro.")
     if "deslizamento" in tipos: orientacoes.append("Afaste-se de encostas sob risco.")
+    if "calor" in tipos: orientacoes.append("Beba água e evite o sol forte.")
     if not orientacoes: orientacoes.append("Siga as orientações oficiais.")
     fechamento+=" ".join(orientacoes)+" Emergência: Defesa Civil um nove nove, Bombeiros um nove três. Digite aqui o nome da sua cidade ou do seu bairro que eu te falo a previsão."
     add(destino,fechamento,"ORIENTAÇÕES","DEFESA CIVIL 199 · BOMBEIROS 193")
@@ -333,7 +334,7 @@ def roteiro_painel(rel,e):
     ultimo["legenda"]=ultimo["fala"]
     ultimo["dados"]["detalhe"]="O QUE FAZER: "+ultimo["fala"].split("Emergência:")[0].split("Fonte:")[-1].strip()
     # Orientações e convite na legenda sem exceder o limite do Instagram.
-    orient="\nO que fazer: "+("Não atravesse áreas alagadas. " if any(a["tipo"] in {"chuva","inundacao","alagamento","enxurrada","temporal"} for a in e["avisos"]) else "")+("Procure abrigo seguro. " if any(a["tipo"] in {"vento","granizo","ciclone","tornado","temporal"} for a in e["avisos"]) else "")+"Siga as orientações oficiais. Sua cidade está na lista? Siga @previsaorj e envie para alguém da região."
+    orient="\nO que fazer: "+("Não atravesse áreas alagadas. " if any(a["tipo"] in {"chuva","inundacao","alagamento","enxurrada","temporal"} for a in e["avisos"]) else "")+("Procure abrigo seguro. " if any(a["tipo"] in {"vento","granizo","ciclone","tornado","temporal"} for a in e["avisos"]) else "")+("Beba água e evite o sol forte. " if any(a["tipo"]=="calor" for a in e["avisos"]) else "")+"Siga as orientações oficiais. Sua cidade está na lista? Siga @previsaorj e envie para alguém da região."
     if len(legenda+orient)<=2200: legenda+=orient
     else: comentarios.append(orient.strip())
     ultimo["dados"]["extras_painel"]=[("EMERGÊNCIA","Defesa Civil 199 · Bombeiros 193")]
