@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ensaio-calor
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -96,43 +96,11 @@ jobs:
       - name: Vídeo normal no estúdio original (reserva)
         if: steps.consulta.outputs.publicar == 'true' && steps.alerta3d.outputs.usado != '3d'
         run: python -m plantao_rj.renderizar
-      - name: Hospedar MP4 em Release do canal
-        id: release
-        if: steps.consulta.outputs.publicar == 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
+      - name: Guardar ensaio (nada é publicado)
+        if: steps.consulta.outputs.publicar == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="plantao-rj-$GITHUB_RUN_ID"
-          gh release create "$tag" output/plantao_rj/ALERTA.mp4 output/plantao_rj/CAPA.jpg \
-            --title "$tag" --notes "Alerta meteorológico com fonte e validade verificadas"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "url=https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/ALERTA.mp4" >> "$GITHUB_OUTPUT"
-      - name: Publicar Reel e Story somente com risco validado
-        id: publicar
-        if: steps.release.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-        run: python -m plantao_rj.publicar --url "${{ steps.release.outputs.url }}"
-      - name: Preservar recibos para bloqueio de duplicados
-        if: always() && steps.release.outcome == 'success'
-        run: |
-          if test -f data/plantao_rj_publicacoes.json; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add data/plantao_rj_publicacoes.json
-            if ! git diff --cached --quiet; then
-              git commit -m 'Recibos do plantão independente RJ [skip ci]'
-              git pull --rebase
-              git push
-            fi
-          fi
-      - name: Limpar Release somente após dupla publicação confirmada
-        if: steps.publicar.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release delete "${{ steps.release.outputs.tag }}" --cleanup-tag --yes
+        run: gh release create ensaio-calor --prerelease --title "Ensaio" --notes "Ensaio interno" output/plantao_rj/ALERTA.mp4 output/plantao_rj/CAPA.jpg output/plantao_rj/LEGENDA.txt
       - name: Preservar provas, mídia e recibos
         if: always()
         uses: actions/upload-artifact@v4
