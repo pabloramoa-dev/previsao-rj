@@ -85,7 +85,7 @@ run(['node',cli,'render',PROJECT,'--output',OUT/'render.mp4','--quality','standa
 mp4=OUT/'Piloto_Reveillon_RJ_2027.mp4'
 run(['ffmpeg','-y','-v','error','-i',OUT/'render.mp4','-c:v','libx264','-profile:v','main','-level','4.0','-preset','fast','-crf','20','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',mp4])
 (OUT/'render.mp4').unlink()
-run(['ffmpeg','-y','-v','error','-ss','.7','-i',mp4,'-frames:v','1','-q:v','2',OUT/'Capa_Reveillon_RJ_2027.jpg'])
+run(['ffmpeg','-y','-v','error','-ss','0.7','-i',mp4,'-frames:v','1','-q:v','2',OUT/'Capa_Reveillon_RJ_2027.jpg'])
 for i,s in enumerate(segs):
     run(['ffmpeg','-y','-v','error','-ss',str(s['ini']+1),'-i',mp4,'-frames:v','1','-vf','scale=540:960',OUT/f'qa_{i}.jpg'])
 probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(mp4)]))
