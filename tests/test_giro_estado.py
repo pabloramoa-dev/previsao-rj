@@ -79,10 +79,10 @@ def test_reel_abre_com_o_lugar_do_dia_e_mostra_as_seis_regioes(snapshot):
     pauta = next(c for c in formats.evaluate(s) if c['format'] == 'chove_onde')
     beats = formats.prepare(s, 'chove_onde', topic=pauta['topic'])['beats']
     giro = do_snapshot(s)
-    assert giro[0]['name'] in beats[0]['fala']
+    assert beats[0] == formats.gancho_manha(s)
     cartoes = [b for b in beats if b['tipo'] == 'resumo']
-    assert cartoes[0]['dados']['titulo'] == 'GIRO PELO ESTADO'
-    assert len(cartoes[0]['dados']['cidades']) == 6 and len(cartoes) == 2
+    assert cartoes[0]['dados']['titulo'] == 'HOJE NA REGIÃO'
+    assert len(cartoes[1]['dados']['cidades']) == 6 and len(cartoes) == 2
     legenda = build_caption(s, pauta)
     assert all(l['name'] in legenda for l in giro)
 
@@ -94,7 +94,7 @@ def test_vento_de_risco_abre_antes_do_giro(snapshot, monkeypatch):
     pauta = dict(next(c for c in formats.evaluate(s) if c['format'] == 'chove_onde'), topic='vento')
     monkeypatch.setattr(formats, 'evaluate', lambda *a, **k: [pauta])
     beats = formats.prepare(s, 'chove_onde')['beats']
-    assert beats[0]['fala'].startswith('Atenção') and alvo['name'] in beats[0]['fala']
+    assert alvo['name'] in beats[0]['fala'] and '90' in beats[0]['fala']
     assert beats[2]['dados'].get('titulo') == 'GIRO PELO ESTADO'
 
 

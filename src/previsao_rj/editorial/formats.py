@@ -149,6 +149,48 @@ def gancho_info(locs, data, quando, *, ancora=None, canal=""):
     return escolhido
 
 
+def gancho_manha(snapshot):
+    """Uma abertura factual compartilhada por voz, tela e legenda.
+
+    Risco em qualquer região vence a preferência de audiência. Em condições
+    equivalentes, capital/metrópole abrem; o giro mantém todos os seus lugares.
+    """
+    from .cinco import relevancia
+    from .rodizio import ORDEM
+    bloco = snapshot['forecast']['today']
+    locais = list({l['id']: l for l in [*(bloco.get('locations') or []),
+                                       *(bloco.get('giro') or [])] if l.get('id')}.values())
+    validos = [l for l in locais if number(l.get('max_c')) and not isinstance(l['max_c'], bool)]
+    if not validos:
+        raise ValueError('Abertura da manhã sem temperatura verificável')
+    nivel = max(map(relevancia, validos))
+    riscos = [l for l in locais if (number(l.get('rain_mm')) and l['rain_mm'] >= 50)
+              or (number(l.get('wind_gust_max_kmh')) and l['wind_gust_max_kmh'] >= 60)]
+    candidatos = riscos or [l for l in validos if relevancia(l) == nivel]
+    metro_ids = set(ORDEM) - {'cabo_frio', 'marica', 'araruama', 'saquarema',
+        'arraial_do_cabo', 'rio_das_ostras', 'sao_pedro_da_aldeia',
+        'armacao_dos_buzios', 'iguaba_grande', 'casimiro_de_abreu'}
+    metro_zonas = {'centro', 'zona_sul', 'zona_norte', 'zona_oeste', 'baixada',
+                    'niteroi_baia', 'niteroi_oceanica', 'capital', 'baixada_grande_rio'}
+    preferidos = [l for l in candidatos if l.get('id') in metro_ids
+                  or l.get('zone') in metro_zonas]
+    info = gancho_info(candidatos if riscos else (preferidos or candidatos), bloco.get('date'), 'hoje', canal='previsao-rj')
+    local = next((l for l in candidatos if l.get('name') == info['local']), None)
+    leitura = janela_legivel((local or {}).get('rain_window'), hora_agora())
+    if info['tema'] == 'chuva' and nivel < 3 and leitura:
+        if leitura['tipo'] == 'faixa':
+            fala = f"{local['name']}: chuva mais provável hoje " + faixa_falada(leitura['inicio'], leitura['fim']) + '.'
+            legenda = f"{local['name']}: chuva mais provável hoje " + faixa_escrita(leitura['inicio'], leitura['fim']) + '.'
+        else:
+            fala = f"{local['name']}: maior chance de chuva hoje " + pico_falado(leitura['hora']) + '.'
+            legenda = f"{local['name']}: maior chance de chuva hoje " + pico_escrito(leitura['hora']) + '.'
+        info['fala'] = fala
+    else:
+        legenda = info['fala']
+    fala = info.pop('fala')
+    return batida(fala, 'gancho', legenda=legenda, **info, destaque_local=True)
+
+
 def gancho_rotativo(locs, data, quando, *, ancora=None, canal=""):
     return gancho_info(locs, data, quando, ancora=ancora, canal=canal)["fala"]
 
@@ -389,14 +431,6 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
         giro = giro_do_dia(snapshot)
         if giro:
             abertura, cartao_giro, destaque = falas_do_giro(giro, hoje['locations'], topic)
-            # Risco de verdade continua abrindo o vídeo, antes do giro.
-            risco = em_risco(hoje['locations'] + giro, topic)
-            if risco:
-                medida = (f"rajadas de até {risco['wind_gust_max_kmh']:g} quilômetros por hora"
-                          if topic == 'vento' else
-                          f"previsão de {risco['rain_mm']:g} milímetros de chuva")
-                lines.append(f"Atenção: {em_local(risco['name'])}, {medida} hoje.")
-                destaque = None
             lines.append(abertura)
             pos_giro = len(lines)
             if destaque:
@@ -497,4 +531,15 @@ def prepare(snapshot, format='rio_antes_de_sair', reference=None, history=None, 
     if format == 'fim_de_semana' and beats[0]['tipo'] == 'resumo':
         # Abre sem cartão (o apresentador precisa aparecer na primeira batida).
         beats.insert(0, batida('Veja como fica o fim de semana no Rio.'))
+    if format == 'chove_onde':
+        if cartao_giro:
+            beats[0] = gancho_manha(snapshot)
+        else:
+            beats.insert(0, gancho_manha(snapshot))
+        # O quadro metropolitano é a primeira cena após a manchete factual.
+        quadro = next((b for b in beats if b['tipo'] == 'resumo'
+                       and b['dados'].get('titulo') == 'HOJE NA REGIÃO'), None)
+        if quadro:
+            beats.remove(quadro)
+            beats.insert(1, quadro)
     return {'title':TITLES[format], 'candidate':candidate,'beats':beats,'publication':False}

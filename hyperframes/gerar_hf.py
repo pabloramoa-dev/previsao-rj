@@ -339,7 +339,7 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
         from src.previsao_rj.editorial.duracao import cortar_para_janela
         duracoes = [s['fim'] - s['ini'] for s in segs]
         restantes, cortadas = cortar_para_janela(
-            batidas, duracoes, teto=118.0 if _BOLETIM['ativo'] else 41.0)
+            batidas, duracoes, teto=118.0 if _BOLETIM['ativo'] or formato == 'chove_onde' else 41.0)
         if cortadas:
             print(f'[duracao] {sum(duracoes):.1f}s excede a janela; cortando {len(cortadas)} batida(s)')
             batidas = restantes

@@ -1,4 +1,4 @@
-"""Shared production receipts and read-only 24h/72h Instagram measurements.
+"""Shared production receipts and read-only 24h/48h/72h Instagram measurements.
 No publishing, deletion, inferred results or credentials in reports.
 """
 from __future__ import annotations
@@ -190,7 +190,8 @@ def collect(root, expected, request=_request, now=None):
             age=(now-created).total_seconds()/3600
         except (ValueError,KeyError):
             continue
-        window='24h' if 24<=age<72 else '72h' if 72<=age<168 else None
+        # A amostra de 48h admite até 2h de atraso, sem rotular vídeos mais velhos.
+        window='24h' if 24<=age<48 else '48h' if 48<=age<50 else '72h' if 72<=age<168 else None
         if not window or (item['id'],window) in known:
             continue
         try:

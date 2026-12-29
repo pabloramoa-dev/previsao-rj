@@ -24,4 +24,4 @@ def test_reel_das_18h_do_rio_traz_a_data_de_amanha():
     noite = finalizar_legenda("Calor", snap, {"format": "amanha_no_rio"})
     assert noite.startswith("Previsão para amanhã: 27/12/2026.")
     manha = finalizar_legenda("Calor", snap, {"format": "chove_onde"})
-    assert manha.startswith("Previsão de hoje: 26/12/2026.")
+    assert manha.startswith("Previsão para hoje: 26/12/2026.")

@@ -33,7 +33,7 @@ HASHTAGS_PADRAO = '#PrevisaoRJ #RioDeJaneiro #TempoRJ'
 
 FECHO = {
     'rio_antes_de_sair': 'Confira a atualização antes de sair.',
-    'chove_onde': 'Probabilidade não é chuva o dia inteiro. Confira antes de sair.',
+    'chove_onde': 'Confira a previsão atualizada para sua cidade ou bairro.',
     'fim_de_semana': 'O cenário ainda pode mudar até lá. Confira as próximas atualizações.',
     'vai_dar_praia': 'A previsão não determina segurança para banho. Siga a sinalização local.',
     'vai_ao_jogo': 'Saia de casa preparado para as três janelas: chegada, jogo e volta.',
@@ -315,7 +315,11 @@ def _build_caption_original(snapshot: dict, item: dict | None = None) -> str:
     if not linhas:
         return _legenda_antiga(snapshot)
 
-    partes = [ABERTURA.get(formato, ABERTURA['rio_antes_de_sair']),
+    abertura = ABERTURA.get(formato, ABERTURA['rio_antes_de_sair'])
+    if formato == 'chove_onde' and any(_num(l.get('max_c')) for l in _today(snapshot)):
+        from ..editorial.formats import gancho_manha
+        abertura = gancho_manha(snapshot)['legenda']
+    partes = [abertura,
               '',
               '\n'.join(linhas),
               '',
@@ -337,4 +341,6 @@ def build_caption(snapshot: dict, item: dict | None = None) -> str:
     indice = next((i for i, linha in enumerate(linhas) if linha.startswith("#")), len(linhas))
     linhas[indice:indice] = ["", chamada, ""]
     resultado = "\n".join(linhas)
-    return resultado if len(resultado) <= 2200 else chamada + "\n\n" + legenda[:2198-len(chamada)]
+    from .policy import limpar_legenda
+    resultado = limpar_legenda(resultado)
+    return resultado if len(resultado) <= 2200 else limpar_legenda(chamada + "\n\n" + legenda[:2198-len(chamada)])

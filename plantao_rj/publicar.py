@@ -58,7 +58,8 @@ def publicar(url):
         raise ValueError("Manifesto não representa todos os avisos validados")
     if datetime.fromisoformat(e["fim"])<=agora:raise ValueError("Aviso expirado")
     if e["tipo"]=="ciclone" and e.get("fonte") not in ("INMET","Defesa Civil"):raise ValueError("Ciclone sem fonte oficial")
-    legenda=(BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8")
+    from src.previsao_rj.publish.policy import limpar_legenda
+    legenda=limpar_legenda((BASE_OUT/"LEGENDA.txt").read_text(encoding="utf-8"))
     if "@previsaorj" not in legenda:
         legenda += "\n@previsaorj"
     if not legenda or len(legenda)>2200 or "@previsaorj" not in legenda:

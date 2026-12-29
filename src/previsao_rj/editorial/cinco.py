@@ -152,6 +152,10 @@ def cinco_regioes(locations: list[dict[str, Any]], minimo: int = MINIMO, *, data
             continue
         usados.add(loc.get('id'))
         linhas.append(_linha(loc['name'], loc, None))
+    sg = por_id.get('sao_goncalo')
+    if sg and sg['id'] not in usados and _turno() == 0:
+        linhas.append(_linha(sg['name'], sg, 'São Gonçalo'))
+        usados.add(sg['id'])
     # Alterna a abertura entre as regiões metropolitanas; Lagos fica como
     # complemento, sem dominar a primeira linha quando há outras regiões.
     if slot is not None and linhas:

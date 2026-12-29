@@ -28,7 +28,8 @@ def main() -> None:
     parser.add_argument('--dedupe-key', help='item da fila a publicar; sem isso, o melhor pronto')
     args = parser.parse_args()
 
-    caption = open(args.caption_file, encoding='utf-8').read().strip()
+    from .policy import limpar_legenda
+    caption = limpar_legenda(Path(args.caption_file).read_text(encoding='utf-8'))
     if '@previsaorj' not in caption.casefold():
         raise SystemExit('marca @previsaorj ausente: publicação bloqueada')
     print('caption_hash=', caption_hash(caption))

@@ -453,9 +453,8 @@ def batidas_util(snapshot, amanha, cidades):
                    key=lambda l: l['inmet']['umidade_min'])
     if secos:
         u = secos[0]['inmet']['umidade_min']
-        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}. "
-                        'Evite exercício no meio da tarde.', 'gancho',
-                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}. Evite exercício no meio da tarde.",
+        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}.", 'gancho',
+                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}.",
                         numero=f'{u}%', tema='seco', sub='UMIDADE DO AR · ' + quando.upper(),
                         local=secos[0]['name'].upper()))
 
@@ -494,26 +493,16 @@ def batidas_util(snapshot, amanha, cidades):
         b.append(cartao_do_giro(giro, [l for l in giro if l['id'] not in lidos],
                                 f'E as máximas de {quando} pelo estado.'))
 
-    # 6) uma dica prática
-    dicas = []
-    if calor_sens or calor_forte or t_max >= 32:
-        dicas.append('beba água')
-    if uv is not None and uv >= 8:
-        dicas.append('use protetor')
-    if grupos:
-        j = grupos[0]['janela']
-        dicas.append('leve guarda-chuva se for sair ' + PER_FALA[j[1]] if j and j[0] == 'periodo'
-                     else 'leve guarda-chuva se for sair ' + _periodo(_h(j[0])) if j and j[1]
-                     else 'leve guarda-chuva')
-    if not grupos and t_max < 22:
-        dicas.append('leve um casaco')
-    if dicas:
-        b.append(batida(_lista(dicas)[0].upper() + _lista(dicas)[1:] + '.'))
-
     # 7) CTA curto
     b.append(batida(FALA_FINAL, 'cta',
                     chamada=CHAMADA_FINAL,
                     sub='Previsão todo dia às 6h e às 18h'))
+    if not amanha:
+        from .formats import gancho_manha
+        b[0] = gancho_manha(snapshot)
+        quadro = next(x for x in b if x['tipo'] == 'resumo')
+        b.remove(quadro)
+        b.insert(1, quadro)
     return b
 
 

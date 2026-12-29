@@ -429,7 +429,7 @@ def cena_quadro(p, cena, bat):
         linhas.append(f'''
   <div class="qd-linha">
    <div class="qd-barra"></div>
-   <div class="qd-main"><div class="qd-cidade">{icone_local(c)} {esc(c["nome"].upper())}</div>
+   <div class="qd-main"><div class="qd-cidade" data-nome="{esc(c["nome"])}">{icone_local(c)} {esc(c["nome"].upper())}</div>
    <div class="qd-cels"><span class="qd-min">{metric(c, "min", "°")}</span><span class="qd-max">{metric(c, "max", "°")}</span></div></div>
    <div class="qd-metrics">{_metricas_giro(c, metric) if c.get("giro") else _metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div>
   </div>''')
@@ -807,7 +807,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
       var linhas = qa(id, ".qd-linha");
       var norm = function (s) {{ return s.toUpperCase().replace(/[^A-ZÁÉÍÓÚÂÊÔÃÕÇ]/g, ""); }};
       qa(id, ".qd-cidade").forEach(function (e, k) {{
-        var nome = norm(e.textContent.split(" ")[0]);
+        var nome = norm((e.getAttribute("data-nome") || "").split(" ")[0]);
         for (var i = 0; i < D.palavras.length; i++) {{
           var w = D.palavras[i];
           if (w[0] >= c.ini && w[0] < c.fim && norm(w[2]) === nome) {{

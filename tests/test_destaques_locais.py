@@ -52,7 +52,7 @@ def test_sao_goncalo_falado_de_manha_e_noite(snapshot, data):
         assert 'máxima de 31' in destaque[0]['fala']
         assert destaque[0]['fala'].startswith(previsto)
         assert len([b for b in beats if b['tipo'] == 'resumo']) == 1
-        assert len(next(b for b in beats if b['tipo'] == 'resumo')['dados']['cidades']) == 6
+        assert len(next(b for b in beats if b['tipo'] == 'resumo')['dados']['cidades']) >= 6
 
 
 @pytest.mark.parametrize('data', ['2026-11-03', '2026-11-07'])

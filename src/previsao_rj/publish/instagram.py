@@ -31,6 +31,8 @@ def verify_destination() -> dict:
 
 
 def create_reel(video_url: str, caption: str) -> str:
+    from .policy import limpar_legenda
+    caption = limpar_legenda(caption)
     user, token, version, _ = _cfg()
     corpo = {
         "media_type":"REELS", "video_url":video_url, "caption":caption,
@@ -69,7 +71,8 @@ def publish(container_id: str) -> str:
 
 
 def caption_hash(caption: str) -> str:
-    return hashlib.sha256(" ".join(caption.split()).encode()).hexdigest()[:16]
+    from .policy import limpar_legenda
+    return hashlib.sha256(" ".join(limpar_legenda(caption).casefold().split()).encode()).hexdigest()[:16]
 
 def already_published_caption(caption: str, limit: int = 25) -> bool:
     """Consulta mídias recentes e bloqueia legenda equivalente em retry/reexecução."""
@@ -77,9 +80,10 @@ def already_published_caption(caption: str, limit: int = 25) -> bool:
     r = requests.get(f"{base_url(version)}/{user}/media", params={
         "fields":"id,caption,timestamp", "limit":str(limit), "access_token":token}, timeout=30)
     r.raise_for_status()
-    target = " ".join((caption or "").split()).casefold()
+    from .policy import limpar_legenda
+    target = " ".join(limpar_legenda(caption or "").split()).casefold()
     for item in r.json().get("data", []):
-        current = " ".join((item.get("caption") or "").split()).casefold()
+        current = " ".join(limpar_legenda(item.get("caption") or "").split()).casefold()
         if current and current == target:
             return True
     return False

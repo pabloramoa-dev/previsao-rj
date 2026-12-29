@@ -68,11 +68,11 @@ def test_legenda_sem_pauta_mantem_texto_antigo(snapshot):
 @pytest.mark.parametrize("formato", ["rio_antes_de_sair", "chove_onde",
                                      "fim_de_semana", "vai_dar_praia",
                                      "vai_ao_jogo"])
-def test_toda_legenda_tem_assinatura_e_hashtag(snapshot, formato):
+def test_toda_legenda_tem_assinatura_sem_hashtags(snapshot, formato):
     """Sem a assinatura o `publish.cli` bloqueia a publicacao — e bem assim."""
     legenda = build_caption(snapshot, item(format=formato))
     assert "@previsaorj" in legenda.casefold()
-    assert "#PrevisaoRJ" in legenda
+    assert "#PrevisaoRJ" not in legenda
     assert "None" not in legenda
     assert "{" not in legenda
 
@@ -114,7 +114,7 @@ def test_janela_de_chuva_fala_de_chuva_e_nao_de_temperatura(snapshot):
     # O horário é o da cidade que abre, e ela muda com o rodízio diário.
     assert (("15:00" in legenda and "18:00" in legenda)
             or ("16:00" in legenda and "19:00" in legenda))
-    assert "22" not in legenda, "máxima não entra em pauta de chuva"
+    assert "22 mm" not in legenda, "temperatura nunca pode ser rotulada como chuva"
 
 
 def test_sem_o_dado_do_topico_volta_ao_resumo_do_dia(snapshot):

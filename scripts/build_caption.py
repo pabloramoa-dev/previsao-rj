@@ -13,24 +13,29 @@ from src.previsao_rj.publish.caption import build_caption
 
 def finalizar_legenda(texto: str, snapshot: dict, item: dict | None) -> str:
     """Data editorial estável por turno, sem hashtags; nunca desativa a deduplicação."""
-    from datetime import date
+    from datetime import date, datetime
+    from zoneinfo import ZoneInfo
     import re
 
     formato = (item or {}).get('format', 'antes_de_sair')
     bloco = 'tomorrow' if formato in ('amanha_no_rio', 'amanha_no_estado') else 'today'
     bruto = ((snapshot.get('forecast') or {}).get(bloco) or {}).get('date')
     if not bruto and bloco == 'today':
-        bruto = snapshot.get('generated_at')
+        stamp = datetime.fromisoformat(snapshot['generated_at'].replace('Z', '+00:00'))
+        if stamp.tzinfo is None:
+            raise ValueError('Coleta sem fuso horário')
+        bruto = stamp.astimezone(ZoneInfo('America/Sao_Paulo')).date().isoformat()
     if not bruto:
         raise ValueError('Legenda sem data verificável da previsão')
     dia = date.fromisoformat(str(bruto)[:10])
-    rotulo = 'Previsão para amanhã' if bloco == 'tomorrow' else 'Previsão de hoje'
+    rotulo = 'Previsão para amanhã' if bloco == 'tomorrow' else 'Previsão para hoje'
     if formato == 'fim_de_semana':
         rotulo = 'Edição de fim de semana'
     cabecalho = f'{rotulo}: {dia:%d/%m/%Y}.'
     # A camada boletim_util pode substituir por uma legenda sem data.
     # A data completa aqui evita colisões entre edições de dias diferentes.
-    texto = re.sub(r'(?<!\w)#[\w]+', '', texto)
+    from src.previsao_rj.publish.policy import limpar_legenda
+    texto = limpar_legenda(texto)
     texto = '\n'.join(l.rstrip() for l in texto.splitlines()).strip()
     return cabecalho + '\n\n' + texto
 
