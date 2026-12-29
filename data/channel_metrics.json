@@ -8934,11 +8934,246 @@
         "saved_per_1000_reached": 0.67,
         "optional_unavailable": []
       }
+    },
+    {
+      "media_id": "17971735641226847",
+      "window": "24h",
+      "age_hours": 27.16,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 15906,
+        "shares": 220,
+        "saved": 34,
+        "likes": 779,
+        "comments": 285,
+        "shares_per_1000_reached": 13.83,
+        "views": 21491,
+        "follows": null,
+        "ig_reels_avg_watch_time": 15937,
+        "ig_reels_video_view_total_time": 251072666,
+        "reels_skip_rate": 37.9,
+        "likes_per_1000_reached": 48.98,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.14,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 47.25,
+        "capa_s": 1.6,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18124514020997305",
+      "window": "24h",
+      "age_hours": 29.92,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 11004,
+        "shares": 110,
+        "saved": 24,
+        "likes": 491,
+        "comments": 223,
+        "shares_per_1000_reached": 10.0,
+        "views": 15881,
+        "follows": null,
+        "ig_reels_avg_watch_time": 14726,
+        "ig_reels_video_view_total_time": 164713568,
+        "reels_skip_rate": 32.7,
+        "likes_per_1000_reached": 44.62,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.18,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18187457104438942",
+      "window": "24h",
+      "age_hours": 39.17,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 4635,
+        "shares": 7,
+        "saved": 2,
+        "likes": 163,
+        "comments": 111,
+        "shares_per_1000_reached": 1.51,
+        "views": 6241,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9596,
+        "ig_reels_video_view_total_time": 47482452,
+        "reels_skip_rate": 44.2,
+        "likes_per_1000_reached": 35.17,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.43,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Iguaba Grande, máxima de 37 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 27.87,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18095601179711126",
+      "window": "24h",
+      "age_hours": 51.17,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 14785,
+        "shares": 328,
+        "saved": 41,
+        "likes": 853,
+        "comments": 244,
+        "shares_per_1000_reached": 22.18,
+        "views": 19997,
+        "follows": null,
+        "ig_reels_avg_watch_time": 16258,
+        "ig_reels_video_view_total_time": 242025303,
+        "reels_skip_rate": 35.9,
+        "likes_per_1000_reached": 57.69,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.77,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: sensação de até 45 graus e chance de pancada de chuva. A temperatura fica parecida com a de hoje.",
+        "tema": "chuva",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 70.1,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18670019014052273",
+      "window": "72h",
+      "age_hours": 75.16,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 182328,
+        "shares": 8847,
+        "saved": 494,
+        "likes": 8221,
+        "comments": 1882,
+        "shares_per_1000_reached": 48.52,
+        "views": 244707,
+        "follows": null,
+        "ig_reels_avg_watch_time": 16222,
+        "ig_reels_video_view_total_time": 3177666310,
+        "reels_skip_rate": 39.4,
+        "likes_per_1000_reached": 45.09,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.71,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: sensação de até 46 graus. Em relação a hoje, fica mais quente: as máximas sobem cerca de 2 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 55.37,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18024733871776261",
+      "window": "72h",
+      "age_hours": 87.16,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 3827,
+        "shares": 1,
+        "saved": 3,
+        "likes": 106,
+        "comments": 63,
+        "shares_per_1000_reached": 0.26,
+        "views": 4917,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8115,
+        "ig_reels_video_view_total_time": 31342595,
+        "reels_skip_rate": 47.8,
+        "likes_per_1000_reached": 27.7,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.78,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Armação dos Búzios, máxima de 32 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 21.88,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18141418387815227",
+      "window": "72h",
+      "age_hours": 99.17,
+      "collected_at": "2026-12-29T00:11:05.219328+00:00",
+      "metrics": {
+        "reach": 34277,
+        "shares": 736,
+        "saved": 96,
+        "likes": 1710,
+        "comments": 310,
+        "shares_per_1000_reached": 21.47,
+        "views": 42971,
+        "follows": null,
+        "ig_reels_avg_watch_time": 13298,
+        "ig_reels_video_view_total_time": 467243003,
+        "reels_skip_rate": 36.1,
+        "likes_per_1000_reached": 49.89,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.8,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: sensação de até 47 graus. A temperatura fica parecida com a de hoje.",
+        "tema": "temperatura",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 47.49,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-27T19:46:26.183110+00:00",
+  "updated_at": "2026-12-29T00:11:05.219328+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -8946,23 +9181,53 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "24h",
+      "amostra": 2,
+      "interpretacao": "amostra pequena",
+      "indicadores": {
+        "shares_per_1000_reached": {
+          "mediana": 31.2,
+          "n": 2
+        },
+        "likes_per_1000_reached": {
+          "mediana": 47.05,
+          "n": 2
+        },
+        "saved_per_1000_reached": {
+          "mediana": 2.43,
+          "n": 2
+        },
+        "ig_reels_avg_watch_time": {
+          "mediana": 16082.5,
+          "n": 2
+        },
+        "reels_skip_rate": {
+          "mediana": 38.65,
+          "n": 2
+        }
+      }
+    },
+    {
+      "tema": "calor",
+      "formato": "amanha_no_rio",
+      "turno": "noite",
+      "janela": "72h",
       "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 48.58,
+          "mediana": 48.52,
           "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 45.11,
+          "mediana": 45.09,
           "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 2.72,
+          "mediana": 2.71,
           "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 16228,
+          "mediana": 16222,
           "n": 1
         },
         "reels_skip_rate": {
@@ -8976,28 +9241,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 4,
-      "interpretacao": "amostra pequena",
+      "amostra": 5,
+      "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 2.53,
-          "n": 4
+          "mediana": 2.09,
+          "n": 5
         },
         "likes_per_1000_reached": {
-          "mediana": 33.91,
-          "n": 4
+          "mediana": 34.42,
+          "n": 5
         },
         "saved_per_1000_reached": {
-          "mediana": 1.11,
-          "n": 4
+          "mediana": 0.98,
+          "n": 5
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8314.5,
-          "n": 4
+          "mediana": 8419,
+          "n": 5
         },
         "reels_skip_rate": {
-          "mediana": 47.7,
-          "n": 4
+          "mediana": 47.2,
+          "n": 5
         }
       }
     },
@@ -9006,58 +9271,58 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "72h",
+      "amostra": 3,
+      "interpretacao": "amostra pequena",
+      "indicadores": {
+        "shares_per_1000_reached": {
+          "mediana": 1.99,
+          "n": 3
+        },
+        "likes_per_1000_reached": {
+          "mediana": 32.26,
+          "n": 3
+        },
+        "saved_per_1000_reached": {
+          "mediana": 1.19,
+          "n": 3
+        },
+        "ig_reels_avg_watch_time": {
+          "mediana": 8115,
+          "n": 3
+        },
+        "reels_skip_rate": {
+          "mediana": 49.1,
+          "n": 3
+        }
+      }
+    },
+    {
+      "tema": "chuva",
+      "formato": "amanha_no_rio",
+      "turno": "noite",
+      "janela": "24h",
       "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 2.46,
+          "mediana": 43.23,
           "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 35.65,
+          "mediana": 57.05,
           "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 1.32,
+          "mediana": 3.24,
           "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8076.5,
+          "mediana": 16361.5,
           "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 49.3,
+          "mediana": 34.65,
           "n": 2
-        }
-      }
-    },
-    {
-      "tema": "chuva",
-      "formato": "amanha_no_rio",
-      "turno": "noite",
-      "janela": "24h",
-      "amostra": 3,
-      "interpretacao": "amostra pequena",
-      "indicadores": {
-        "shares_per_1000_reached": {
-          "mediana": 34.37,
-          "n": 3
-        },
-        "likes_per_1000_reached": {
-          "mediana": 56.41,
-          "n": 3
-        },
-        "saved_per_1000_reached": {
-          "mediana": 3.31,
-          "n": 3
-        },
-        "ig_reels_avg_watch_time": {
-          "mediana": 16144,
-          "n": 3
-        },
-        "reels_skip_rate": {
-          "mediana": 33.1,
-          "n": 3
         }
       }
     },
@@ -9066,87 +9331,27 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 3,
+      "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 34.19,
-          "n": 3
+          "mediana": 64.03,
+          "n": 1
         },
         "likes_per_1000_reached": {
           "mediana": 56.24,
-          "n": 3
-        },
-        "saved_per_1000_reached": {
-          "mediana": 3.29,
-          "n": 3
-        },
-        "ig_reels_avg_watch_time": {
-          "mediana": 16124,
-          "n": 3
-        },
-        "reels_skip_rate": {
-          "mediana": 33.1,
-          "n": 3
-        }
-      }
-    },
-    {
-      "tema": "chuva",
-      "formato": "chove_onde",
-      "turno": "manha",
-      "janela": "24h",
-      "amostra": 1,
-      "interpretacao": "amostra pequena",
-      "indicadores": {
-        "shares_per_1000_reached": {
-          "mediana": 0.96,
-          "n": 1
-        },
-        "likes_per_1000_reached": {
-          "mediana": 29.29,
           "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 1.92,
+          "mediana": 3.66,
           "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 9420,
+          "mediana": 16413,
           "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 41.3,
-          "n": 1
-        }
-      }
-    },
-    {
-      "tema": "chuva",
-      "formato": "chove_onde",
-      "turno": "manha",
-      "janela": "72h",
-      "amostra": 1,
-      "interpretacao": "amostra pequena",
-      "indicadores": {
-        "shares_per_1000_reached": {
-          "mediana": 0.95,
-          "n": 1
-        },
-        "likes_per_1000_reached": {
-          "mediana": 28.39,
-          "n": 1
-        },
-        "saved_per_1000_reached": {
-          "mediana": 1.89,
-          "n": 1
-        },
-        "ig_reels_avg_watch_time": {
-          "mediana": 9314,
-          "n": 1
-        },
-        "reels_skip_rate": {
-          "mediana": 41.7,
+          "mediana": 33.5,
           "n": 1
         }
       }
@@ -9186,28 +9391,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 1,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 24.02,
-          "n": 1
+          "mediana": 22.74,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 49.33,
-          "n": 1
+          "mediana": 49.61,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 2.9,
-          "n": 1
+          "mediana": 2.85,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 13597,
-          "n": 1
+          "mediana": 13447.5,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 35.1,
-          "n": 1
+          "mediana": 35.6,
+          "n": 2
         }
       }
     },
