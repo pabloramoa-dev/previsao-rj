@@ -329,6 +329,14 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
             from direto_ao_quadro import direto
             batidas = direto(batidas)
 
+    # O alerta que abriu as 18h aconteceu? Diz logo depois do quadro (previsto_confirmado.py).
+    registro_previsto = {}
+    if not demo and not (snapshot or {}).get('alerta_14h'):
+        import previsto_confirmado as pc
+        confirmacao = pc.tentar('noite' if personagem == 'bia' else 'manha')
+        batidas = pc.inserir(batidas, confirmacao)
+        registro_previsto = pc.no_registro({}, batidas, snapshot, confirmacao)
+
     # 1) voz -> linha do tempo real (com o mesmo corte editorial do Manim)
     segs = narrar(batidas, personagem, work)
     if com_aviso:   # o mesmo vídeo vai para o Story: não pode passar de 60 s
@@ -392,6 +400,7 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
     plano = DIRECAO.planejar(batidas, [dict(ini=a, fim=z) for a,z in tempos], personagem)
     from src.previsao_rj.render.practical import tips
     pacote = {
+        'registro_previsto': registro_previsto,
         'dicas_praticas': tips(locs),
         'direcao': plano if DIRECAO.ativo() else [],
         'dur': dur, 'personagem': personagem, 'formato': formato, 'demo': demo,
@@ -501,6 +510,7 @@ def entregar(personagem, out, pacote, batidas, segs, work):
         "duracao_s": pacote["dur"],
         "capa_s": capa_s,
     }
+    manifest['retencao'].update(pacote.get('registro_previsto') or {})
     out.with_suffix('.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     shutil.copy(BUILD / 'pacote.json', work / 'pacote_hyperframes.json')
 
