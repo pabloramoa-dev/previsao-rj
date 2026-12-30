@@ -9169,11 +9169,226 @@
         "formato": "amanha_no_rio",
         "turno": "noite"
       }
+    },
+    {
+      "media_id": "18113353778207329",
+      "window": "24h",
+      "age_hours": 24.79,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 2577,
+        "shares": 30,
+        "saved": 3,
+        "likes": 108,
+        "comments": 31,
+        "shares_per_1000_reached": 11.64,
+        "views": 3618,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10380,
+        "ig_reels_video_view_total_time": 27279775,
+        "reels_skip_rate": 47.6,
+        "likes_per_1000_reached": 41.91,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.16,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18133962583845376",
+      "window": "24h",
+      "age_hours": 28.86,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 6801,
+        "shares": 111,
+        "saved": 17,
+        "likes": 367,
+        "comments": 111,
+        "shares_per_1000_reached": 16.32,
+        "views": 8872,
+        "follows": null,
+        "ig_reels_avg_watch_time": 14638,
+        "ig_reels_video_view_total_time": 98017828,
+        "reels_skip_rate": 40.8,
+        "likes_per_1000_reached": 53.96,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.5,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 54.03,
+        "capa_s": 1.6,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "17970811314009905",
+      "window": "24h",
+      "age_hours": 31.96,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 2988,
+        "shares": 7,
+        "saved": 5,
+        "likes": 34,
+        "comments": 2,
+        "shares_per_1000_reached": 2.34,
+        "views": 3621,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8387,
+        "ig_reels_video_view_total_time": 25740635,
+        "reels_skip_rate": 64,
+        "likes_per_1000_reached": 11.38,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.67,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18135977230860824",
+      "window": "24h",
+      "age_hours": 32.47,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 103,
+        "shares": 0,
+        "saved": 0,
+        "likes": 1,
+        "comments": 0,
+        "shares_per_1000_reached": 0.0,
+        "views": 133,
+        "follows": null,
+        "ig_reels_avg_watch_time": 2048,
+        "ig_reels_video_view_total_time": 221264,
+        "reels_skip_rate": 87.9,
+        "likes_per_1000_reached": 9.71,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18439139569147733",
+      "window": "24h",
+      "age_hours": 40.87,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 2875,
+        "shares": 0,
+        "saved": 1,
+        "likes": 110,
+        "comments": 55,
+        "shares_per_1000_reached": 0.0,
+        "views": 3814,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9688,
+        "ig_reels_video_view_total_time": 28679343,
+        "reels_skip_rate": 43.1,
+        "likes_per_1000_reached": 38.26,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.35,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Engenheiro Paulo de Frontin, máxima de 31 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 30.58,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18095601179711126",
+      "window": "72h",
+      "age_hours": 76.88,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 14807,
+        "shares": 328,
+        "saved": 41,
+        "likes": 855,
+        "comments": 244,
+        "shares_per_1000_reached": 22.15,
+        "views": 20023,
+        "follows": null,
+        "ig_reels_avg_watch_time": 16253,
+        "ig_reels_video_view_total_time": 242277071,
+        "reels_skip_rate": 35.9,
+        "likes_per_1000_reached": 57.74,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.77,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã no Rio: sensação de até 45 graus e chance de pancada de chuva. A temperatura fica parecida com a de hoje.",
+        "tema": "chuva",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 70.1,
+        "capa_s": 0.55,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18124450664095272",
+      "window": "72h",
+      "age_hours": 88.89,
+      "collected_at": "2026-12-30T01:53:46.472034+00:00",
+      "metrics": {
+        "reach": 4142,
+        "shares": 21,
+        "saved": 4,
+        "likes": 142,
+        "comments": 95,
+        "shares_per_1000_reached": 5.07,
+        "views": 5432,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9470,
+        "ig_reels_video_view_total_time": 39767144,
+        "reels_skip_rate": 47.6,
+        "likes_per_1000_reached": 34.28,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.97,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Armação dos Búzios, máxima de 34 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 22.43,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-29T00:11:05.219328+00:00",
+  "updated_at": "2026-12-30T01:53:46.472034+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -9181,28 +9396,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "24h",
-      "amostra": 2,
+      "amostra": 3,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 31.2,
-          "n": 2
+          "mediana": 16.32,
+          "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 47.05,
-          "n": 2
+          "mediana": 48.98,
+          "n": 3
         },
         "saved_per_1000_reached": {
-          "mediana": 2.43,
-          "n": 2
+          "mediana": 2.5,
+          "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 16082.5,
-          "n": 2
+          "mediana": 15937,
+          "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 38.65,
-          "n": 2
+          "mediana": 39.4,
+          "n": 3
         }
       }
     },
@@ -9245,7 +9460,7 @@
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 2.09,
+          "mediana": 1.51,
           "n": 5
         },
         "likes_per_1000_reached": {
@@ -9253,11 +9468,11 @@
           "n": 5
         },
         "saved_per_1000_reached": {
-          "mediana": 0.98,
+          "mediana": 0.8,
           "n": 5
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8419,
+          "mediana": 9484,
           "n": 5
         },
         "reels_skip_rate": {
@@ -9283,15 +9498,15 @@
           "n": 3
         },
         "saved_per_1000_reached": {
-          "mediana": 1.19,
+          "mediana": 0.97,
           "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8115,
+          "mediana": 8265,
           "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 49.1,
+          "mediana": 47.8,
           "n": 3
         }
       }
@@ -9301,28 +9516,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "24h",
-      "amostra": 2,
+      "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 43.23,
-          "n": 2
+          "mediana": 22.18,
+          "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 57.05,
-          "n": 2
+          "mediana": 57.69,
+          "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 3.24,
-          "n": 2
+          "mediana": 2.77,
+          "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 16361.5,
-          "n": 2
+          "mediana": 16258,
+          "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 34.65,
-          "n": 2
+          "mediana": 35.9,
+          "n": 1
         }
       }
     },
@@ -9335,23 +9550,23 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 64.03,
+          "mediana": 22.15,
           "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 56.24,
+          "mediana": 57.74,
           "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 3.66,
+          "mediana": 2.77,
           "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 16413,
+          "mediana": 16253,
           "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 33.5,
+          "mediana": 35.9,
           "n": 1
         }
       }
