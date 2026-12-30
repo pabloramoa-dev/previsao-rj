@@ -107,7 +107,14 @@ jobs:
                   print("Já publicado, media_id:",item["id"]); Path("saida/recibo.json").write_text(json.dumps(item)); break
           else:
               url=os.environ["MEDIA_BASE"]
-              cid=call("POST",uid+"/media",{"media_type":"REELS","video_url":url+"/REEL.mp4","cover_url":url+"/CAPA.jpg","caption":caption,"share_to_feed":"true","is_ai_generated":"true"})["id"]
+              corpo={"media_type":"REELS","video_url":url+"/REEL.mp4","cover_url":url+"/CAPA.jpg","caption":caption,"share_to_feed":"true","is_ai_generated":"true"}
+              try:
+                  cid=call("POST",uid+"/media",{**corpo,"location_id":"110346955653479"})["id"]  # Rio de Janeiro
+              except RuntimeError as erro:
+                  # Só recusa do lugar (code 100) publica sem localização.
+                  if not str(erro).endswith("code 100"): raise
+                  print("::warning::localização recusada; Reel segue sem ela")
+                  cid=call("POST",uid+"/media",corpo)["id"]
               for _ in range(75):
                   status=call("GET",cid,{"fields":"status_code"}).get("status_code")
                   if status=="FINISHED":break

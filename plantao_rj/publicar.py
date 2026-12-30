@@ -8,6 +8,7 @@ from datetime import datetime,timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
+import localizacao_capital
 import requests
 
 BASE_OUT=Path("output/plantao_rj")
@@ -104,7 +105,7 @@ def publicar(url):
         if not registro.get(ck):
             req={"media_type":tipo,"video_url":url}
             if tipo=="REELS":req.update(caption=legenda,share_to_feed="true",is_ai_generated="true",cover_url=url.rsplit("/",1)[0]+"/CAPA.jpg")
-            registro[ck]=str(post(uid+"/media",req)["id"])
+            registro[ck]=str(localizacao_capital.criar(lambda c: post(uid+"/media",c),req)["id"])
             salvar()
         cid=registro[ck]
         for tentativa in range(75):

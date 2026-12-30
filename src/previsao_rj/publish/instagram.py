@@ -1,6 +1,8 @@
 from __future__ import annotations
 import os, time, requests, hashlib
 
+import localizacao_capital
+
 
 def _cfg():
     user = os.environ.get("IG_USER_ID")
@@ -30,7 +32,7 @@ def verify_destination() -> dict:
     return data
 
 
-def create_reel(video_url: str, caption: str) -> str:
+def create_reel(video_url: str, caption: str, com_localizacao: bool = True) -> str:
     from .policy import limpar_legenda
     caption = limpar_legenda(caption)
     user, token, version, _ = _cfg()
@@ -45,9 +47,12 @@ def create_reel(video_url: str, caption: str) -> str:
         corpo["thumb_offset"] = capa_ms
     if capa_url:
         corpo["cover_url"] = capa_url
-    r = requests.post(f"{base_url(version)}/{user}/media", data=corpo, timeout=30)
-    r.raise_for_status()
-    return r.json()["id"]
+
+    def criar(dados):
+        r = requests.post(f"{base_url(version)}/{user}/media", data=dados, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    return (localizacao_capital.criar(criar, corpo) if com_localizacao else criar(corpo))["id"]
 
 
 def wait_ready(container_id: str, timeout_s: int = 300) -> None:
