@@ -16,11 +16,11 @@ class ChannelRegressions(unittest.TestCase):
    self.assertEqual(len(mapping),5);self.assertEqual(report['ready'],5)
    self.assertTrue(all(s['status']=='local_fallback' for s in report['scenes']))
    self.assertTrue(all((Path(d)/'assets'/v).is_file() for v in mapping.values()))
- def test_weather_tips_do_not_invent_missing_values(self):
+ def test_weather_tips_stay_empty_for_regular_forecasts(self):
   if ROOT.name!='previsao-rj':self.skipTest('RJ advice only')
   from src.previsao_rj.render.practical import tips
   self.assertEqual(tips([{}]),[])
-  self.assertEqual(tips([{'rain_probability_pct':80,'uv_index_max':9}]),['LEVE GUARDA-CHUVA','UV ALTO: PROTETOR E SOMBRA'])
+  self.assertEqual(tips([{'rain_probability_pct':80,'uv_index_max':9,'max_c':39}]),[])
  def test_stale_forecast_and_missing_weather_are_rejected(self):
   if ROOT.name!='previsao-sul-fluminense':self.skipTest('Sulflu freshness only')
   from src.forecast_quality import assess
