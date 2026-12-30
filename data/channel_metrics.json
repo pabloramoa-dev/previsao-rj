@@ -9384,11 +9384,81 @@
         "formato": "chove_onde",
         "turno": "manha"
       }
+    },
+    {
+      "media_id": "17962615698288089",
+      "window": "24h",
+      "age_hours": 32.05,
+      "collected_at": "2026-12-30T17:03:33.966180+00:00",
+      "metrics": {
+        "reach": 1466,
+        "shares": 1,
+        "saved": 0,
+        "likes": 51,
+        "comments": 33,
+        "shares_per_1000_reached": 0.68,
+        "views": 1829,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8456,
+        "ig_reels_video_view_total_time": 12549301,
+        "reels_skip_rate": 52.6,
+        "likes_per_1000_reached": 34.79,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Santa Maria Madalena, máxima de 30 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 35.07,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18187457104438942",
+      "window": "72h",
+      "age_hours": 80.05,
+      "collected_at": "2026-12-30T17:03:33.966180+00:00",
+      "metrics": {
+        "reach": 4635,
+        "shares": 7,
+        "saved": 2,
+        "likes": 162,
+        "comments": 111,
+        "shares_per_1000_reached": 1.51,
+        "views": 6264,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9575,
+        "ig_reels_video_view_total_time": 47525196,
+        "reels_skip_rate": 44.3,
+        "likes_per_1000_reached": 34.95,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.43,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Iguaba Grande, máxima de 37 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 27.87,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-30T01:53:46.472034+00:00",
+  "updated_at": "2026-12-30T17:03:33.966180+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -9460,15 +9530,15 @@
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.51,
+          "mediana": 0.68,
           "n": 5
         },
         "likes_per_1000_reached": {
-          "mediana": 34.42,
+          "mediana": 34.79,
           "n": 5
         },
         "saved_per_1000_reached": {
-          "mediana": 0.8,
+          "mediana": 0.43,
           "n": 5
         },
         "ig_reels_avg_watch_time": {
@@ -9490,23 +9560,23 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.99,
+          "mediana": 1.51,
           "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 32.26,
+          "mediana": 34.28,
           "n": 3
         },
         "saved_per_1000_reached": {
-          "mediana": 0.97,
+          "mediana": 0.78,
           "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 8265,
+          "mediana": 9470,
           "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 47.8,
+          "mediana": 47.6,
           "n": 3
         }
       }
