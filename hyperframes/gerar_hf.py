@@ -398,10 +398,9 @@ def preparar(personagem, out, snapshot=None, formato='rio_antes_de_sair', topico
     agora = dt.datetime.now(ZoneInfo('America/Sao_Paulo'))
     data_iso = agora.date().isoformat() if not demo else (bloco.get('date') or agora.date().isoformat())
     plano = DIRECAO.planejar(batidas, [dict(ini=a, fim=z) for a,z in tempos], personagem)
-    from src.previsao_rj.render.practical import tips
     pacote = {
         'registro_previsto': registro_previsto,
-        'dicas_praticas': tips(locs),
+        'dicas_praticas': [],
         'direcao': plano if DIRECAO.ativo() else [],
         'dur': dur, 'personagem': personagem, 'formato': formato, 'demo': demo,
         'data': data_iso, 'data_ext': data_extenso(data_iso),
