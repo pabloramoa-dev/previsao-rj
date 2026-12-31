@@ -9624,11 +9624,112 @@
           "follows"
         ]
       }
+    },
+    {
+      "media_id": "18237024898332479",
+      "window": "24h",
+      "age_hours": 25.08,
+      "collected_at": "2026-12-31T17:15:30.538884+00:00",
+      "metrics": {
+        "reach": 3245,
+        "shares": 9,
+        "saved": 2,
+        "likes": 72,
+        "comments": 3,
+        "shares_per_1000_reached": 2.77,
+        "views": 3983,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9480,
+        "ig_reels_video_view_total_time": 31977813,
+        "reels_skip_rate": 53.6,
+        "likes_per_1000_reached": 22.19,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.62,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18114194855569530",
+      "window": "24h",
+      "age_hours": 32.24,
+      "collected_at": "2026-12-31T17:15:30.538884+00:00",
+      "metrics": {
+        "reach": 1920,
+        "shares": 3,
+        "saved": 0,
+        "likes": 78,
+        "comments": 30,
+        "shares_per_1000_reached": 1.56,
+        "views": 2403,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10734,
+        "ig_reels_video_view_total_time": 21298068,
+        "reels_skip_rate": 53.6,
+        "likes_per_1000_reached": 40.62,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Nova Iguaçu: máxima de 39 graus hoje.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 41.26,
+        "capa_s": 0.55,
+        "confirmou": {
+          "dia": "2026-12-29",
+          "evento": "onda de calor",
+          "fonte": "medição do aeroporto (METAR SBJR)",
+          "fato": "o aeroporto de Jacarepaguá, no Rio, marcou 38 graus"
+        },
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18439139569147733",
+      "window": "72h",
+      "age_hours": 80.24,
+      "collected_at": "2026-12-31T17:15:30.538884+00:00",
+      "metrics": {
+        "reach": 2904,
+        "shares": 0,
+        "saved": 1,
+        "likes": 111,
+        "comments": 55,
+        "shares_per_1000_reached": 0.0,
+        "views": 3840,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9638,
+        "ig_reels_video_view_total_time": 28779115,
+        "reels_skip_rate": 43.3,
+        "likes_per_1000_reached": 38.22,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.34,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Engenheiro Paulo de Frontin, máxima de 31 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 30.58,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-31T01:44:17.488572+00:00",
+  "updated_at": "2026-12-31T17:15:30.538884+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -9696,28 +9797,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "24h",
-      "amostra": 5,
+      "amostra": 6,
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 0.68,
-          "n": 5
+          "mediana": 1.09,
+          "n": 6
         },
         "likes_per_1000_reached": {
-          "mediana": 34.79,
-          "n": 5
+          "mediana": 34.98,
+          "n": 6
         },
         "saved_per_1000_reached": {
-          "mediana": 0.43,
-          "n": 5
+          "mediana": 0.39,
+          "n": 6
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 9484,
-          "n": 5
+          "mediana": 9540.0,
+          "n": 6
         },
         "reels_skip_rate": {
           "mediana": 47.2,
-          "n": 5
+          "n": 6
         }
       }
     },
@@ -9726,28 +9827,28 @@
       "formato": "chove_onde",
       "turno": "manha",
       "janela": "72h",
-      "amostra": 3,
+      "amostra": 4,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.51,
-          "n": 3
+          "mediana": 0.89,
+          "n": 4
         },
         "likes_per_1000_reached": {
-          "mediana": 34.28,
-          "n": 3
+          "mediana": 34.62,
+          "n": 4
         },
         "saved_per_1000_reached": {
-          "mediana": 0.78,
-          "n": 3
+          "mediana": 0.6,
+          "n": 4
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 9470,
-          "n": 3
+          "mediana": 9522.5,
+          "n": 4
         },
         "reels_skip_rate": {
-          "mediana": 47.6,
-          "n": 3
+          "mediana": 45.95,
+          "n": 4
         }
       }
     },
@@ -9816,28 +9917,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "24h",
-      "amostra": 2,
+      "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 22.88,
-          "n": 2
+          "mediana": 21.49,
+          "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 49.87,
-          "n": 2
+          "mediana": 50.04,
+          "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 2.88,
-          "n": 2
+          "mediana": 2.84,
+          "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 13499.5,
-          "n": 2
+          "mediana": 13339,
+          "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 35.45,
-          "n": 2
+          "mediana": 36,
+          "n": 1
         }
       }
     },
@@ -9846,87 +9947,27 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 2,
-      "interpretacao": "amostra pequena",
-      "indicadores": {
-        "shares_per_1000_reached": {
-          "mediana": 22.74,
-          "n": 2
-        },
-        "likes_per_1000_reached": {
-          "mediana": 49.61,
-          "n": 2
-        },
-        "saved_per_1000_reached": {
-          "mediana": 2.85,
-          "n": 2
-        },
-        "ig_reels_avg_watch_time": {
-          "mediana": 13447.5,
-          "n": 2
-        },
-        "reels_skip_rate": {
-          "mediana": 35.6,
-          "n": 2
-        }
-      }
-    },
-    {
-      "tema": "vento",
-      "formato": "chove_onde",
-      "turno": "manha",
-      "janela": "24h",
       "amostra": 1,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.28,
+          "mediana": 21.47,
           "n": 1
         },
         "likes_per_1000_reached": {
-          "mediana": 27.6,
+          "mediana": 49.89,
           "n": 1
         },
         "saved_per_1000_reached": {
-          "mediana": 0.91,
+          "mediana": 2.8,
           "n": 1
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 11042,
+          "mediana": 13298,
           "n": 1
         },
         "reels_skip_rate": {
-          "mediana": 36.8,
-          "n": 1
-        }
-      }
-    },
-    {
-      "tema": "vento",
-      "formato": "chove_onde",
-      "turno": "manha",
-      "janela": "72h",
-      "amostra": 1,
-      "interpretacao": "amostra pequena",
-      "indicadores": {
-        "shares_per_1000_reached": {
-          "mediana": 1.21,
-          "n": 1
-        },
-        "likes_per_1000_reached": {
-          "mediana": 26.8,
-          "n": 1
-        },
-        "saved_per_1000_reached": {
-          "mediana": 0.86,
-          "n": 1
-        },
-        "ig_reels_avg_watch_time": {
-          "mediana": 10767,
-          "n": 1
-        },
-        "reels_skip_rate": {
-          "mediana": 37.6,
+          "mediana": 36.1,
           "n": 1
         }
       }
