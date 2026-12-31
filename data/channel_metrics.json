@@ -9454,11 +9454,181 @@
         "formato": "chove_onde",
         "turno": "manha"
       }
+    },
+    {
+      "media_id": "18104742587426128",
+      "window": "24h",
+      "age_hours": 26.9,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 1117,
+        "shares": 6,
+        "saved": 3,
+        "likes": 54,
+        "comments": 5,
+        "shares_per_1000_reached": 5.37,
+        "views": 1598,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10299,
+        "ig_reels_video_view_total_time": 11854901,
+        "reels_skip_rate": 46.8,
+        "likes_per_1000_reached": 48.34,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.69,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18130457267514257",
+      "window": "24h",
+      "age_hours": 28.72,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 5423,
+        "shares": 204,
+        "saved": 15,
+        "likes": 330,
+        "comments": 80,
+        "shares_per_1000_reached": 37.62,
+        "views": 7235,
+        "follows": null,
+        "ig_reels_avg_watch_time": 14047,
+        "ig_reels_video_view_total_time": 77993583,
+        "reels_skip_rate": 39.9,
+        "likes_per_1000_reached": 60.85,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.77,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 49.66,
+        "capa_s": 1.6,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18126488498069346",
+      "window": "24h",
+      "age_hours": 32.26,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 2942,
+        "shares": 46,
+        "saved": 6,
+        "likes": 78,
+        "comments": 5,
+        "shares_per_1000_reached": 15.64,
+        "views": 3730,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9324,
+        "ig_reels_video_view_total_time": 28048888,
+        "reels_skip_rate": 45.2,
+        "likes_per_1000_reached": 26.51,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.04,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18113353778207329",
+      "window": "48h",
+      "age_hours": 48.63,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 2605,
+        "shares": 30,
+        "saved": 3,
+        "likes": 109,
+        "comments": 31,
+        "shares_per_1000_reached": 11.52,
+        "views": 3654,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10320,
+        "ig_reels_video_view_total_time": 27401870,
+        "reels_skip_rate": 47.7,
+        "likes_per_1000_reached": 41.84,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.15,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17971735641226847",
+      "window": "72h",
+      "age_hours": 76.72,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 15990,
+        "shares": 220,
+        "saved": 34,
+        "likes": 781,
+        "comments": 285,
+        "shares_per_1000_reached": 13.76,
+        "views": 21613,
+        "follows": null,
+        "ig_reels_avg_watch_time": 15923,
+        "ig_reels_video_view_total_time": 252693663,
+        "reels_skip_rate": 38,
+        "likes_per_1000_reached": 48.84,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.13,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 47.25,
+        "capa_s": 1.6,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "18124514020997305",
+      "window": "72h",
+      "age_hours": 79.47,
+      "collected_at": "2026-12-31T01:44:17.488572+00:00",
+      "metrics": {
+        "reach": 11050,
+        "shares": 110,
+        "saved": 24,
+        "likes": 494,
+        "comments": 225,
+        "shares_per_1000_reached": 9.95,
+        "views": 15967,
+        "follows": null,
+        "ig_reels_avg_watch_time": 14724,
+        "ig_reels_video_view_total_time": 165601646,
+        "reels_skip_rate": 32.7,
+        "likes_per_1000_reached": 44.71,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.17,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2026-12-30T17:03:33.966180+00:00",
+  "updated_at": "2026-12-31T01:44:17.488572+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -9466,28 +9636,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "24h",
-      "amostra": 3,
+      "amostra": 4,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 16.32,
-          "n": 3
+          "mediana": 26.97,
+          "n": 4
         },
         "likes_per_1000_reached": {
-          "mediana": 48.98,
-          "n": 3
+          "mediana": 51.47,
+          "n": 4
         },
         "saved_per_1000_reached": {
-          "mediana": 2.5,
-          "n": 3
+          "mediana": 2.61,
+          "n": 4
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 15937,
-          "n": 3
+          "mediana": 15287.5,
+          "n": 4
         },
         "reels_skip_rate": {
-          "mediana": 39.4,
-          "n": 3
+          "mediana": 39.65,
+          "n": 4
         }
       }
     },
@@ -9496,28 +9666,28 @@
       "formato": "amanha_no_rio",
       "turno": "noite",
       "janela": "72h",
-      "amostra": 1,
+      "amostra": 2,
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 48.52,
-          "n": 1
+          "mediana": 31.14,
+          "n": 2
         },
         "likes_per_1000_reached": {
-          "mediana": 45.09,
-          "n": 1
+          "mediana": 46.97,
+          "n": 2
         },
         "saved_per_1000_reached": {
-          "mediana": 2.71,
-          "n": 1
+          "mediana": 2.42,
+          "n": 2
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 16222,
-          "n": 1
+          "mediana": 16072.5,
+          "n": 2
         },
         "reels_skip_rate": {
-          "mediana": 39.4,
-          "n": 1
+          "mediana": 38.7,
+          "n": 2
         }
       }
     },
