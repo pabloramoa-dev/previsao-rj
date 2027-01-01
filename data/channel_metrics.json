@@ -9986,11 +9986,131 @@
           "follows"
         ]
       }
+    },
+    {
+      "media_id": "18479614777142412",
+      "window": "24h",
+      "age_hours": 32.47,
+      "collected_at": "2027-01-01T17:29:22.993624+00:00",
+      "metrics": {
+        "reach": 1606,
+        "shares": 3,
+        "saved": 0,
+        "likes": 58,
+        "comments": 7,
+        "shares_per_1000_reached": 1.87,
+        "views": 1972,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8640,
+        "ig_reels_video_view_total_time": 14550230,
+        "reels_skip_rate": 56.7,
+        "likes_per_1000_reached": 36.11,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "São Gonçalo: máxima de 40 graus hoje.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 33.77,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
+    },
+    {
+      "media_id": "18237024898332479",
+      "window": "48h",
+      "age_hours": 49.32,
+      "collected_at": "2027-01-01T17:29:22.993624+00:00",
+      "metrics": {
+        "reach": 3279,
+        "shares": 9,
+        "saved": 2,
+        "likes": 73,
+        "comments": 3,
+        "shares_per_1000_reached": 2.74,
+        "views": 4032,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9437,
+        "ig_reels_video_view_total_time": 32230497,
+        "reels_skip_rate": 53.8,
+        "likes_per_1000_reached": 22.26,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.61,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18126488498069346",
+      "window": "72h",
+      "age_hours": 72.02,
+      "collected_at": "2027-01-01T17:29:22.993624+00:00",
+      "metrics": {
+        "reach": 3023,
+        "shares": 46,
+        "saved": 6,
+        "likes": 78,
+        "comments": 5,
+        "shares_per_1000_reached": 15.22,
+        "views": 3795,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9293,
+        "ig_reels_video_view_total_time": 28492596,
+        "reels_skip_rate": 45.5,
+        "likes_per_1000_reached": 25.8,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 1.98,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17962615698288089",
+      "window": "72h",
+      "age_hours": 80.48,
+      "collected_at": "2027-01-01T17:29:22.993624+00:00",
+      "metrics": {
+        "reach": 1497,
+        "shares": 1,
+        "saved": 0,
+        "likes": 52,
+        "comments": 33,
+        "shares_per_1000_reached": 0.67,
+        "views": 1863,
+        "follows": null,
+        "ig_reels_avg_watch_time": 8374,
+        "ig_reels_video_view_total_time": 12671293,
+        "reels_skip_rate": 52.9,
+        "likes_per_1000_reached": 34.74,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Em Santa Maria Madalena, máxima de 30 graus.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 35.07,
+        "capa_s": 0.55,
+        "formato": "chove_onde",
+        "turno": "manha"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2027-01-01T01:55:30.122660+00:00",
+  "updated_at": "2027-01-01T17:29:22.993624+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -10062,15 +10182,15 @@
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 1.09,
+          "mediana": 1.54,
           "n": 6
         },
         "likes_per_1000_reached": {
-          "mediana": 34.98,
+          "mediana": 35.64,
           "n": 6
         },
         "saved_per_1000_reached": {
-          "mediana": 0.39,
+          "mediana": 0.17,
           "n": 6
         },
         "ig_reels_avg_watch_time": {
@@ -10078,7 +10198,7 @@
           "n": 6
         },
         "reels_skip_rate": {
-          "mediana": 47.2,
+          "mediana": 49.9,
           "n": 6
         }
       }
@@ -10092,15 +10212,15 @@
       "interpretacao": "amostra pequena",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 0.89,
+          "mediana": 1.09,
           "n": 4
         },
         "likes_per_1000_reached": {
-          "mediana": 34.62,
+          "mediana": 34.84,
           "n": 4
         },
         "saved_per_1000_reached": {
-          "mediana": 0.6,
+          "mediana": 0.39,
           "n": 4
         },
         "ig_reels_avg_watch_time": {
