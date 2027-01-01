@@ -162,5 +162,13 @@
     "REELS": "18021049412997540",
     "STORIES_container": "18119919878229610",
     "STORIES": "18115255571343358"
+  },
+  "2027-01-01:resumo-diario": {
+    "reservado_em": "2027-01-01T19:47:42.527887-03:00",
+    "aviso_id": "consolidado:587fa795bddda2356697f3b2",
+    "REELS_container": "18120150233229610",
+    "REELS": "18293774005291287",
+    "STORIES_container": "18120150266229610",
+    "STORIES": "18125043268763010"
   }
 }
