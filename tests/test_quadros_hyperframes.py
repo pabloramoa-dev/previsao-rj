@@ -24,6 +24,6 @@ def test_quadro_mostra_seis_regioes_sem_ocultar_zona_norte():
     c = dict(id="quadro", tipo="quadro", ini=0, batidas=[0])
     b = [dict(dados=dict(cidades=cidades, titulo="HOJE NA REGIÃO"))]
     html = cena_quadro(p, c, b)
-    assert "AS 6 REGIÕES" in html
+    assert "HOJE NA REGIÃO" in html and "MÍN" in html
     assert html.count('class="qd-linha"') == 6
     assert "ZONA NORTE" in html

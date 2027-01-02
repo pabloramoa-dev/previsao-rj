@@ -395,6 +395,34 @@ def _metricas_giro(c, metric):
             f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span>')
 
 
+def _so_letras(s):
+    import unicodedata
+    plano = unicodedata.normalize("NFD", str(s).casefold())
+    return "".join(c for c in plano if c.isalnum())
+
+
+def horarios_das_cidades(cidades, palavras, batidas, fim):
+    """Quando cada cidade do quadro é falada: lista de (início, fim) ou None.
+
+    Casa o nome COMPLETO ("Rio Bonito" não acende "Rio das Ostras") e os nomes
+    mais longos primeiro. A cidade fica acesa até a seguinte ser falada."""
+    ditas = [w for w in palavras if w.get("b") in batidas]
+    textos = [_so_letras(w["w"]) for w in ditas]
+    livres = [True] * len(ditas)
+    inicio = [None] * len(cidades)
+    nomes = [[t for t in map(_so_letras, str(c.get("nome") or "").split()) if t] for c in cidades]
+    for k in sorted(range(len(cidades)), key=lambda k: -len("".join(nomes[k]))):
+        n = len(nomes[k])
+        for i in range(len(ditas) - n + 1) if n else ():
+            if textos[i:i + n] == nomes[k] and all(livres[i:i + n]):
+                livres[i:i + n] = [False] * n
+                inicio[k] = ditas[i]["s"]
+                break
+    ordem = sorted(t for t in inicio if t is not None)
+    return [None if t is None else
+            (t, next((x for x in ordem if x > t), max(t + 0.3, fim))) for t in inicio]
+
+
 def _metricas_util(c, metric):
     """Quadro do boletim útil: sensação (se houver) e chuva com a hora."""
     partes = []
@@ -406,6 +434,10 @@ def _metricas_util(c, metric):
         chuva = "SEM CHUVA" if c["chuva_mm"] < 1 else metric(c, "chuva_mm", " mm", 0)
     else:
         chuva = "—"
+    # A voz diz os milímetros: a tela mostra o mesmo número ao lado da chance.
+    mm = c.get("chuva_mm")
+    if c.get("prob_chuva") is not None and isinstance(mm, (int, float)) and mm >= 2:
+        chuva = f'{metric(c, "chuva_mm", " mm", 0)} · {chuva}'
     if c.get("hora_chuva"):
         chuva += " · " + str(c["hora_chuva"]).upper()
     rotulo = "" if chuva == "SEM CHUVA" else "CHUVA "
@@ -425,19 +457,25 @@ def cena_quadro(p, cena, bat):
             return "—"
         return f"{v:.{decimals}f}".replace(".", ",") + unit
     linhas = []
-    for c in cidades:
+    falas = horarios_das_cidades(cidades, p.get("palavras") or [], set(cena["batidas"]),
+                                 max(bat[i].get("fim", 0) for i in cena["batidas"]))
+    # O quadro ocupa toda a altura até a cabeça do apresentador: menos linhas,
+    # letra maior; com oito, a última continua acima do cabelo.
+    alto = min(118, 696 // max(1, len(cidades)))
+    for c, hora in zip(cidades, falas):
+        fala = f' data-ini="{hora[0]}" data-fim="{hora[1]}"' if hora else ""
         linhas.append(f'''
-  <div class="qd-linha">
+  <div class="qd-linha"{fala}>
    <div class="qd-barra"></div>
-   <div class="qd-main"><div class="qd-cidade" data-nome="{esc(c["nome"])}">{icone_local(c)} {esc(c["nome"].upper())}</div>
+   <div class="qd-main"><div class="qd-info"><div class="qd-cidade" data-nome="{esc(c["nome"])}">{icone_local(c)} {esc(c["nome"].upper())}</div>
+   <div class="qd-metrics">{_metricas_giro(c, metric) if c.get("giro") else _metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div></div>
    <div class="qd-cels"><span class="qd-min">{metric(c, "min", "°")}</span><span class="qd-max">{metric(c, "max", "°")}</span></div></div>
-   <div class="qd-metrics">{_metricas_giro(c, metric) if c.get("giro") else _metricas_util(c, metric) if p.get("boletim_util") else (f'<span>CHUVA <b>{metric(c, "prob_chuva", "%")}</b></span><span>VOLUME <b>{metric(c, "chuva_mm", " mm", 1)}</b></span><span>RAJADAS <b>{metric(c, "vento_kmh", " km/h")}</b></span>')}</div>
   </div>''')
     miolo = f'''{paisagem(p["ceu"], "qd")}
  <div class="qd-veu"></div>
  <div class="qd-topo"><span class="qd-check">✓</span><span class="qd-titulo">{esc(res["dados"].get("titulo", "NA REGIÃO"))}</span></div>
- <div class="qd-painel">
-  <div class="qd-head"><span>AS {len(cidades)} REGIÕES</span><span class="qd-cols"><b>MÍN</b><b>MÁX</b></span></div>
+ <div class="qd-cols"><b>MÍN</b><b>MÁX</b></div>
+ <div class="qd-painel" style="--h:{alto}px">
   {"".join(linhas)}
  </div>'''
     return _scene(cena, p, NAVY2, miolo)
@@ -528,17 +566,6 @@ def legenda_html(p):
 
 # ------------------------------------------------------------- página ---
 def compor(p):
-    # Quadro compacto: no boletim e sempre que houver 7+ linhas, porque o quadro
-    # alto descia até a cabeça do apresentador, que cobria a última região.
-    muitas = any(len((b.get("dados") or {}).get("cidades") or []) > 6
-                 for b in p["batidas"] if b["tipo"] == "resumo")
-    css_util = ""
-    if p.get("boletim_util") or muitas:
-        css_util = (".qd-painel { top: 330px !important; padding-top: 14px !important; } "
-                    ".qd-linha { height: 82px !important; padding-top: 3px !important; padding-bottom: 3px !important; } "
-                    ".qd-main { height: 42px !important; } .qd-barra { top: 7px !important; height: 66px !important; } "
-                    + (".qd-dicas { display: none !important; }" if p.get("boletim_util")
-                       else ".qd-dicas { margin-top: 6px !important; }"))
     dur = p["dur"]
     bat = p["batidas"]
     cenas = p["cenas"]
@@ -611,23 +638,28 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 .nu-carimbo span {{ display: block; font-family: "BarlowC", sans-serif; font-size: 62px; color: #ffffff; background-color: {TEAL}; padding: 6px 30px 2px; border: 7px solid {PT}; border-radius: 14px; box-shadow: 0 10px 0 {PT}; white-space: nowrap; }}
 /* ---------- quadro (split-flap) ---------- */
 .qd-veu {{ position: absolute; inset: 0; background-color: rgba(11,26,40,0.72); }}
-.qd-topo {{ position: absolute; top: 255px; left: 60px; right: 60px; display: flex; align-items: center; justify-content: center; gap: 18px; }}
-.qd-check {{ display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 35px; background-color: {TEAL}; border: 5px solid {PT}; font-size: 44px; font-weight: 900; color: #ffffff; }}
-.qd-titulo {{ font-family: "BarlowC", sans-serif; font-size: 66px; color: #ffffff; text-shadow: 0 5px 0 {PT}; }}
-.qd-painel {{ position: absolute; top: 350px; left: 44px; right: 44px; padding: 20px 28px 22px; background-color: #0e1d2c; border: 6px solid {PT}; border-radius: 26px; box-shadow: 0 16px 0 {PT}; }}
-.qd-head {{ display: flex; justify-content: space-between; align-items: center; font-family: "BarlowCB", sans-serif; font-size: 36px; color: {YEL}; letter-spacing: 3px; margin-bottom: 8px; }}
-.qd-cols {{ display: flex; gap: 62px; padding-right: 22px; }}
-.qd-cols b {{ font-weight: 700; }}
-.qd-linha {{ position: relative; height: 104px; padding: 8px 0 8px 22px; border-top: 3px solid #22364a; }}
-.qd-barra {{ position:absolute;left:0;top:14px;width:8px;height:76px;background:{YEL};border-radius:5px; }}
-.qd-main {{ display:flex;align-items:center;justify-content:space-between;height:48px; }}
-.qd-cidade {{ font-family:"BarlowC",sans-serif;font-size:42px;color:white;white-space:nowrap; }}
-.qd-cels {{ display:flex;gap:30px;font-family:"BarlowC",sans-serif;font-size:44px; }}
-.qd-cels span {{ width:82px;text-align:center; }}
-.qd-min {{ color:#9fd8ff; }}
-.qd-max {{ color:{YEL}; }}
-.qd-metrics {{ display:flex;justify-content:space-between;gap:10px;font-family:"BarlowCB",sans-serif;font-size:30px;color:#b9ccdd;line-height:30px; }}
+.qd-topo {{ position: absolute; top: 240px; left: 56px; display: flex; align-items: center; gap: 16px; }}
+.qd-check {{ display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 30px; background-color: {TEAL}; border: 4px solid {PT}; font-size: 36px; font-weight: 900; color: #ffffff; }}
+.qd-titulo {{ font-family: "BarlowC", sans-serif; font-size: 62px; color: #ffffff; text-shadow: 0 5px 0 {PT}; }}
+.qd-cols {{ position: absolute; top: 264px; right: 66px; display: flex; font-family: "BarlowCB", sans-serif; font-size: 34px; color: {YEL}; letter-spacing: 2px; }}
+.qd-cols b {{ width: 124px; text-align: center; font-weight: 700; }}
+.qd-painel {{ position: absolute; top: 312px; left: 40px; right: 40px; background-color: #0e1d2c; border: 6px solid {PT}; border-radius: 22px; box-shadow: 0 8px 0 {PT}; }}
+.qd-linha {{ position: relative; height: var(--h); padding: 0 20px 0 26px; box-sizing: border-box; border-top: 2px solid #22364a; border-radius: 14px; }}
+.qd-linha:first-child {{ border-top-color: transparent; }}
+.qd-barra {{ position:absolute;left:4px;top:calc(var(--h)*.16);width:8px;height:calc(var(--h)*.66);background:{YEL};border-radius:5px; }}
+.qd-main {{ display:flex;align-items:center;justify-content:space-between;height:100%; }}
+.qd-info {{ flex:1;min-width:0; }}
+.qd-cidade {{ font-family:"BarlowC",sans-serif;font-size:calc(var(--h)*.5);line-height:1.02;color:white;white-space:nowrap; }}
+.qd-cels {{ display:flex;align-items:baseline;font-family:"BarlowC",sans-serif;line-height:1; }}
+.qd-cels span {{ width:124px;text-align:center; }}
+.qd-min {{ color:#9fd8ff;font-size:calc(var(--h)*.56); }}
+.qd-max {{ color:{YEL};font-size:calc(var(--h)*.76); }}
+.qd-metrics {{ display:flex;gap:24px;font-family:"BarlowCB",sans-serif;font-size:calc(var(--h)*.39);line-height:1.08;color:#c6d7e5;white-space:nowrap; }}
 .qd-metrics b {{ color:white;font-weight:700; }}
+/* cidade sendo falada: faixa amarela com texto escuro, legível sem som */
+.qd-linha.qd-falada {{ background-color:{YEL};border-color:{YEL};z-index:2; }}
+.qd-falada .qd-barra {{ background:{RED}; }}
+.qd-falada .qd-cidade, .qd-falada .qd-cels span, .qd-falada .qd-metrics, .qd-falada .qd-metrics b {{ color:{PT}; }}
 .qd-dicas {{ font-family:"BarlowCB",sans-serif;font-size:26px;color:{YEL};margin-top:12px;text-align:center;line-height:1.25; }}
 /* ---------- alerta ---------- */
 .al-fundo {{ position: absolute; inset: 0; background-color: {RED}; background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.18) 0 44px, rgba(0,0,0,0) 44px 88px); }}
@@ -672,7 +704,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 #vinheta {{ position: absolute; inset: 0; z-index: 910; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%); }}
 #glitch {{ position: absolute; inset: 0; z-index: 915; opacity: 0; pointer-events: none; mix-blend-mode: screen; background-image: repeating-linear-gradient(0deg, rgba(255,0,60,0.55) 0 14px, rgba(0,0,0,0) 14px 46px, rgba(0,220,255,0.5) 46px 58px, rgba(0,0,0,0) 58px 120px); }}
 #flash {{ position: absolute; inset: 0; z-index: 920; background-color: #ffffff; opacity: 0; pointer-events: none; }}
-{css_util}
+
 </style>
 </head>
 <body>
@@ -803,18 +835,13 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
         tl.set(f, {{ textContent: alvoF }}, t0 + 7 * 0.045);
         tl.fromTo(f, {{ scaleY: 0.2 }}, {{ scaleY: 1, duration: 0.32, ease: "bounce.out" }}, t0);
       }});
-      var linhas = qa(id, ".qd-linha");
-      var norm = function (s) {{ return s.toUpperCase().replace(/[^A-ZÁÉÍÓÚÂÊÔÃÕÇ]/g, ""); }};
-      qa(id, ".qd-cidade").forEach(function (e, k) {{
-        var nome = norm((e.getAttribute("data-nome") || "").split(" ")[0]);
-        for (var i = 0; i < D.palavras.length; i++) {{
-          var w = D.palavras[i];
-          if (w[0] >= c.ini && w[0] < c.fim && norm(w[2]) === nome) {{
-            tl.fromTo(linhas[k].querySelector(".qd-barra"), {{ scaleY: 0.1 }}, {{ scaleY: 1, duration: 0.25, ease: "back.out(3)" }}, w[0]);
-            tl.fromTo(linhas[k], {{ backgroundColor: "rgba(255,209,102,0.30)" }}, {{ backgroundColor: "rgba(255,209,102,0)", duration: 1.0, ease: "power1.out", immediateRender: false }}, w[0]);
-            break;
-          }}
-        }}
+      // Cidade falada fica acesa até a próxima. Horários prontos do Python.
+      qa(id, ".qd-linha[data-ini]").forEach(function (ln) {{
+        var t0 = parseFloat(ln.getAttribute("data-ini")), t1 = parseFloat(ln.getAttribute("data-fim"));
+        tl.set(ln, {{ attr: {{ "class": "qd-linha qd-falada" }} }}, t0);
+        tl.set(ln, {{ attr: {{ "class": "qd-linha" }} }}, t1);
+        tl.fromTo(ln, {{ scale: 1 }}, {{ scale: 1.03, duration: 0.18, ease: "back.out(3)", immediateRender: false }}, Math.max(t0, c.ini + 0.7));
+        tl.to(ln, {{ scale: 1, duration: 0.12 }}, Math.max(c.ini + 0.9, t1 - 0.12));
       }});
     }}
     // 5) ALERTA — triângulo pulsando, título batendo, carimbo ATENÇÃO
@@ -933,6 +960,8 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
             var w = D.palavras[i];
             if (w[0] >= c.ini && w[0] < c.fim && normQ(w[2]) === nome) {{ t = w[0]; break; }}
           }}
+          // Nome completo casado no Python vale mais que a primeira palavra.
+          if (qa(c.id, ".qd-linha[data-ini]").length) t = ln.hasAttribute("data-ini") ? parseFloat(ln.getAttribute("data-ini")) : null;
           var x = painel.offsetLeft + ln.offsetLeft + 22 + Math.min(cid ? cid.offsetWidth : 300, 360) / 2;
           var y = painel.offsetTop + ln.offsetTop + ln.offsetHeight / 2;
           alvos.push({{ k: k, t: t, x: x, y: y }});
