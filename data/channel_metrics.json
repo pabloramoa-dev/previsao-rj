@@ -10106,11 +10106,247 @@
         "formato": "chove_onde",
         "turno": "manha"
       }
+    },
+    {
+      "media_id": "18021049412997540",
+      "window": "24h",
+      "age_hours": 27.32,
+      "collected_at": "2027-01-02T01:59:51.085297+00:00",
+      "metrics": {
+        "reach": 914,
+        "shares": 0,
+        "saved": 0,
+        "likes": 29,
+        "comments": 11,
+        "shares_per_1000_reached": 0.0,
+        "views": 1241,
+        "follows": null,
+        "ig_reels_avg_watch_time": 9597,
+        "ig_reels_video_view_total_time": 8839228,
+        "reels_skip_rate": 45.9,
+        "likes_per_1000_reached": 31.73,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "17983992315149212",
+      "window": "24h",
+      "age_hours": 28.97,
+      "collected_at": "2027-01-02T01:59:51.085297+00:00",
+      "metrics": {
+        "reach": 6393,
+        "shares": 34,
+        "saved": 6,
+        "likes": 218,
+        "comments": 91,
+        "shares_per_1000_reached": 5.32,
+        "views": 8374,
+        "follows": null,
+        "ig_reels_avg_watch_time": 13078,
+        "ig_reels_video_view_total_time": 85117715,
+        "reels_skip_rate": 41.4,
+        "likes_per_1000_reached": 34.1,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.94,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 54.63,
+        "capa_s": 1.6,
+        "aviso": {
+          "evento": "onda de calor",
+          "cor": "vermelho",
+          "faladas": [
+            "[capital]",
+            "Niterói",
+            "São Gonçalo"
+          ],
+          "cidades": [
+            "Aperibé",
+            "Araruama",
+            "Areal",
+            "Armação dos Búzios",
+            "Arraial do Cabo",
+            "Belford Roxo",
+            "Bom Jardim",
+            "Bom Jesus do Itabapoana",
+            "Cabo Frio",
+            "Cachoeiras de Macacu",
+            "Cambuci",
+            "Campos dos Goytacazes",
+            "Cantagalo",
+            "Carapebus",
+            "Cardoso Moreira",
+            "Carmo",
+            "Casimiro de Abreu",
+            "Comendador Levy Gasparian",
+            "Conceição de Macabu",
+            "Cordeiro",
+            "Duas Barras",
+            "Duque de Caxias",
+            "Engenheiro Paulo de Frontin",
+            "Guapimirim",
+            "Iguaba Grande",
+            "Itaboraí",
+            "Itaguaí",
+            "Italva",
+            "Itaocara",
+            "Itaperuna",
+            "Japeri",
+            "Laje do Muriaé",
+            "Macaé",
+            "Macuco",
+            "Magé",
+            "Mangaratiba",
+            "Maricá",
+            "Mendes",
+            "Mesquita",
+            "Miguel Pereira",
+            "Miracema",
+            "Natividade",
+            "Nilópolis",
+            "Niterói",
+            "Nova Friburgo",
+            "Nova Iguaçu",
+            "Paracambi",
+            "Paraíba do Sul",
+            "Paty do Alferes",
+            "Petrópolis",
+            "Porciúncula",
+            "Queimados",
+            "Quissamã",
+            "Rio Bonito",
+            "Rio das Ostras",
+            "Rio de Janeiro",
+            "Santa Maria Madalena",
+            "Santo Antônio de Pádua",
+            "São Fidélis",
+            "São Francisco de Itabapoana",
+            "São Gonçalo",
+            "São João da Barra",
+            "São João de Meriti",
+            "São José de Ubá",
+            "São José do Vale do Rio Preto",
+            "São Pedro da Aldeia",
+            "São Sebastião do Alto",
+            "Sapucaia",
+            "Saquarema",
+            "Seropédica",
+            "Silva Jardim",
+            "Sumidouro",
+            "Tanguá",
+            "Teresópolis",
+            "Trajano de Moraes",
+            "Três Rios",
+            "Varre-Sai",
+            "Vassouras"
+          ],
+          "inicio": "2026-12-27T08:45:00-03:00",
+          "fim": "2027-01-02T23:59:00-03:00"
+        },
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
+    },
+    {
+      "media_id": "17937963735164742",
+      "window": "24h",
+      "age_hours": 31.02,
+      "collected_at": "2027-01-02T01:59:51.085297+00:00",
+      "metrics": {
+        "reach": 1601,
+        "shares": 1,
+        "saved": 0,
+        "likes": 14,
+        "comments": 0,
+        "shares_per_1000_reached": 0.62,
+        "views": 2092,
+        "follows": null,
+        "ig_reels_avg_watch_time": 2621,
+        "ig_reels_video_view_total_time": 4445512,
+        "reels_skip_rate": 75,
+        "likes_per_1000_reached": 8.74,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 0.0,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18104742587426128",
+      "window": "72h",
+      "age_hours": 75.16,
+      "collected_at": "2027-01-02T01:59:51.085297+00:00",
+      "metrics": {
+        "reach": 1155,
+        "shares": 6,
+        "saved": 3,
+        "likes": 54,
+        "comments": 5,
+        "shares_per_1000_reached": 5.19,
+        "views": 1655,
+        "follows": null,
+        "ig_reels_avg_watch_time": 10128,
+        "ig_reels_video_view_total_time": 12083221,
+        "reels_skip_rate": 47.1,
+        "likes_per_1000_reached": 46.75,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.6,
+        "optional_unavailable": [
+          "follows"
+        ]
+      }
+    },
+    {
+      "media_id": "18130457267514257",
+      "window": "72h",
+      "age_hours": 76.98,
+      "collected_at": "2027-01-02T01:59:51.085297+00:00",
+      "metrics": {
+        "reach": 5466,
+        "shares": 204,
+        "saved": 15,
+        "likes": 330,
+        "comments": 80,
+        "shares_per_1000_reached": 37.32,
+        "views": 7283,
+        "follows": null,
+        "ig_reels_avg_watch_time": 13969,
+        "ig_reels_video_view_total_time": 78172398,
+        "reels_skip_rate": 40,
+        "likes_per_1000_reached": 60.37,
+        "follows_per_1000_reached": null,
+        "saved_per_1000_reached": 2.74,
+        "optional_unavailable": [
+          "follows"
+        ]
+      },
+      "retencao": {
+        "versao": "gancho_factual_v2",
+        "gancho": "Amanhã tem alerta vermelho de onda de calor no Rio de Janeiro, principalmente na capital, em Niterói e em São Gonçalo.",
+        "tema": "calor",
+        "cta": "Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.",
+        "duracao_s": 49.66,
+        "capa_s": 1.6,
+        "formato": "amanha_no_rio",
+        "turno": "noite"
+      }
     }
   ],
   "status": "ok",
   "errors": [],
-  "updated_at": "2027-01-01T17:29:22.993624+00:00",
+  "updated_at": "2027-01-02T01:59:51.085297+00:00",
   "account": "previsaorj",
   "comparacao_semanal_ganchos": [
     {
@@ -10122,7 +10358,7 @@
       "interpretacao": "comparacao descritiva",
       "indicadores": {
         "shares_per_1000_reached": {
-          "mediana": 16.32,
+          "mediana": 15.01,
           "n": 5
         },
         "likes_per_1000_reached": {
@@ -10130,15 +10366,15 @@
           "n": 5
         },
         "saved_per_1000_reached": {
-          "mediana": 2.5,
+          "mediana": 2.14,
           "n": 5
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 14638,
+          "mediana": 14047,
           "n": 5
         },
         "reels_skip_rate": {
-          "mediana": 39.9,
+          "mediana": 40.8,
           "n": 5
         }
       }
@@ -10156,7 +10392,7 @@
           "n": 3
         },
         "likes_per_1000_reached": {
-          "mediana": 48.84,
+          "mediana": 53.86,
           "n": 3
         },
         "saved_per_1000_reached": {
@@ -10164,11 +10400,11 @@
           "n": 3
         },
         "ig_reels_avg_watch_time": {
-          "mediana": 15923,
+          "mediana": 14570,
           "n": 3
         },
         "reels_skip_rate": {
-          "mediana": 39.4,
+          "mediana": 40,
           "n": 3
         }
       }
