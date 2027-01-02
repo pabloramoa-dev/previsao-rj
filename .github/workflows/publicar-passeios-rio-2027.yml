@@ -1,0 +1,58 @@
+name: Publicar Reel aprovado - passeios no Rio 2027
+on:
+  push:
+    branches: ['publicar/passeios-rio-2027']
+    paths: ['.github/workflows/publicar-passeios-rio-2027.yml']
+permissions:
+  contents: write
+concurrency:
+  group: previsao-rj-publicacao
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: midia-passeios-rio-2027
+      PASTA: publicacoes/passeios-rio-2027
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install 'requests>=2.32,<3' PyYAML
+      - name: Hospedar a mídia aprovada
+        run: |
+          echo "c988fd5480ff73633d63a546b6eda637a8afef80628a0fecfafa5f878ffbd676  $PASTA/REEL.mp4" | sha256sum -c
+          test "$(TZ=America/Sao_Paulo date +%F)" = "2027-01-02"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" "$PASTA/REEL.mp4" "$PASTA/CAPA.jpg" --target "$GITHUB_SHA" --prerelease --title "Passeios no Rio 2027" --notes "Mídia do Reel aprovado"
+      - name: Publicar uma única vez
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v26.0' }}
+          EXPECTED_IG_USERNAME: previsaorj
+        run: |
+          export PREVISAO_RJ_CAPA_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/CAPA.jpg"
+          python - <<'PY'
+          import os, json, requests
+          from pathlib import Path
+          from previsao_rj.publish import instagram as ig
+          try:
+              ig.verify_destination()
+              legenda = Path(os.environ["PASTA"], "LEGENDA.txt").read_text(encoding="utf-8").strip()
+              if ig.already_published_caption(legenda):
+                  print("JA PUBLICADO"); raise SystemExit(0)
+              url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['TAG']}/REEL.mp4"
+              cid = ig.create_reel(url, legenda)
+              print("container", cid)
+              ig.wait_ready(cid, 600)
+              mid = ig.publish(cid)
+              print("PUBLICADO media_id", mid)
+          except requests.HTTPError as e:
+              raise SystemExit(f"Meta HTTP {e.response.status_code}: {e.response.json().get('error', {}).get('code')}") from None
+          u, t, v, _ = ig._cfg()
+          r = requests.get(f"{ig.base_url(v)}/{mid}", params={"fields": "id,permalink,timestamp", "access_token": t}, timeout=30)
+          print("CONFIRMADO", json.dumps(r.json()) if r.ok else r.status_code)
+          PY
